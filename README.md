@@ -39,7 +39,7 @@ The widgets show whichever of these two numbers is higher.
 ## Xcode setup checklist
 
 1. **Generate the project.** Run `brew install xcodegen && xcodegen generate`, then open `ScreenShame.xcodeproj`. To set it up by hand instead, create the six targets above and give each one the sources listed in `project.yml`.
-2. **Signing.** Set your Team for all 6 targets. Bundle IDs: `com.samsec.screenshame`, plus `.widgets`, `.monitor`, `.shield`, `.shieldaction` and `.report`.
+2. **Signing.** Set your Team for all 6 targets. Bundle IDs: `Com.samsec.ScreenShame`, plus `.widget`, `.activitymonitor`, `.shieldconfig`, `.shieldhandler` and `.activityreport`.
 3. **Capabilities** (Signing & Capabilities tab):
    - **App Groups** → `group.com.samsec.screenshame` on **all 6 targets**.
    - **Family Controls** on App, Monitor, Shield, ShieldAction and Report.
@@ -89,15 +89,15 @@ Each run's build number is `100 + run number`.
 **Apple Developer portal** (Team `6Y78R457S4`):
 - App Group: `group.com.samsec.screenshame`.
 - App IDs, all with App Groups turned on:
-  - `com.samsec.screenshame`
-  - `com.samsec.screenshame.widgets`
-  - `com.samsec.screenshame.monitor`
-  - `com.samsec.screenshame.shield`
-  - `com.samsec.screenshame.shieldaction`
-  - `com.samsec.screenshame.report`
+  - `Com.samsec.ScreenShame`
+  - `Com.samsec.ScreenShame.widget`
+  - `Com.samsec.ScreenShame.activitymonitor`
+  - `Com.samsec.ScreenShame.shieldconfig`
+  - `Com.samsec.ScreenShame.shieldhandler`
+  - `Com.samsec.ScreenShame.activityreport`
 - Turn on Family Controls (Distribution) for every App ID except `.widgets`.
 - A team can have at most 2–3 Apple Distribution certificates. If the limit is reached, revoke an unused one under **Certificates** so the workflow can create its own.
 
 **App Store Connect:**
-- Create the app record for `com.samsec.screenshame`.
+- Create the app record for `Com.samsec.ScreenShame`.
 - Create the non-consumable in-app purchase `com.screenshame.lifetime` at $2.99.

@@ -20,12 +20,12 @@ env:
   PROJECT: ScreenShame.xcodeproj
   SCHEME: ScreenShame
   BUNDLE_IDS: >-
-    com.samsec.screenshame
-    com.samsec.screenshame.widgets
-    com.samsec.screenshame.monitor
-    com.samsec.screenshame.shield
-    com.samsec.screenshame.shieldaction
-    com.samsec.screenshame.report
+    Com.samsec.ScreenShame
+    Com.samsec.ScreenShame.widget
+    Com.samsec.ScreenShame.activitymonitor
+    Com.samsec.ScreenShame.shieldconfig
+    Com.samsec.ScreenShame.shieldhandler
+    Com.samsec.ScreenShame.activityreport
 
 jobs:
   release:
