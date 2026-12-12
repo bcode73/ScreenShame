@@ -18,12 +18,12 @@ struct WidgetGuideView: View {
             [
                 ("hand.tap.fill", "Long-press the Lock Screen", "Unlock with Face ID, then press and hold anywhere on the Lock Screen."),
                 ("slider.horizontal.3", "Tap “Customize” → Lock Screen", "Tap the widget row under the clock, or the date above it for the inline widget."),
-                ("plus.square.fill", "Add ScreenShame", "Find ScreenShame in the list and tap the rectangular “Roast” widget. Tap Done."),
+                ("plus.square.fill", "Add Doomroast", "Find Doomroast in the list and tap the rectangular “Roast” widget. Tap Done."),
             ]
         case .home:
             [
                 ("hand.tap.fill", "Long-press the Home Screen", "Press and hold an empty area until the apps jiggle."),
-                ("plus.circle.fill", "Tap “Edit” → “Add Widget”", "Top-left corner. Search for “ScreenShame”."),
+                ("plus.circle.fill", "Tap “Edit” → “Add Widget”", "Top-left corner. Search for “Doomroast”."),
                 ("square.grid.2x2.fill", "Pick Small or Medium", "Swipe to choose a size, tap “Add Widget”, and drop it somewhere you can't avoid."),
             ]
         }
@@ -84,7 +84,7 @@ struct WidgetGuideView: View {
             if !isPremium {
                 Text(surface == .lock
                      ? "FREE: Lock Screen widgets show a locked placeholder. Lifetime makes them live."
-                     : "FREE: Small widget only, static roast + “ScreenShame” watermark.")
+                     : "FREE: Small widget only, static roast + “Doomroast” watermark.")
                     .font(Theme.mono(10, .bold))
                     .foregroundStyle(Theme.alarm)
                     .fixedSize(horizontal: false, vertical: true)

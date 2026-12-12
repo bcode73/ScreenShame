@@ -129,7 +129,7 @@ struct PaywallView: View {
             featureRow("Live Lock Screen + Home Screen roasts", free: false)
             featureRow("Doomscroll Shield: hard-block apps at your limit", free: false)
             featureRow("All 4 roast personas", free: false)
-            featureRow("No “ScreenShame” watermark", free: false)
+            featureRow("No “Doomroast” watermark", free: false)
             featureRow("1 basic static widget (watermarked)", free: true)
         }
         .overlay(Rectangle().strokeBorder(Theme.border, lineWidth: Theme.hairline))

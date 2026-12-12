@@ -22,7 +22,7 @@ struct LockScreenWidgetView: View {
     @ViewBuilder
     private var inline: some View {
         if !entry.isPremium {
-            Text("🔒 ScreenShame · unlock live roasts")
+            Text("🔒 Doomroast · unlock live roasts")
         } else if entry.minutes == 0 {
             Text("💀 0m wasted… so far")
         } else {
@@ -37,7 +37,7 @@ struct LockScreenWidgetView: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
                     Image(systemName: "lock.fill")
-                    Text("SCREENSHAME")
+                    Text("DOOMROAST")
                 }
                 .font(.system(size: 13, weight: .heavy, design: .monospaced))
                 Text("Live roasts are part of Lifetime. Tap to unlock.")

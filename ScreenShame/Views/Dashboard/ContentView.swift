@@ -91,7 +91,7 @@ struct ContentView: View {
     private var header: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("SCREENSHAME")
+                Text("DOOMROAST")
                     .font(Theme.mono(20, .heavy))
                     .tracking(3)
                     .foregroundStyle(Theme.bone)

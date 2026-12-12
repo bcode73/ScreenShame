@@ -92,7 +92,7 @@ struct ShareCardView: View {
 
                 HStack(spacing: 6) {
                     Rectangle().fill(Theme.alarm).frame(width: 10, height: 10)
-                    Text("SCREENSHAME")
+                    Text("DOOMROAST")
                         .font(Theme.mono(11, .heavy))
                         .tracking(2)
                         .foregroundStyle(Theme.bone.opacity(0.7))
@@ -105,7 +105,7 @@ struct ShareCardView: View {
             .padding(28)
 
             if showsWatermark {
-                Text("SCREENSHAME · FREE")
+                Text("DOOMROAST · FREE")
                     .font(Theme.mono(30, .heavy))
                     .foregroundStyle(Theme.bone.opacity(0.10))
                     .rotationEffect(.degrees(-30))
@@ -187,8 +187,8 @@ struct ShareCardSection: View {
                 if let rendered {
                     ShareLink(
                         item: rendered,
-                        subject: Text("My ScreenShame"),
-                        message: Text("I wasted \(ShameTime.format(minutes)) on my phone today. 💀 #ScreenShame"),
+                        subject: Text("My Doomroast"),
+                        message: Text("I wasted \(ShameTime.format(minutes)) on my phone today. 💀 #Doomroast"),
                         preview: SharePreview("I wasted \(ShameTime.format(minutes)) today", image: rendered)
                     ) {
                         Label("Share to Stories", systemImage: "square.and.arrow.up")

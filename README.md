@@ -1,6 +1,8 @@
-# ScreenShame
+# Doomroast
 
-ScreenShame is a brutalist screen-time accountability app for iOS 17+. It roasts you about your phone use, puts the roast on your Lock Screen, and blocks your doomscroll apps once you pass a daily limit. Everything runs on the device. There is no backend.
+> App Store name: **Doomroast: Screen Time Roast** · Home Screen name: **Doomroast**. The Xcode project, targets and folders keep the internal name `ScreenShame`.
+
+Doomroast is a brutalist screen-time accountability app for iOS 17+. It roasts you about your phone use, puts the roast on your Lock Screen, and blocks your doomscroll apps once you pass a daily limit. Everything runs on the device. There is no backend.
 
 - **Design:** pure black `#000000`, off-white `#F5F5F5`, alarm red `#FF2A2A`, 1px `#222222` borders, monospaced and heavy rounded type, and a haptic on every button press.
 - **Shared state:** `UserDefaults(suiteName: "group.com.samsec.screenshame")`, wrapped by `SharedStore`.

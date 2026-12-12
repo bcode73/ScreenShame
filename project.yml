@@ -27,7 +27,7 @@ targets:
     info:
       path: ScreenShame/Info.plist
       properties:
-        CFBundleDisplayName: ScreenShame
+        CFBundleDisplayName: Doomroast
         UILaunchScreen:
           UIColorName: ""
         UIUserInterfaceStyle: Dark
@@ -64,7 +64,7 @@ targets:
     info:
       path: ScreenShameWidgets/Info.plist
       properties:
-        CFBundleDisplayName: ScreenShame
+        CFBundleDisplayName: Doomroast
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:

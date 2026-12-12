@@ -139,7 +139,7 @@ struct HomeScreenWidgetView: View {
     }
 
     private var watermark: some View {
-        Text("ScreenShame")
+        Text("Doomroast")
             .font(.system(size: 10, weight: .heavy, design: .monospaced))
             .foregroundStyle(Theme.bone.opacity(0.5))
             .padding(.horizontal, 5)

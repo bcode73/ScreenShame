@@ -133,7 +133,7 @@ struct SettingsView: View {
     private var aboutSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionLabel(text: "About")
-            Text("ScreenShame runs 100% on your device. No accounts, no servers, no analytics. Apple never even tells us which apps you picked.")
+            Text("Doomroast runs 100% on your device. No accounts, no servers, no analytics. Apple never even tells us which apps you picked.")
                 .font(Theme.mono(11, .medium))
                 .foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)

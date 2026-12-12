@@ -79,7 +79,7 @@ struct HookStepView: View {
         VStack(alignment: .leading, spacing: 0) {
             Spacer()
 
-            Text("SCREENSHAME")
+            Text("DOOMROAST")
                 .font(Theme.mono(12, .heavy))
                 .tracking(4)
                 .foregroundStyle(Theme.alarm)
@@ -154,7 +154,7 @@ struct PermissionStepView: View {
                 .font(Theme.display(44))
                 .foregroundStyle(Theme.bone)
 
-            Text("ScreenShame needs Screen Time access to measure the carnage and block your worst apps.")
+            Text("Doomroast needs Screen Time access to measure the carnage and block your worst apps.")
                 .font(Theme.mono(15, .medium))
                 .foregroundStyle(Theme.dim)
                 .padding(.top, 12)
