@@ -79,7 +79,7 @@ struct PaywallView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             BrutalTag(text: "One-time · No subscription", filled: true)
-            Text("Make the shame permanent.")
+            Text(context == .onboarding ? "Keep \(persona.shortName.capitalized) on your case." : "Make the shame permanent.")
                 .font(Theme.display(40))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)

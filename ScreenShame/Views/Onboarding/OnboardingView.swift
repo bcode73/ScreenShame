@@ -1,9 +1,10 @@
+import DeviceActivity
 import SwiftUI
 
-/// Four-step onboarding: Hook → Permission → Persona → Paywall.
+/// Onboarding: Hook → Permission → Persona → Reveal (real roast) → Paywall.
 struct OnboardingView: View {
     enum Step: Int, CaseIterable {
-        case hook, permission, persona, paywall
+        case hook, permission, persona, reveal, paywall
     }
 
     @State private var step: Step = .hook
@@ -26,6 +27,8 @@ struct OnboardingView: View {
                         PermissionStepView { advance() }
                     case .persona:
                         PersonaStepView { advance() }
+                    case .reveal:
+                        RevealStepView { advance() }
                     case .paywall:
                         PaywallView(context: .onboarding) { finish() }
                     }
@@ -227,6 +230,64 @@ struct PermissionStepView: View {
         } else {
             Haptics.error()
             withAnimation { failed = true }
+        }
+    }
+}
+
+// MARK: - Step 4: Reveal (the roast lands before the paywall)
+
+struct RevealStepView: View {
+    let onContinue: () -> Void
+
+    @Environment(ScreenTimeManager.self) private var screenTime
+    @AppStorage(SharedKeys.persona, store: AppGroup.defaults) private var personaRaw = Persona.freeDefault.rawValue
+    @State private var showButton = false
+
+    private var persona: Persona { Persona(rawValue: personaRaw) ?? .freeDefault }
+
+    private var todayFilter: DeviceActivityFilter {
+        let interval = Calendar.current.dateInterval(of: .day, for: .now)
+            ?? DateInterval(start: Calendar.current.startOfDay(for: .now), duration: 86_400)
+        return DeviceActivityFilter(segment: .daily(during: interval), users: .all, devices: .init([.iPhone, .iPad]))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("The verdict is in.")
+                .font(Theme.display(36))
+                .foregroundStyle(Theme.bone)
+                .padding(.top, 24)
+                .padding(.bottom, 20)
+
+            ScrollView {
+                if screenTime.isDemoMode || !screenTime.isAuthorized {
+                    ShameRevealContent(
+                        minutes: DemoData.totalMinutes,
+                        persona: persona,
+                        topAppName: DemoData.topApps.first?.name,
+                        topAppMinutes: DemoData.topApps.first?.minutes ?? 0,
+                        pickups: DemoData.pickups
+                    )
+                } else {
+                    // Real Screen Time, rendered by the sandboxed report extension.
+                    DeviceActivityReport(.shameReveal, filter: todayFilter)
+                        .frame(minHeight: 520)
+                }
+            }
+            .scrollIndicators(.hidden)
+
+            Button("Okay. I need help.", action: onContinue)
+                .buttonStyle(.brutal)
+                .opacity(showButton ? 1 : 0)
+                .disabled(!showButton)
+        }
+        .padding(.horizontal, Theme.padding)
+        .padding(.bottom, Theme.padding)
+        .task {
+            // Let the roast land before offering a way out.
+            try? await Task.sleep(for: .milliseconds(1200))
+            Haptics.impact(.heavy)
+            withAnimation(.easeOut(duration: 0.3)) { showButton = true }
         }
     }
 }

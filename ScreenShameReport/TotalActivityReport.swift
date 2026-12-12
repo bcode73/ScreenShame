@@ -24,6 +24,28 @@ struct TotalActivityReport: DeviceActivityReportScene {
     let content: (ActivitySummary) -> TotalActivityView
 
     func makeConfiguration(representing data: DeviceActivityResults<DeviceActivityData>) async -> ActivitySummary {
+        await ActivityAggregator.summarize(data)
+    }
+}
+
+/// Onboarding reveal scene (shown before the paywall).
+struct ShameRevealReport: DeviceActivityReportScene {
+    let context: DeviceActivityReport.Context = .shameReveal
+    let content: (ActivitySummary) -> ShameRevealView
+
+    func makeConfiguration(representing data: DeviceActivityResults<DeviceActivityData>) async -> ActivitySummary {
+        await ActivityAggregator.summarize(data)
+    }
+}
+
+enum ActivityAggregator {
+    /// During onboarding the user hasn't hit the paywall yet, so roast them with the persona
+    /// they just picked (a taste of Lifetime). Afterwards, honor the free-tier lock.
+    static var persona: Persona {
+        SharedStore.hasOnboarded ? SharedStore.effectivePersona : SharedStore.persona
+    }
+
+    static func summarize(_ data: DeviceActivityResults<DeviceActivityData>) async -> ActivitySummary {
         var total: TimeInterval = 0
         var pickups = 0
         var perApp: [String: (name: String, token: ApplicationToken?, seconds: TimeInterval)] = [:]
@@ -57,7 +79,7 @@ struct TotalActivityReport: DeviceActivityReportScene {
             totalMinutes: Int(total / 60),
             pickups: pickups,
             topApps: Array(topApps),
-            persona: SharedStore.effectivePersona
+            persona: persona
         )
     }
 }
