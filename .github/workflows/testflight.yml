@@ -1,0 +1,82 @@
+name: TestFlight release
+
+# Run manually: Actions → TestFlight release → Run workflow.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+env:
+  BUNDLE_IDS: >-
+    com.screenshame.app
+    com.screenshame.app.widgets
+    com.screenshame.app.monitor
+    com.screenshame.app.shield
+    com.screenshame.app.shieldaction
+    com.screenshame.app.report
+
+jobs:
+  release:
+    name: Archive, sign & upload to TestFlight
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      # Read automatically by codemagic-cli-tools (app-store-connect, keychain, xcode-project).
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
+      APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+      CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          brew install xcodegen
+          pip3 install --break-system-packages codemagic-cli-tools
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Set up keychain
+        run: keychain initialize
+
+      - name: Fetch (or create) distribution certificate + App Store profiles
+        run: |
+          for id in $BUNDLE_IDS; do
+            app-store-connect fetch-signing-files "$id" \
+              --type IOS_APP_STORE \
+              --create
+          done
+          keychain add-certificates
+
+      - name: Apply profiles to all targets
+        run: xcode-project use-profiles --project ScreenShame.xcodeproj
+
+      - name: Build IPA
+        run: |
+          # Build number = 100 + workflow run number, always increasing.
+          BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))
+          echo "Build number: $BUILD_NUMBER"
+          xcode-project build-ipa \
+            --project ScreenShame.xcodeproj \
+            --scheme ScreenShame \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
+
+      - name: Upload to TestFlight
+        run: app-store-connect publish --path "$(ls build/ios/ipa/*.ipa | head -1)"
+
+      - name: Keep IPA and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testflight-build
+          path: |
+            build/ios/ipa/*.ipa
+            /tmp/xcodebuild_logs/*.log
+          if-no-files-found: ignore
+
+      - name: Clean up keychain
+        if: always()
+        run: keychain use-login || true

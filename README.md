@@ -57,14 +57,37 @@ The widgets show whichever of these two numbers is higher.
 7. **Simulator.** The Screen Time APIs don't run in the Simulator, so the app switches to **Preview Mode** with mock data there. Test real blocking on a device.
 8. Add a 1024×1024 app icon to `Assets.xcassets/AppIcon`.
 
-## Codemagic CI
+## GitHub Actions CI
 
-`codemagic.yaml` generates the project with XcodeGen on every build. It has two workflows:
+Both workflows generate the project from `project.yml` with XcodeGen and run on `macos-15`.
 
-- **`ios-build-check`** runs on every push and pull request. It builds all 6 targets for the Simulator without signing, so it needs no Apple setup.
-- **`ios-release`** is started manually. It makes a signed App Store build and uploads it to TestFlight. Before the first run:
-  1. In Codemagic, go to **Team settings → Integrations → Developer Portal** and add an App Store Connect API key. Name it `ScreenShame ASC`, or change the name in the yaml to match yours.
-  2. Create the environment group `ios_signing` with a secure variable `CERTIFICATE_PRIVATE_KEY`, an RSA private key in PEM format. Codemagic uses it to create or fetch your distribution certificate.
-  3. Set `APP_STORE_APPLE_ID` in the yaml to the app's Apple ID from App Store Connect.
-  4. In the Apple Developer portal, register the 6 bundle IDs. Turn on **App Groups** (`group.com.screenshame.shared`) for all of them, and **Family Controls** for the app and the Monitor, Shield, ShieldAction and Report extensions. `--create` makes the provisioning profiles but does not turn on capabilities.
-  5. TestFlight needs Apple's **Family Controls (Distribution)** approval for all 5 Family Controls bundle IDs. Until Apple grants it, signing or upload will fail.
+### `Build check` (`.github/workflows/build.yml`)
+Runs on every push and pull request. It builds all 6 targets for the Simulator without signing, so it needs no secrets. The full log is kept as the `build-log` artifact.
+
+### `TestFlight release` (`.github/workflows/testflight.yml`)
+Start it from **Actions → TestFlight release → Run workflow**. It uses the open-source [codemagic-cli-tools](https://github.com/codemagic-ci-cd/cli-tools), installed with `pip`, to:
+- create or fetch the distribution certificate;
+- create or fetch App Store profiles for all 6 bundle IDs and apply them to each target;
+- build the IPA and upload it to TestFlight.
+
+Each run's build number is `100 + run number`.
+
+**One-time setup:**
+1. In **App Store Connect → Users and Access → Integrations → App Store Connect API**, create a key with the **App Manager** role (or Admin). Download the `.p8` file.
+2. Create a certificate private key on your Mac. It must be RSA in PEM format:
+   `ssh-keygen -t rsa -b 2048 -m PEM -f screenshame_cert_key -q -N ""`
+3. Add these **repository secrets** in **Settings → Secrets and variables → Actions**:
+
+   | Secret | Value |
+   |---|---|
+   | `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID shown on the API keys page |
+   | `APP_STORE_CONNECT_KEY_IDENTIFIER` | Key ID |
+   | `APP_STORE_CONNECT_PRIVATE_KEY` | Full contents of the `.p8` file, including the BEGIN/END lines |
+   | `CERTIFICATE_PRIVATE_KEY` | Full contents of `screenshame_cert_key`, the private key file, not the `.pub` |
+
+4. In the Developer portal, register the 6 bundle IDs:
+   - turn on **App Groups** (`group.com.screenshame.shared`) for all 6;
+   - turn on **Family Controls (Distribution)** for the app and the Monitor, Shield, ShieldAction and Report extensions.
+5. In App Store Connect:
+   - create the app record (bundle ID `com.screenshame.app`);
+   - create the non-consumable in-app purchase `com.screenshame.lifetime` at $2.99.
