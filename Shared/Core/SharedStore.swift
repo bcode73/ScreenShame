@@ -1,0 +1,123 @@
+import Foundation
+
+/// Typed access to state shared through the App Group.
+/// Used by the app, widgets, DeviceActivity monitor, shield and report extensions.
+enum SharedStore {
+    private static var defaults: UserDefaults { AppGroup.defaults }
+
+    // MARK: - Preferences
+
+    static var hasOnboarded: Bool {
+        get { defaults.bool(forKey: SharedKeys.hasOnboarded) }
+        set { defaults.set(newValue, forKey: SharedKeys.hasOnboarded) }
+    }
+
+    /// The persona the user picked (may be locked on the free tier).
+    static var persona: Persona {
+        get { Persona(rawValue: defaults.string(forKey: SharedKeys.persona) ?? "") ?? .freeDefault }
+        set { defaults.set(newValue.rawValue, forKey: SharedKeys.persona) }
+    }
+
+    /// The persona actually used for roasts, honoring the free-tier lock.
+    static var effectivePersona: Persona {
+        persona.isAvailable(isPremium: isPremium) ? persona : .freeDefault
+    }
+
+    static var isPremium: Bool {
+        get { defaults.bool(forKey: SharedKeys.isPremium) }
+        set { defaults.set(newValue, forKey: SharedKeys.isPremium) }
+    }
+
+    /// Preview mode: used on Simulator or before the Family Controls entitlement is approved.
+    static var isDemoMode: Bool {
+        get { defaults.bool(forKey: SharedKeys.demoMode) }
+        set { defaults.set(newValue, forKey: SharedKeys.demoMode) }
+    }
+
+    static var dailyLimitMinutes: Int {
+        get {
+            let value = defaults.integer(forKey: SharedKeys.dailyLimitMinutes)
+            return value > 0 ? value : 60
+        }
+        set { defaults.set(max(1, newValue), forKey: SharedKeys.dailyLimitMinutes) }
+    }
+
+    static var isBlockerEnabled: Bool {
+        get { defaults.bool(forKey: SharedKeys.blockerEnabled) }
+        set { defaults.set(newValue, forKey: SharedKeys.blockerEnabled) }
+    }
+
+    /// JSON-encoded `FamilyActivitySelection` (kept as `Data` so this file has no FamilyControls dependency).
+    static var selectionData: Data? {
+        get { defaults.data(forKey: SharedKeys.selection) }
+        set { defaults.set(newValue, forKey: SharedKeys.selection) }
+    }
+
+    // MARK: - Day keys
+
+    static func dayKey(for date: Date = .now) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    private static func dailyValue(valueKey: String, dayKey storedDayKey: String, on date: Date) -> Int {
+        guard defaults.string(forKey: storedDayKey) == dayKey(for: date) else { return 0 }
+        return defaults.integer(forKey: valueKey)
+    }
+
+    // MARK: - Usage (estimated)
+
+    /// Called by the DeviceActivity monitor every time a usage milestone is crossed.
+    static func recordTrackedMinutes(_ minutes: Int, at date: Date = .now) {
+        let current = trackedMinutes(on: date)
+        defaults.set(dayKey(for: date), forKey: SharedKeys.trackedDay)
+        defaults.set(max(current, minutes), forKey: SharedKeys.trackedMinutes)
+    }
+
+    static func resetTracking(at date: Date = .now) {
+        defaults.set(dayKey(for: date), forKey: SharedKeys.trackedDay)
+        defaults.set(0, forKey: SharedKeys.trackedMinutes)
+    }
+
+    static func trackedMinutes(on date: Date = .now) -> Int {
+        dailyValue(valueKey: SharedKeys.trackedMinutes, dayKey: SharedKeys.trackedDay, on: date)
+    }
+
+    /// The user's self-reported total (from the real Screen Time report, which is sandboxed
+    /// and cannot be read programmatically outside the report extension).
+    static func confessedMinutes(on date: Date = .now) -> Int {
+        dailyValue(valueKey: SharedKeys.confessedMinutes, dayKey: SharedKeys.confessedDay, on: date)
+    }
+
+    static func setConfessedMinutes(_ minutes: Int, at date: Date = .now) {
+        defaults.set(dayKey(for: date), forKey: SharedKeys.confessedDay)
+        defaults.set(max(0, minutes), forKey: SharedKeys.confessedMinutes)
+    }
+
+    /// Best available estimate of today's wasted minutes.
+    static func minutes(on date: Date = .now) -> Int {
+        if isDemoMode { return DemoData.totalMinutes }
+        return max(trackedMinutes(on: date), confessedMinutes(on: date))
+    }
+
+    // MARK: - Shield stats
+
+    /// Incremented by the ShieldAction extension when the user taps "Close App & Touch Grass".
+    static func recordGrassTouch(at date: Date = .now) {
+        let current = grassTouches(on: date)
+        defaults.set(dayKey(for: date), forKey: SharedKeys.grassDay)
+        defaults.set(current + 1, forKey: SharedKeys.grassTouches)
+    }
+
+    static func grassTouches(on date: Date = .now) -> Int {
+        dailyValue(valueKey: SharedKeys.grassTouches, dayKey: SharedKeys.grassDay, on: date)
+    }
+
+    static func markLimitHit(at date: Date = .now) {
+        defaults.set(dayKey(for: date), forKey: SharedKeys.limitHitDay)
+    }
+
+    static func limitHit(on date: Date = .now) -> Bool {
+        defaults.string(forKey: SharedKeys.limitHitDay) == dayKey(for: date)
+    }
+}

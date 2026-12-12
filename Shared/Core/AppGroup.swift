@@ -1,0 +1,35 @@
+import Foundation
+
+/// Single source of truth for the App Group shared by the app and every extension.
+enum AppGroup {
+    static let identifier = "group.com.screenshame.shared"
+
+    /// Falls back to `.standard` only if the App Group entitlement is missing,
+    /// so a misconfigured build still runs (state just won't be shared).
+    static let defaults: UserDefaults = UserDefaults(suiteName: identifier) ?? .standard
+}
+
+/// Every key written to the shared `UserDefaults` suite.
+enum SharedKeys {
+    static let hasOnboarded = "ss.hasOnboarded"
+    static let persona = "ss.persona"
+    static let isPremium = "ss.isPremium"
+    static let demoMode = "ss.demoMode"
+    static let dailyLimitMinutes = "ss.dailyLimitMinutes"
+    static let blockerEnabled = "ss.blockerEnabled"
+    static let selection = "ss.familyActivitySelection"
+    static let trackedMinutes = "ss.trackedMinutes"
+    static let trackedDay = "ss.trackedDay"
+    static let confessedMinutes = "ss.confessedMinutes"
+    static let confessedDay = "ss.confessedDay"
+    static let grassTouches = "ss.grassTouches"
+    static let grassDay = "ss.grassDay"
+    static let limitHitDay = "ss.limitHitDay"
+}
+
+/// Deep links used by widgets to open specific parts of the app.
+enum AppLinks {
+    static let scheme = "screenshame"
+    static let paywall = URL(string: "screenshame://paywall")!
+    static let dashboard = URL(string: "screenshame://dashboard")!
+}

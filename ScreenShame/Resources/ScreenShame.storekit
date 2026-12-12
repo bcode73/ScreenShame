@@ -1,0 +1,31 @@
+{
+  "identifier" : "5C1A7E2B",
+  "nonRenewingSubscriptions" : [ ],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "6740000001",
+      "localizations" : [
+        {
+          "description" : "Live widgets, app blocking, all roast personas, no watermark. Forever.",
+          "displayName" : "Lifetime Shame",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.screenshame.lifetime",
+      "referenceName" : "Lifetime Shame",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "",
+    "_developerTeamID" : "",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [ ]
+  },
+  "subscriptionGroups" : [ ],
+  "version" : { "major" : 3, "minor" : 0 }
+}

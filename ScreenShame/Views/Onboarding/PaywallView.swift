@@ -1,0 +1,280 @@
+import SwiftUI
+
+/// Hard paywall for the $2.99 lifetime unlock. Used at the end of onboarding and as a sheet.
+struct PaywallView: View {
+    enum Context {
+        case onboarding  // shows "Continue with Limited Free Version"
+        case sheet       // shows a close button
+    }
+
+    let context: Context
+    let onFinish: () -> Void
+
+    @Environment(StoreManager.self) private var store
+    @AppStorage(SharedKeys.persona, store: AppGroup.defaults) private var personaRaw = Persona.freeDefault.rawValue
+    @State private var previewIndex = 0
+
+    private var persona: Persona { Persona(rawValue: personaRaw) ?? .freeDefault }
+    private let previewMinutes = 438 // 7h 18m
+
+    var body: some View {
+        ZStack {
+            BrutalBackground()
+
+            VStack(spacing: 0) {
+                if context == .sheet {
+                    HStack {
+                        Spacer()
+                        Button {
+                            onFinish()
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 16, weight: .heavy))
+                                .foregroundStyle(Theme.dim)
+                                .frame(width: 44, height: 44)
+                        }
+                        .buttonStyle(.hapticPlain)
+                        .accessibilityLabel("Close")
+                    }
+                    .padding(.horizontal, 8)
+                }
+
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 24) {
+                        header
+                        previews
+                        features
+                    }
+                    .padding(Theme.padding)
+                }
+                .scrollIndicators(.hidden)
+
+                actions
+                    .padding(.horizontal, Theme.padding)
+                    .padding(.bottom, 8)
+            }
+        }
+        .task { await store.loadProducts() }
+        .onChange(of: store.isPremium) { _, premium in
+            if premium {
+                Haptics.success()
+                onFinish()
+            }
+        }
+        .alert(
+            "Purchase problem",
+            isPresented: Binding(
+                get: { if case .failed = store.purchaseState { true } else { false } },
+                set: { if !$0 { store.clearError() } }
+            ),
+            actions: { Button("OK", role: .cancel) { store.clearError() } },
+            message: {
+                if case .failed(let message) = store.purchaseState { Text(message) }
+            }
+        )
+    }
+
+    // MARK: Sections
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            BrutalTag(text: "One-time · No subscription", filled: true)
+            Text("Make the shame permanent.")
+                .font(Theme.display(40))
+                .foregroundStyle(Theme.bone)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("Live roasts on your Lock Screen. A wall between you and your worst apps.")
+                .font(Theme.mono(14, .medium))
+                .foregroundStyle(Theme.dim)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var previews: some View {
+        VStack(spacing: 10) {
+            TabView(selection: $previewIndex) {
+                LockScreenPreview(minutes: previewMinutes, persona: persona)
+                    .tag(0)
+                ShieldPreview(persona: persona)
+                    .tag(1)
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .frame(height: 340)
+            .overlay(Rectangle().strokeBorder(Theme.border, lineWidth: Theme.hairline))
+
+            HStack(spacing: 8) {
+                previewTab("LOCK SCREEN", index: 0)
+                previewTab("APP BLOCKER", index: 1)
+            }
+        }
+    }
+
+    private func previewTab(_ title: String, index: Int) -> some View {
+        Button {
+            withAnimation { previewIndex = index }
+        } label: {
+            Text(title)
+                .font(Theme.mono(11, .heavy))
+                .foregroundStyle(previewIndex == index ? Theme.black : Theme.dim)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(previewIndex == index ? Theme.bone : .clear)
+                .overlay(Rectangle().strokeBorder(Theme.border, lineWidth: Theme.hairline))
+        }
+        .buttonStyle(.hapticPlain)
+    }
+
+    private var features: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            featureRow("Live Lock Screen + Home Screen roasts", free: false)
+            featureRow("Doomscroll Shield: hard-block apps at your limit", free: false)
+            featureRow("All 4 roast personas", free: false)
+            featureRow("No “ScreenShame” watermark", free: false)
+            featureRow("1 basic static widget (watermarked)", free: true)
+        }
+        .overlay(Rectangle().strokeBorder(Theme.border, lineWidth: Theme.hairline))
+    }
+
+    private func featureRow(_ text: String, free: Bool) -> some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                Text(free ? "FREE" : "PRO")
+                    .font(Theme.mono(10, .heavy))
+                    .foregroundStyle(free ? Theme.dim : Theme.alarm)
+                    .frame(width: 34, alignment: .leading)
+                Text(text)
+                    .font(Theme.mono(13, .semibold))
+                    .foregroundStyle(free ? Theme.dim : Theme.bone)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(14)
+            Hairline()
+        }
+    }
+
+    private var actions: some View {
+        VStack(spacing: 6) {
+            Button {
+                Task { await store.purchase() }
+            } label: {
+                HStack {
+                    if store.purchaseState == .purchasing {
+                        ProgressView().tint(Theme.black)
+                    } else {
+                        Text("Unlock Lifetime Shame — \(store.displayPrice)")
+                    }
+                }
+            }
+            .buttonStyle(.brutal)
+            .disabled(store.isBusy)
+
+            if store.purchaseState == .pending {
+                Text("Purchase pending approval (Ask to Buy).")
+                    .font(Theme.mono(11, .medium))
+                    .foregroundStyle(Theme.dim)
+            }
+
+            HStack {
+                if context == .onboarding {
+                    Button("Continue with Limited Free Version", action: onFinish)
+                        .buttonStyle(.brutalGhost)
+                }
+                Spacer(minLength: 0)
+                Button {
+                    Task { await store.restorePurchases() }
+                } label: {
+                    if store.purchaseState == .restoring {
+                        ProgressView().tint(Theme.dim)
+                    } else {
+                        Text("Restore Purchases")
+                    }
+                }
+                .buttonStyle(.brutalGhost)
+                .disabled(store.isBusy)
+            }
+
+            if context == .onboarding && !persona.isFree {
+                Text("Free version uses \(Persona.freeDefault.displayName). \(persona.displayName) requires Lifetime.")
+                    .font(Theme.mono(10, .medium))
+                    .foregroundStyle(Theme.faint)
+                    .multilineTextAlignment(.center)
+            }
+        }
+    }
+}
+
+// MARK: - Live previews
+
+/// Mock Lock Screen showing the rectangular + inline widgets.
+struct LockScreenPreview: View {
+    let minutes: Int
+    let persona: Persona
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color(hex: 0x1A0000), Theme.black], startPoint: .top, endPoint: .bottom)
+
+            VStack(spacing: 6) {
+                Text("💀 \(ShameTime.format(minutes)) wasted")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.bone.opacity(0.85))
+                Text(Date.now, format: .dateTime.hour().minute())
+                    .font(.system(size: 76, weight: .bold, design: .rounded))
+                    .foregroundStyle(Theme.bone.opacity(0.9))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(ShameTime.format(minutes)) • \(RoastEngine.shortRoast(minutes: minutes, persona: persona))")
+                        .font(.system(size: 15, weight: .heavy, design: .monospaced))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text(RoastEngine.roast(minutes: minutes, persona: persona))
+                        .font(.system(size: 12, weight: .medium, design: .monospaced))
+                        .lineLimit(2)
+                        .foregroundStyle(Theme.bone.opacity(0.75))
+                }
+                .foregroundStyle(Theme.bone)
+                .padding(10)
+                .frame(width: 250, alignment: .leading)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                .padding(.top, 6)
+
+                Spacer()
+            }
+            .padding(.top, 28)
+        }
+    }
+}
+
+/// Mock of the custom Shield screen.
+struct ShieldPreview: View {
+    let persona: Persona
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Spacer()
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 52, weight: .heavy))
+                .foregroundStyle(Theme.alarm)
+            Text(RoastEngine.shieldTitle(persona: persona))
+                .font(.system(size: 22, weight: .heavy, design: .rounded))
+                .foregroundStyle(Theme.bone)
+                .multilineTextAlignment(.center)
+            Text(RoastEngine.shieldSubtitle(persona: persona, limitMinutes: 60, appName: "TikTok"))
+                .font(Theme.mono(12, .medium))
+                .foregroundStyle(Theme.dim)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
+            Spacer()
+            Text("Close App & Touch Grass")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Theme.bone)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(Theme.alarm, in: RoundedRectangle(cornerRadius: 12))
+                .padding(.horizontal, 24)
+                .padding(.bottom, 20)
+        }
+        .background(Theme.black)
+    }
+}

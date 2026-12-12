@@ -1,0 +1,79 @@
+import DeviceActivity
+import FamilyControls
+import Foundation
+import ManagedSettings
+
+// Compiled into: ScreenShame (app), ScreenShameMonitor.
+
+extension ManagedSettingsStore.Name {
+    /// Named store so ScreenShame's shields never collide with other settings.
+    static let screenShame = Self("com.screenshame.store")
+}
+
+extension DeviceActivityName {
+    /// The repeating all-day schedule.
+    static let daily = Self("com.screenshame.daily")
+}
+
+extension DeviceActivityEvent.Name {
+    /// Fired when the user's daily limit on selected apps is reached → shields go up.
+    static let limitReached = Self("com.screenshame.limit")
+
+    private static let milestonePrefix = "com.screenshame.milestone."
+
+    /// Fired at fixed usage increments to estimate today's usage for widgets.
+    static func milestone(_ minutes: Int) -> Self { Self(milestonePrefix + String(minutes)) }
+
+    /// Minutes encoded in a milestone event name, or `nil` for other events.
+    var milestoneMinutes: Int? {
+        guard rawValue.hasPrefix(Self.milestonePrefix) else { return nil }
+        return Int(rawValue.dropFirst(Self.milestonePrefix.count))
+    }
+}
+
+/// Usage milestones registered with DeviceActivityCenter. Each crossing writes the
+/// new estimate to the App Group so widgets can display "live" screen time.
+enum MilestonePlan {
+    static let stepMinutes = 15
+    static let maxMinutes = 12 * 60
+    static var all: [Int] { Array(stride(from: stepMinutes, through: maxMinutes, by: stepMinutes)) }
+}
+
+/// Persists the `FamilyActivitySelection` (opaque tokens) in the App Group.
+enum SelectionStore {
+    static func load() -> FamilyActivitySelection {
+        guard let data = SharedStore.selectionData,
+              let selection = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data)
+        else { return FamilyActivitySelection() }
+        return selection
+    }
+
+    static func save(_ selection: FamilyActivitySelection) {
+        SharedStore.selectionData = try? JSONEncoder().encode(selection)
+    }
+}
+
+extension FamilyActivitySelection {
+    var isEmptySelection: Bool {
+        applicationTokens.isEmpty && categoryTokens.isEmpty && webDomainTokens.isEmpty
+    }
+}
+
+/// Applies / removes the shields in the named ManagedSettingsStore.
+enum ShieldController {
+    static func applyShields(for selection: FamilyActivitySelection = SelectionStore.load()) {
+        let store = ManagedSettingsStore(named: .screenShame)
+        store.shield.applications = selection.applicationTokens.isEmpty ? nil : selection.applicationTokens
+        store.shield.applicationCategories = selection.categoryTokens.isEmpty
+            ? nil
+            : .specific(selection.categoryTokens)
+        store.shield.webDomains = selection.webDomainTokens.isEmpty ? nil : selection.webDomainTokens
+        store.shield.webDomainCategories = selection.categoryTokens.isEmpty
+            ? nil
+            : .specific(selection.categoryTokens)
+    }
+
+    static func clearShields() {
+        ManagedSettingsStore(named: .screenShame).clearAllSettings()
+    }
+}

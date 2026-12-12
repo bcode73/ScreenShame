@@ -1,0 +1,231 @@
+import DeviceActivity
+import FamilyControls
+import Foundation
+import ManagedSettings
+import Observation
+import WidgetKit
+
+/// Wraps FamilyControls authorization, the app selection, and DeviceActivity monitoring.
+@MainActor
+@Observable
+final class ScreenTimeManager {
+
+    enum ScreenTimeError: LocalizedError {
+        case notAuthorized
+        case emptySelection
+        case premiumRequired
+        case monitoringFailed(String)
+
+        var errorDescription: String? {
+            switch self {
+            case .notAuthorized: "Screen Time access isn't granted. Enable it in Settings › Screen Time."
+            case .emptySelection: "Pick at least one app, category or website to block."
+            case .premiumRequired: "Live blocking is part of Lifetime Shame."
+            case .monitoringFailed(let reason): "Couldn't start the blocker: \(reason)"
+            }
+        }
+    }
+
+    static let limitOptions: [Int] = [15, 30, 60, 120, 180]
+
+    private(set) var authorizationStatus: AuthorizationStatus
+    private(set) var isDemoMode: Bool
+    private(set) var isBlockerEnabled: Bool
+    var lastError: String?
+
+    var selection: FamilyActivitySelection {
+        didSet {
+            SelectionStore.save(selection)
+            if isBlockerEnabled { restartMonitoringSilently() }
+        }
+    }
+
+    var dailyLimitMinutes: Int {
+        didSet {
+            SharedStore.dailyLimitMinutes = dailyLimitMinutes
+            if isBlockerEnabled { restartMonitoringSilently() }
+        }
+    }
+
+    @ObservationIgnored private let center = DeviceActivityCenter()
+
+    static var isSimulator: Bool {
+        #if targetEnvironment(simulator)
+        true
+        #else
+        false
+        #endif
+    }
+
+    init() {
+        authorizationStatus = AuthorizationCenter.shared.authorizationStatus
+        isDemoMode = SharedStore.isDemoMode || Self.isSimulator
+        isBlockerEnabled = SharedStore.isBlockerEnabled
+        selection = SelectionStore.load()
+        dailyLimitMinutes = SharedStore.dailyLimitMinutes
+        if Self.isSimulator { SharedStore.isDemoMode = true }
+    }
+
+    // MARK: - Authorization
+
+    var isAuthorized: Bool { authorizationStatus == .approved }
+
+    /// Requests individual (self-managed) Family Controls authorization.
+    /// Returns `true` on approval. On failure (Simulator, missing entitlement), callers
+    /// can fall back to preview mode via `enableDemoMode()`.
+    @discardableResult
+    func requestAuthorization() async -> Bool {
+        do {
+            try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
+            authorizationStatus = AuthorizationCenter.shared.authorizationStatus
+            if isAuthorized && !Self.isSimulator { setDemoMode(false) }
+            lastError = nil
+            return isAuthorized
+        } catch {
+            authorizationStatus = AuthorizationCenter.shared.authorizationStatus
+            lastError = Self.describe(error)
+            return false
+        }
+    }
+
+    func refreshAuthorizationStatus() {
+        authorizationStatus = AuthorizationCenter.shared.authorizationStatus
+    }
+
+    func enableDemoMode() { setDemoMode(true) }
+
+    func setDemoMode(_ enabled: Bool) {
+        let value = enabled || Self.isSimulator
+        isDemoMode = value
+        SharedStore.isDemoMode = value
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    // MARK: - Selection summary
+
+    var hasSelection: Bool { !selection.isEmptySelection }
+
+    var selectionSummary: String {
+        let apps = selection.applicationTokens.count
+        let categories = selection.categoryTokens.count
+        let sites = selection.webDomainTokens.count
+        var parts: [String] = []
+        if apps > 0 { parts.append("\(apps) app\(apps == 1 ? "" : "s")") }
+        if categories > 0 { parts.append("\(categories) categor\(categories == 1 ? "y" : "ies")") }
+        if sites > 0 { parts.append("\(sites) site\(sites == 1 ? "" : "s")") }
+        return parts.isEmpty ? "Nothing selected" : parts.joined(separator: " · ")
+    }
+
+    // MARK: - Blocker
+
+    /// Arms the daily blocker: schedules usage milestones (for widget estimates) and a
+    /// limit event that the monitor extension turns into shields.
+    func enableBlocker(isPremium: Bool) throws {
+        guard isPremium else { throw ScreenTimeError.premiumRequired }
+        guard isAuthorized || isDemoMode else { throw ScreenTimeError.notAuthorized }
+        guard hasSelection else { throw ScreenTimeError.emptySelection }
+
+        if isAuthorized {
+            try startMonitoring()
+        }
+        isBlockerEnabled = true
+        SharedStore.isBlockerEnabled = true
+        lastError = nil
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    func disableBlocker() {
+        center.stopMonitoring([.daily])
+        ShieldController.clearShields()
+        isBlockerEnabled = false
+        SharedStore.isBlockerEnabled = false
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// Used when the premium entitlement disappears (refund / revocation).
+    nonisolated static func tearDownBlockingIfNeeded() {
+        guard SharedStore.isBlockerEnabled else { return }
+        DeviceActivityCenter().stopMonitoring([.daily])
+        ShieldController.clearShields()
+        SharedStore.isBlockerEnabled = false
+    }
+
+    private func restartMonitoringSilently() {
+        guard isAuthorized else { return }
+        do {
+            try startMonitoring()
+        } catch {
+            lastError = Self.describe(error)
+        }
+    }
+
+    private func startMonitoring() throws {
+        let schedule = DeviceActivitySchedule(
+            intervalStart: DateComponents(hour: 0, minute: 0),
+            intervalEnd: DateComponents(hour: 23, minute: 59),
+            repeats: true
+        )
+
+        var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
+        for minutes in MilestonePlan.all {
+            events[.milestone(minutes)] = makeEvent(thresholdMinutes: minutes)
+        }
+        events[.limitReached] = makeEvent(thresholdMinutes: dailyLimitMinutes)
+
+        center.stopMonitoring([.daily])
+        // Restarting the schedule should not leave stale shields from an older, lower limit.
+        if !SharedStore.limitHit() { ShieldController.clearShields() }
+
+        do {
+            try center.startMonitoring(.daily, during: schedule, events: events)
+        } catch {
+            throw ScreenTimeError.monitoringFailed(Self.describe(error))
+        }
+
+        // If today's usage already exceeds a newly lowered limit, block immediately.
+        if SharedStore.trackedMinutes() >= dailyLimitMinutes {
+            SharedStore.markLimitHit()
+            ShieldController.applyShields(for: selection)
+        } else if SharedStore.limitHit() {
+            // Limit was raised above today's usage: lift the shields.
+            ShieldController.clearShields()
+            AppGroup.defaults.removeObject(forKey: SharedKeys.limitHitDay)
+        }
+    }
+
+    private func makeEvent(thresholdMinutes: Int) -> DeviceActivityEvent {
+        let threshold = DateComponents(minute: thresholdMinutes)
+        if #available(iOS 17.4, *) {
+            return DeviceActivityEvent(
+                applications: selection.applicationTokens,
+                categories: selection.categoryTokens,
+                webDomains: selection.webDomainTokens,
+                threshold: threshold,
+                includesPastActivity: true
+            )
+        }
+        return DeviceActivityEvent(
+            applications: selection.applicationTokens,
+            categories: selection.categoryTokens,
+            webDomains: selection.webDomainTokens,
+            threshold: threshold
+        )
+    }
+
+    private static func describe(_ error: Error) -> String {
+        if let familyError = error as? FamilyControlsError {
+            switch familyError {
+            case .restricted: return "Screen Time is restricted on this device."
+            case .unavailable: return "Screen Time isn't available here (Simulator or missing entitlement)."
+            case .invalidAccountType: return "Sign in to iCloud to use Screen Time controls."
+            case .invalidArgument: return "Invalid Screen Time request."
+            case .authorizationConflict: return "Another app is managing Screen Time for this device."
+            case .authorizationCanceled: return "You declined Screen Time access."
+            case .networkError: return "Network error. Try again."
+            case .authenticationMethodUnavailable: return "Set a device passcode to enable Screen Time controls."
+            @unknown default: return familyError.localizedDescription
+            }
+        }
+        return error.localizedDescription
+    }
+}

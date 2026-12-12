@@ -1,0 +1,161 @@
+# Generate the Xcode project with:  brew install xcodegen && xcodegen generate
+name: ScreenShame
+options:
+  bundleIdPrefix: com.screenshame
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""            # <- set your Team ID
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+targets:
+  ScreenShame:
+    type: application
+    platform: iOS
+    sources:
+      - path: ScreenShame
+      - path: Shared/Core
+      - path: Shared/ScreenTime
+      - path: Shared/Report
+    info:
+      path: ScreenShame/Info.plist
+      properties:
+        CFBundleDisplayName: ScreenShame
+        UILaunchScreen:
+          UIColorName: ""
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.screenshame.app
+            CFBundleURLSchemes: [screenshame]
+    entitlements:
+      path: ScreenShame/ScreenShame.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.com.screenshame.shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.screenshame.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: ScreenShameWidgets
+      - target: ScreenShameMonitor
+      - target: ScreenShameShield
+      - target: ScreenShameShieldAction
+      - target: ScreenShameReport
+      - sdk: StoreKit.framework
+    scheme:
+      storeKitConfiguration: ScreenShame/Resources/ScreenShame.storekit
+
+  ScreenShameWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ScreenShameWidgets
+      - path: Shared/Core
+    info:
+      path: ScreenShameWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: ScreenShame
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: ScreenShameWidgets/ScreenShameWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.screenshame.shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.screenshame.app.widgets
+
+  ScreenShameMonitor:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ScreenShameMonitor
+      - path: Shared/Core
+      - path: Shared/ScreenTime
+    info:
+      path: ScreenShameMonitor/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).DeviceActivityMonitorExtension
+    entitlements:
+      path: ScreenShameMonitor/ScreenShameMonitor.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.com.screenshame.shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.screenshame.app.monitor
+
+  ScreenShameShield:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ScreenShameShield
+      - path: Shared/Core
+    info:
+      path: ScreenShameShield/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldConfigurationExtension
+    entitlements:
+      path: ScreenShameShield/ScreenShameShield.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.com.screenshame.shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.screenshame.app.shield
+
+  ScreenShameShieldAction:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ScreenShameShieldAction
+      - path: Shared/Core
+    info:
+      path: ScreenShameShieldAction/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldActionExtension
+    entitlements:
+      path: ScreenShameShieldAction/ScreenShameShieldAction.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.com.screenshame.shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.screenshame.app.shieldaction
+
+  ScreenShameReport:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ScreenShameReport
+      - path: Shared/Core
+      - path: Shared/Report
+    info:
+      path: ScreenShameReport/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivityui.report-extension
+    entitlements:
+      path: ScreenShameReport/ScreenShameReport.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.com.screenshame.shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.screenshame.app.report
