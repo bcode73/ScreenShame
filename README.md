@@ -56,3 +56,15 @@ The widgets show whichever of these two numbers is higher.
    - Production: create the non-consumable `com.screenshame.lifetime` in App Store Connect at Tier $2.99.
 7. **Simulator.** The Screen Time APIs don't run in the Simulator, so the app switches to **Preview Mode** with mock data there. Test real blocking on a device.
 8. Add a 1024×1024 app icon to `Assets.xcassets/AppIcon`.
+
+## Codemagic CI
+
+`codemagic.yaml` generates the project with XcodeGen on every build. It has two workflows:
+
+- **`ios-build-check`** runs on every push and pull request. It builds all 6 targets for the Simulator without signing, so it needs no Apple setup.
+- **`ios-release`** is started manually. It makes a signed App Store build and uploads it to TestFlight. Before the first run:
+  1. In Codemagic, go to **Team settings → Integrations → Developer Portal** and add an App Store Connect API key. Name it `ScreenShame ASC`, or change the name in the yaml to match yours.
+  2. Create the environment group `ios_signing` with a secure variable `CERTIFICATE_PRIVATE_KEY`, an RSA private key in PEM format. Codemagic uses it to create or fetch your distribution certificate.
+  3. Set `APP_STORE_APPLE_ID` in the yaml to the app's Apple ID from App Store Connect.
+  4. In the Apple Developer portal, register the 6 bundle IDs. Turn on **App Groups** (`group.com.screenshame.shared`) for all of them, and **Family Controls** for the app and the Monitor, Shield, ShieldAction and Report extensions. `--create` makes the provisioning profiles but does not turn on capabilities.
+  5. TestFlight needs Apple's **Family Controls (Distribution)** approval for all 5 Family Controls bundle IDs. Until Apple grants it, signing or upload will fail.
