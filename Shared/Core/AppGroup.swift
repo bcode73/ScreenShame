@@ -2,7 +2,7 @@ import Foundation
 
 /// Single source of truth for the App Group shared by the app and every extension.
 enum AppGroup {
-    static let identifier = "group.com.samsec.screenshame"
+    static let identifier = "group.Com.samsec.ScreenShame.shared"
 
     /// Falls back to `.standard` only if the App Group entitlement is missing,
     /// so a misconfigured build still runs (state just won't be shared).

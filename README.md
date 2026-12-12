@@ -5,7 +5,7 @@
 Doomroast is a brutalist screen-time accountability app for iOS 17+. It roasts you about your phone use, puts the roast on your Lock Screen, and blocks your doomscroll apps once you pass a daily limit. Everything runs on the device. There is no backend.
 
 - **Design:** pure black `#000000`, off-white `#F5F5F5`, alarm red `#FF2A2A`, 1px `#222222` borders, monospaced and heavy rounded type, and a haptic on every button press.
-- **Shared state:** `UserDefaults(suiteName: "group.com.samsec.screenshame")`, wrapped by `SharedStore`.
+- **Shared state:** `UserDefaults(suiteName: "group.Com.samsec.ScreenShame.shared")`, wrapped by `SharedStore`.
 - **Monetization:** one non-consumable StoreKit 2 product, `com.screenshame.lifetime` ($2.99).
 
 ## Targets
@@ -41,7 +41,7 @@ The widgets show whichever of these two numbers is higher.
 1. **Generate the project.** Run `brew install xcodegen && xcodegen generate`, then open `ScreenShame.xcodeproj`. To set it up by hand instead, create the six targets above and give each one the sources listed in `project.yml`.
 2. **Signing.** Set your Team for all 6 targets. Bundle IDs: `Com.samsec.ScreenShame`, plus `.widget`, `.activitymonitor`, `.shieldconfig`, `.shieldhandler` and `.activityreport`.
 3. **Capabilities** (Signing & Capabilities tab):
-   - **App Groups** → `group.com.samsec.screenshame` on **all 6 targets**.
+   - **App Groups** → `group.Com.samsec.ScreenShame.shared` on **all 6 targets**.
    - **Family Controls** on App, Monitor, Shield, ShieldAction and Report.
    - **In-App Purchase** on the App.
 4. **Family Controls entitlement.** Development builds work on a real device right away. Distribution (TestFlight or the App Store) needs Apple's approval: request it at developer.apple.com/contact/request/family-controls-distribution for the app **and each extension's bundle ID**.
@@ -87,7 +87,7 @@ Each run's build number is `100 + run number`.
 | `CERTIFICATE_PRIVATE_KEY` | RSA private key in PEM format, made once with `ssh-keygen -t rsa -b 2048 -m PEM -f screenshame_cert_key` (just press Enter at the passphrase prompts; works in Windows PowerShell). Paste the contents of `screenshame_cert_key`, not the `.pub` file. Keep the file safe, because the distribution certificate is tied to it |
 
 **Apple Developer portal** (Team `6Y78R457S4`):
-- App Group: `group.com.samsec.screenshame`.
+- App Group: `group.Com.samsec.ScreenShame.shared`.
 - App IDs, all with App Groups turned on:
   - `Com.samsec.ScreenShame`
   - `Com.samsec.ScreenShame.widget`
