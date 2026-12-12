@@ -3,7 +3,7 @@
 ScreenShame is a brutalist screen-time accountability app for iOS 17+. It roasts you about your phone use, puts the roast on your Lock Screen, and blocks your doomscroll apps once you pass a daily limit. Everything runs on the device. There is no backend.
 
 - **Design:** pure black `#000000`, off-white `#F5F5F5`, alarm red `#FF2A2A`, 1px `#222222` borders, monospaced and heavy rounded type, and a haptic on every button press.
-- **Shared state:** `UserDefaults(suiteName: "group.com.screenshame.shared")`, wrapped by `SharedStore`.
+- **Shared state:** `UserDefaults(suiteName: "group.com.samsec.screenshame")`, wrapped by `SharedStore`.
 - **Monetization:** one non-consumable StoreKit 2 product, `com.screenshame.lifetime` ($2.99).
 
 ## Targets
@@ -37,9 +37,9 @@ The widgets show whichever of these two numbers is higher.
 ## Xcode setup checklist
 
 1. **Generate the project.** Run `brew install xcodegen && xcodegen generate`, then open `ScreenShame.xcodeproj`. To set it up by hand instead, create the six targets above and give each one the sources listed in `project.yml`.
-2. **Signing.** Set your Team for all 6 targets. Bundle IDs: `com.screenshame.app`, plus `.widgets`, `.monitor`, `.shield`, `.shieldaction` and `.report`.
+2. **Signing.** Set your Team for all 6 targets. Bundle IDs: `com.samsec.screenshame`, plus `.widgets`, `.monitor`, `.shield`, `.shieldaction` and `.report`.
 3. **Capabilities** (Signing & Capabilities tab):
-   - **App Groups** → `group.com.screenshame.shared` on **all 6 targets**.
+   - **App Groups** → `group.com.samsec.screenshame` on **all 6 targets**.
    - **Family Controls** on App, Monitor, Shield, ShieldAction and Report.
    - **In-App Purchase** on the App.
 4. **Family Controls entitlement.** Development builds work on a real device right away. Distribution (TestFlight or the App Store) needs Apple's approval: request it at developer.apple.com/contact/request/family-controls-distribution for the app **and each extension's bundle ID**.
@@ -64,30 +64,34 @@ Both workflows generate the project from `project.yml` with XcodeGen and run on 
 ### `Build check` (`.github/workflows/build.yml`)
 Runs on every push and pull request. It builds all 6 targets for the Simulator without signing, so it needs no secrets. The full log is kept as the `build-log` artifact.
 
-### `TestFlight release` (`.github/workflows/testflight.yml`)
-Start it from **Actions → TestFlight release → Run workflow**. It uses the open-source [codemagic-cli-tools](https://github.com/codemagic-ci-cd/cli-tools), installed with `pip`, to:
-- create or fetch the distribution certificate;
-- create or fetch App Store profiles for all 6 bundle IDs and apply them to each target;
-- build the IPA and upload it to TestFlight.
+### `iOS release (TestFlight)` (`.github/workflows/ios-release.yml`)
+Start it from **Actions → iOS release (TestFlight) → Run workflow**. Xcode handles signing automatically through the App Store Connect API key, with no certificates or profiles to manage:
+1. `xcodebuild archive -allowProvisioningUpdates -authenticationKeyPath …` signs all 6 targets.
+2. `xcodebuild -exportArchive` (method `app-store-connect`) produces the `.ipa`, signed with Apple's cloud-managed distribution certificate.
+3. `xcrun altool --upload-app` uploads it to TestFlight.
 
 Each run's build number is `100 + run number`.
 
-**One-time setup:**
-1. In **App Store Connect → Users and Access → Integrations → App Store Connect API**, create a key with the **App Manager** role (or Admin). Download the `.p8` file.
-2. Create a certificate private key on your Mac. It must be RSA in PEM format:
-   `ssh-keygen -t rsa -b 2048 -m PEM -f screenshame_cert_key -q -N ""`
-3. Add these **repository secrets** in **Settings → Secrets and variables → Actions**:
+**Repository secrets** (Settings → Secrets and variables → Actions):
 
-   | Secret | Value |
-   |---|---|
-   | `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID shown on the API keys page |
-   | `APP_STORE_CONNECT_KEY_IDENTIFIER` | Key ID |
-   | `APP_STORE_CONNECT_PRIVATE_KEY` | Full contents of the `.p8` file, including the BEGIN/END lines |
-   | `CERTIFICATE_PRIVATE_KEY` | Full contents of `screenshame_cert_key`, the private key file, not the `.pub` |
+| Secret | Value |
+|---|---|
+| `ASC_KEY_ID` | Key ID of an App Store Connect API key with the **Admin** role. Admin is required to use cloud-managed distribution certificates |
+| `ASC_ISSUER_ID` | Issuer ID shown on the same page |
+| `ASC_PRIVATE_KEY` | Contents of the `.p8` file, either plain text including the BEGIN/END lines or base64-encoded |
 
-4. In the Developer portal, register the 6 bundle IDs:
-   - turn on **App Groups** (`group.com.screenshame.shared`) for all 6;
-   - turn on **Family Controls (Distribution)** for the app and the Monitor, Shield, ShieldAction and Report extensions.
-5. In App Store Connect:
-   - create the app record (bundle ID `com.screenshame.app`);
-   - create the non-consumable in-app purchase `com.screenshame.lifetime` at $2.99.
+**Apple Developer portal** (Team `6Y78R457S4`):
+- App Group: `group.com.samsec.screenshame`.
+- App IDs, all with App Groups turned on:
+  - `com.samsec.screenshame`
+  - `com.samsec.screenshame.widgets`
+  - `com.samsec.screenshame.monitor`
+  - `com.samsec.screenshame.shield`
+  - `com.samsec.screenshame.shieldaction`
+  - `com.samsec.screenshame.report`
+- Turn on Family Controls (Distribution) for every App ID except `.widgets`.
+- Register at least **one iPhone** under Devices. The archive step signs for development first, and Apple won't create a development profile for a team with no devices.
+
+**App Store Connect:**
+- Create the app record for `com.samsec.screenshame`.
+- Create the non-consumable in-app purchase `com.screenshame.lifetime` at $2.99.
