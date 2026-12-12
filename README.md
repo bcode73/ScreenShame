@@ -65,10 +65,13 @@ Both workflows generate the project from `project.yml` with XcodeGen and run on 
 Runs on every push and pull request. It builds all 6 targets for the Simulator without signing, so it needs no secrets. The full log is kept as the `build-log` artifact.
 
 ### `iOS release (TestFlight)` (`.github/workflows/ios-release.yml`)
-Start it from **Actions → iOS release (TestFlight) → Run workflow**. Xcode handles signing automatically through the App Store Connect API key, with no certificates or profiles to manage:
-1. `xcodebuild archive -allowProvisioningUpdates -authenticationKeyPath …` signs all 6 targets.
-2. `xcodebuild -exportArchive` (method `app-store-connect`) produces the `.ipa`, signed with Apple's cloud-managed distribution certificate.
-3. `xcrun altool --upload-app` uploads it to TestFlight.
+Start it from **Actions → iOS release (TestFlight) → Run workflow**. It signs directly for App Store distribution, so **no registered devices are needed**:
+1. [codemagic-cli-tools](https://github.com/codemagic-ci-cd/cli-tools), installed with `pip`, uses the App Store Connect API to:
+   - create or fetch the Apple Distribution certificate that matches `CERTIFICATE_PRIVATE_KEY`;
+   - create or fetch an App Store provisioning profile for each of the 6 bundle IDs.
+2. `xcode-project use-profiles` applies a profile to every target.
+3. `xcode-project build-ipa` archives and exports the app.
+4. `xcrun altool --upload-app` uploads it to TestFlight.
 
 Each run's build number is `100 + run number`.
 
@@ -76,9 +79,10 @@ Each run's build number is `100 + run number`.
 
 | Secret | Value |
 |---|---|
-| `ASC_KEY_ID` | Key ID of an App Store Connect API key with the **Admin** role. Admin is required to use cloud-managed distribution certificates |
+| `ASC_KEY_ID` | Key ID of an App Store Connect API key with the **Admin** role |
 | `ASC_ISSUER_ID` | Issuer ID shown on the same page |
 | `ASC_PRIVATE_KEY` | Contents of the `.p8` file, either plain text including the BEGIN/END lines or base64-encoded |
+| `CERTIFICATE_PRIVATE_KEY` | RSA private key in PEM format, made once with `ssh-keygen -t rsa -b 2048 -m PEM -f screenshame_cert_key` (just press Enter at the passphrase prompts; works in Windows PowerShell). Paste the contents of `screenshame_cert_key`, not the `.pub` file. Keep the file safe, because the distribution certificate is tied to it |
 
 **Apple Developer portal** (Team `6Y78R457S4`):
 - App Group: `group.com.samsec.screenshame`.
@@ -90,7 +94,7 @@ Each run's build number is `100 + run number`.
   - `com.samsec.screenshame.shieldaction`
   - `com.samsec.screenshame.report`
 - Turn on Family Controls (Distribution) for every App ID except `.widgets`.
-- Register at least **one iPhone** under Devices. The archive step signs for development first, and Apple won't create a development profile for a team with no devices.
+- A team can have at most 2–3 Apple Distribution certificates. If the limit is reached, revoke an unused one under **Certificates** so the workflow can create its own.
 
 **App Store Connect:**
 - Create the app record for `com.samsec.screenshame`.

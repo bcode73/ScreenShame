@@ -2,6 +2,10 @@ name: iOS release (TestFlight)
 
 # Manual only. Secrets are never exposed to forks or pull requests,
 # so this is safe in a public repository.
+#
+# Signing: App Store distribution certificate + App Store provisioning profiles,
+# created/fetched through the App Store Connect API (codemagic-cli-tools).
+# No registered devices are needed.
 on:
   workflow_dispatch:
 
@@ -13,36 +17,56 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SCHEME: ScreenShame
   PROJECT: ScreenShame.xcodeproj
-  TEAM_ID: 6Y78R457S4
+  SCHEME: ScreenShame
+  BUNDLE_IDS: >-
+    com.samsec.screenshame
+    com.samsec.screenshame.widgets
+    com.samsec.screenshame.monitor
+    com.samsec.screenshame.shield
+    com.samsec.screenshame.shieldaction
+    com.samsec.screenshame.report
 
 jobs:
   release:
-    name: Archive, export & upload to TestFlight
+    name: Sign, build & upload to TestFlight
     runs-on: macos-15
     timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      # Read by codemagic-cli-tools to find/create the distribution certificate.
+      CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Show Xcode version
-        run: xcodebuild -version
+      - name: Check secrets
+        env:
+          ASC_PRIVATE_KEY_SET: ${{ secrets.ASC_PRIVATE_KEY != '' }}
+        run: |
+          missing=0
+          for name in ASC_KEY_ID ASC_ISSUER_ID CERTIFICATE_PRIVATE_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::Missing secret $name"; missing=1; fi
+          done
+          if [ "$ASC_PRIVATE_KEY_SET" != "true" ]; then
+            echo "::error::Missing secret ASC_PRIVATE_KEY"; missing=1
+          fi
+          exit $missing
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install tools
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          pip3 install --break-system-packages codemagic-cli-tools
 
       - name: Generate Xcode project
         run: xcodegen generate
 
       - name: Decode App Store Connect API key
         env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
         run: |
           set -euo pipefail
-          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_PRIVATE_KEY" ]; then
-            echo "::error::Missing ASC_KEY_ID / ASC_PRIVATE_KEY secrets"; exit 1
-          fi
           KEY_DIR="$RUNNER_TEMP/private_keys"
           mkdir -p "$KEY_DIR"
           KEY_PATH="$KEY_DIR/AuthKey_${ASC_KEY_ID}.p8"
@@ -53,75 +77,46 @@ jobs:
             printf '%s' "$ASC_PRIVATE_KEY" | base64 --decode > "$KEY_PATH"
           fi
           chmod 600 "$KEY_PATH"
-          echo "ASC_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
-          echo "API_PRIVATE_KEYS_DIR=$KEY_DIR" >> "$GITHUB_ENV"   # used by altool
+          {
+            echo "API_PRIVATE_KEYS_DIR=$KEY_DIR"                          # altool
+            echo "APP_STORE_CONNECT_KEY_IDENTIFIER=$ASC_KEY_ID"           # codemagic-cli-tools
+            echo "APP_STORE_CONNECT_ISSUER_ID=$ASC_ISSUER_ID"
+            echo "APP_STORE_CONNECT_PRIVATE_KEY=@file:$KEY_PATH"
+          } >> "$GITHUB_ENV"
 
-      - name: Archive (automatic signing)
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      - name: Set up keychain
+        run: keychain initialize
+
+      - name: Fetch or create distribution certificate + App Store profiles (6 bundle IDs)
         run: |
           set -euo pipefail
+          for id in $BUNDLE_IDS; do
+            echo "── $id"
+            app-store-connect fetch-signing-files "$id" \
+              --type IOS_APP_STORE \
+              --create
+          done
+          keychain add-certificates
+
+      - name: Apply profiles to every target
+        run: xcode-project use-profiles --project "$PROJECT"
+
+      - name: Build signed IPA
+        run: |
           BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))
           echo "Build number: $BUILD_NUMBER"
-          xcodebuild archive \
-            -project "$PROJECT" \
-            -scheme "$SCHEME" \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/ScreenShame.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$TEAM_ID" \
-            CODE_SIGN_STYLE=Automatic \
-            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
-            2>&1 | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
-          grep -q "ARCHIVE SUCCEEDED" "$RUNNER_TEMP/archive.log"
-
-      - name: Export IPA (App Store Connect, automatic signing)
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: |
-          set -euo pipefail
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>export</string>
-            <key>signingStyle</key><string>automatic</string>
-            <key>teamID</key><string>${TEAM_ID}</string>
-            <key>uploadSymbols</key><true/>
-            <key>manageAppVersionAndBuildNumber</key><false/>
-          </dict>
-          </plist>
-          PLIST
-          xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/ScreenShame.xcarchive" \
-            -exportPath "$RUNNER_TEMP/export" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            2>&1 | tee "$RUNNER_TEMP/export.log" | grep -E "error:|EXPORT (SUCCEEDED|FAILED)" || true
-          grep -q "EXPORT SUCCEEDED" "$RUNNER_TEMP/export.log"
-          IPA=$(ls "$RUNNER_TEMP"/export/*.ipa | head -1)
-          echo "IPA_PATH=$IPA" >> "$GITHUB_ENV"
-          echo "Exported: $IPA"
+          xcode-project build-ipa \
+            --project "$PROJECT" \
+            --scheme "$SCHEME" \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
 
       - name: Upload to TestFlight
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          echo "Uploading $IPA"
           xcrun altool --upload-app \
             --type ios \
-            --file "$IPA_PATH" \
+            --file "$IPA" \
             --apiKey "$ASC_KEY_ID" \
             --apiIssuer "$ASC_ISSUER_ID"
 
@@ -130,11 +125,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-release-logs
-          path: |
-            ${{ runner.temp }}/archive.log
-            ${{ runner.temp }}/export.log
+          path: /tmp/xcodebuild_logs/*.log
           if-no-files-found: ignore
 
-      - name: Remove API key
+      - name: Clean up
         if: always()
-        run: rm -rf "$RUNNER_TEMP/private_keys"
+        run: |
+          rm -rf "$RUNNER_TEMP/private_keys"
+          keychain use-login || true
