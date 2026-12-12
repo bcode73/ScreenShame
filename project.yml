@@ -40,7 +40,7 @@ targets:
       path: ScreenShame/ScreenShame.entitlements
       properties:
         com.apple.developer.family-controls: true
-        com.apple.security.application-groups: [group.Com.samsec.ScreenShame.shared]
+        com.apple.security.application-groups: [group.com.samsec.screenshame]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: Com.samsec.ScreenShame
@@ -70,7 +70,7 @@ targets:
     entitlements:
       path: ScreenShameWidgets/ScreenShameWidgets.entitlements
       properties:
-        com.apple.security.application-groups: [group.Com.samsec.ScreenShame.shared]
+        com.apple.security.application-groups: [group.com.samsec.screenshame]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: Com.samsec.ScreenShame.widget
@@ -92,7 +92,7 @@ targets:
       path: ScreenShameMonitor/ScreenShameMonitor.entitlements
       properties:
         com.apple.developer.family-controls: true
-        com.apple.security.application-groups: [group.Com.samsec.ScreenShame.shared]
+        com.apple.security.application-groups: [group.com.samsec.screenshame]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: Com.samsec.ScreenShame.activitymonitor
@@ -113,7 +113,7 @@ targets:
       path: ScreenShameShield/ScreenShameShield.entitlements
       properties:
         com.apple.developer.family-controls: true
-        com.apple.security.application-groups: [group.Com.samsec.ScreenShame.shared]
+        com.apple.security.application-groups: [group.com.samsec.screenshame]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: Com.samsec.ScreenShame.shieldconfig
@@ -134,7 +134,7 @@ targets:
       path: ScreenShameShieldAction/ScreenShameShieldAction.entitlements
       properties:
         com.apple.developer.family-controls: true
-        com.apple.security.application-groups: [group.Com.samsec.ScreenShame.shared]
+        com.apple.security.application-groups: [group.com.samsec.screenshame]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: Com.samsec.ScreenShame.shieldhandler
@@ -155,7 +155,7 @@ targets:
       path: ScreenShameReport/ScreenShameReport.entitlements
       properties:
         com.apple.developer.family-controls: true
-        com.apple.security.application-groups: [group.Com.samsec.ScreenShame.shared]
+        com.apple.security.application-groups: [group.com.samsec.screenshame]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: Com.samsec.ScreenShame.activityreport
