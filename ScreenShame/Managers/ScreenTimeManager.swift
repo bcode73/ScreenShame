@@ -65,14 +65,12 @@ final class ScreenTimeManager {
         selection = SelectionStore.load()
         dailyLimitMinutes = SharedStore.dailyLimitMinutes
         if Self.isSimulator { SharedStore.isDemoMode = true }
-        leavePreviewIfAuthorized()
 
         // The status read at launch can lag behind the real one, so follow Apple's publisher.
         Task { [weak self] in
             for await status in AuthorizationCenter.shared.$authorizationStatus.values {
                 guard let self else { return }
                 self.authorizationStatus = status
-                self.leavePreviewIfAuthorized()
             }
         }
     }
@@ -96,7 +94,7 @@ final class ScreenTimeManager {
             authorizationStatus = AuthorizationCenter.shared.authorizationStatus
             // iOS sometimes throws even though the user tapped Allow. Trust the status.
             if isAuthorized {
-                leavePreviewIfAuthorized()
+                if !Self.isSimulator { setDemoMode(false) }
                 lastError = nil
                 return true
             }
@@ -107,13 +105,6 @@ final class ScreenTimeManager {
 
     func refreshAuthorizationStatus() {
         authorizationStatus = AuthorizationCenter.shared.authorizationStatus
-        leavePreviewIfAuthorized()
-    }
-
-    /// Preview Mode only stands in for Screen Time while access is missing. As soon as iOS
-    /// reports access as approved on a real device, real data takes over.
-    private func leavePreviewIfAuthorized() {
-        if isAuthorized, isDemoMode, !Self.isSimulator { setDemoMode(false) }
     }
 
     /// Re-reads flags that can change outside this object: a refund tears the blocker down
@@ -121,7 +112,6 @@ final class ScreenTimeManager {
     func reloadSharedState() {
         isBlockerEnabled = SharedStore.isBlockerEnabled
         isDemoMode = SharedStore.isDemoMode || Self.isSimulator
-        leavePreviewIfAuthorized()
     }
 
     func enableDemoMode() { setDemoMode(true) }
