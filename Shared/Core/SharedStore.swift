@@ -161,6 +161,38 @@ enum SharedStore {
         defaults.set(max(0, minutes), forKey: SharedKeys.confessedMinutes)
     }
 
+    /// Where today's widget number comes from, so the app can say so.
+    enum UsageSource {
+        case nothingYet, sample, autoTracked, blocker, confessed
+
+        var label: String {
+            switch self {
+            case .nothingYet: ""
+            case .sample: "Sample data"
+            case .autoTracked: "Auto-tracked"
+            case .blocker: "From your blocked apps"
+            case .confessed: "You confessed this"
+            }
+        }
+    }
+
+    static func usageSource(on date: Date = .now) -> UsageSource {
+        if isDemoMode { return .sample }
+        let confessed = confessedMinutes(on: date)
+        let total = totalMinutes(on: date)
+        let tracked = trackedMinutes(on: date)
+        let best = max(tracked, total, confessed)
+        guard best > 0 else { return .nothingYet }
+        if confessed == best { return .confessed }
+        if total == best { return .autoTracked }
+        return .blocker
+    }
+
+    /// Minutes since midnight. Nobody can have used their phone longer than that today.
+    static func minutesElapsedToday(at date: Date = .now) -> Int {
+        Int(date.timeIntervalSince(Calendar.current.startOfDay(for: date)) / 60)
+    }
+
     /// Best available estimate of today's wasted minutes.
     static func minutes(on date: Date = .now) -> Int {
         if isDemoMode { return DemoData.totalMinutes }

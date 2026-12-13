@@ -10,27 +10,32 @@ struct ConfessView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var hours: Int
     @State private var minutes: Int
+    private let current: Int
 
     init(persona: Persona) {
         self.persona = persona
         let current = SharedStore.confessedMinutes()
+        self.current = current
         _hours = State(initialValue: current / 60)
         _minutes = State(initialValue: current % 60)
     }
 
     private var total: Int { hours * 60 + minutes }
+    /// More than the time since midnight is a typo.
+    private var isTooMuch: Bool { total > SharedStore.minutesElapsedToday() }
 
     var body: some View {
         ZStack {
             BrutalBackground()
             VStack(alignment: .leading, spacing: 16) {
-                SectionLabel(text: "Confession booth", accent: true)
+                SectionLabel(text: "Confession booth")
                 Text("How bad was it really?")
                     .font(Theme.display(30))
                     .foregroundStyle(Theme.bone)
-                Text("Copy today's total from the report above (or Settings › Screen Time).")
-                    .font(Theme.mono(12, .medium))
+                Text("Copy today's total from the report on the dashboard, or from Settings › Screen Time.")
+                    .font(Theme.body(15))
                     .foregroundStyle(Theme.dim)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: 0) {
                     Picker("Hours", selection: $hours) {
@@ -46,20 +51,40 @@ struct ConfessView: View {
                 .frame(height: 130)
                 .onChange(of: total) { _, _ in Haptics.impact(.light) }
 
-                Text("“\(RoastEngine.roast(minutes: total, persona: persona))”")
-                    .font(Theme.mono(13, .semibold))
-                    .foregroundStyle(Theme.bone)
-                    .fixedSize(horizontal: false, vertical: true)
+                if isTooMuch {
+                    Text("It's only been \(ShameTime.format(SharedStore.minutesElapsedToday())) since midnight.")
+                        .font(Theme.body(14, .medium))
+                        .foregroundStyle(Theme.alarm)
+                } else {
+                    Text("“\(RoastEngine.roast(minutes: total, persona: persona))”")
+                        .font(Theme.body(15, .semibold))
+                        .foregroundStyle(Theme.bone)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
                 Button("Confess \(ShameTime.format(total))") {
-                    SharedStore.setConfessedMinutes(total)
-                    WidgetCenter.shared.reloadAllTimelines()
-                    Haptics.success()
-                    dismiss()
+                    save(total)
                 }
                 .buttonStyle(.brutal)
+                .disabled(isTooMuch)
+                .opacity(isTooMuch ? 0.4 : 1)
+
+                if current > 0 {
+                    Button("Clear my confession") {
+                        save(0)
+                    }
+                    .buttonStyle(.brutalGhost)
+                    .frame(maxWidth: .infinity)
+                }
             }
             .padding(Theme.padding)
         }
+    }
+
+    private func save(_ minutes: Int) {
+        SharedStore.setConfessedMinutes(minutes)
+        WidgetCenter.shared.reloadAllTimelines()
+        Haptics.success()
+        dismiss()
     }
 }

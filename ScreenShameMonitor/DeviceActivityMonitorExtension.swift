@@ -50,7 +50,7 @@ final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
     override func eventDidReachThreshold(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
         super.eventDidReachThreshold(event, activity: activity)
         if activity == .tracking {
-            if let minutes = event.milestoneMinutes {
+            if let minutes = event.milestoneMinutes, isPlausible(minutes) {
                 SharedStore.recordTotalMinutes(minutes)
                 WidgetCenter.shared.reloadAllTimelines()
             }
@@ -60,9 +60,10 @@ final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
         if finishCooldowns() { return }
 
         if event == .limitReached {
+            guard isPlausible(SharedStore.dailyLimitMinutes) else { return }
             SharedStore.recordTrackedMinutes(SharedStore.dailyLimitMinutes)
             raiseShieldsIfArmed()
-        } else if let minutes = event.milestoneMinutes {
+        } else if let minutes = event.milestoneMinutes, isPlausible(minutes) {
             SharedStore.recordTrackedMinutes(minutes)
             // Safety net: if the limit event was missed, any milestone past the limit raises shields.
             if minutes >= SharedStore.dailyLimitMinutes {
@@ -71,6 +72,12 @@ final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
         }
 
         WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// iOS sometimes fires threshold events too early (for example right after monitoring
+    /// starts). Usage can't be longer than the time since midnight, so those are ignored.
+    private func isPlausible(_ minutes: Int) -> Bool {
+        minutes <= SharedStore.minutesElapsedToday() + 1
     }
 
     /// Finishes a disarm or adult-filter switch-off whose cooldown is over.

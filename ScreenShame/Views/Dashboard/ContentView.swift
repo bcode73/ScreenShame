@@ -119,7 +119,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showConfess, onDismiss: { refreshToken += 1 }) {
             ConfessView(persona: persona)
-                .presentationDetents([.medium])
+                .presentationDetents([.fraction(0.75), .large])
         }
         .onOpenURL { url in
             guard url.scheme == AppLinks.scheme else { return }

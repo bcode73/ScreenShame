@@ -96,6 +96,12 @@ struct UsageCardView: View {
                 Text(estimatedMinutes > 0 ? ShameTime.format(estimatedMinutes) : "Nothing yet")
                     .font(Theme.mono(18, .heavy))
                     .foregroundStyle(Theme.bone)
+                let source = SharedStore.usageSource()
+                if source != .nothingYet {
+                    Text(source.label.uppercased())
+                        .font(Theme.mono(9, .bold))
+                        .foregroundStyle(source == .confessed ? Theme.alarm : Theme.faint)
+                }
             }
             Spacer()
             Button("Confess", action: onConfess)
