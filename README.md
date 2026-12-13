@@ -6,7 +6,7 @@ Doomroast is a brutalist screen-time accountability app for iOS 17+. It roasts y
 
 - **Design:** pure black `#000000`, off-white `#F5F5F5`, alarm red `#FF2A2A`, 1px `#222222` borders, monospaced and heavy rounded type, and a haptic on every button press.
 - **Shared state:** `UserDefaults(suiteName: "group.com.samsec.screenshame")`, wrapped by `SharedStore`.
-- **Monetization:** one non-consumable StoreKit 2 product, `com.screenshame.lifetime` ($2.99).
+- **Monetization:** one non-consumable StoreKit 2 product, `com.screenshame.lifetime` ($3.99 in the US, ₦1,500 in Nigeria).
 
 ## Targets
 
@@ -29,7 +29,7 @@ Doomroast is a brutalist screen-time accountability app for iOS 17+. It roasts y
 
 ### Roast styles
 
-Nine personas live in `Shared/Core/Persona.swift`, written for US/UK audiences (the $2.99 Lifetime unlock is priced as an impulse buy there). The Realist is free; the rest need Lifetime.
+Nine personas live in `Shared/Core/Persona.swift`, written for US/UK audiences (the $3.99 Lifetime unlock is priced as an impulse buy there). The Realist is free; the rest need Lifetime.
 
 | Style | Voice |
 |---|---|
@@ -84,7 +84,7 @@ The widgets show the highest of these three numbers. With none of them set up, t
    - No usage-description string is needed. Apple shows its own Screen Time permission prompt.
 6. **StoreKit.**
    - Local testing: the scheme points at `ScreenShame/Resources/ScreenShame.storekit`.
-   - Production: create the non-consumable `com.screenshame.lifetime` in App Store Connect at Tier $2.99.
+   - Production: create the non-consumable `com.screenshame.lifetime` in App Store Connect at $3.99 (Nigeria: custom price ₦1,500).
 7. **Simulator.** The Screen Time APIs don't run in the Simulator, so the app switches to **Preview Mode** with mock data there. Test real blocking on a device.
 8. Add a 1024×1024 app icon to `Assets.xcassets/AppIcon`.
 
@@ -131,7 +131,7 @@ Each run's build number is `100 + run number`.
 
 **App Store Connect:**
 - Create the app record for `Com.samsec.ScreenShame`.
-- Create the non-consumable in-app purchase `com.screenshame.lifetime` at $2.99.
+- Create the non-consumable in-app purchase `com.screenshame.lifetime` at $3.99.
 
 ## Website
 

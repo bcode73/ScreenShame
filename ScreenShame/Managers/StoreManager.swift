@@ -24,7 +24,7 @@ final class StoreManager {
 
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
 
-    /// The App Store's local price ("$2.99", "£2.99", "₦1,500"). `nil` until the product loads,
+    /// The App Store's local price ("$3.99", "£3.99", "₦1,500"). `nil` until the product loads,
     /// so nobody sees a dollar price that isn't theirs.
     var displayPrice: String? { product?.displayPrice }
 

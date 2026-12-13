@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Hard paywall for the one-time lifetime unlock ($2.99 in the US, set per country in App Store Connect). Used at the end of onboarding and as a sheet.
+/// Hard paywall for the one-time lifetime unlock ($3.99 in the US, set per country in App Store Connect). Used at the end of onboarding and as a sheet.
 struct PaywallView: View {
     enum Context {
         case onboarding  // shows "Continue with Limited Free Version"
