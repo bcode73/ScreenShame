@@ -37,7 +37,8 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         )
 
         return ShieldConfiguration(
-            backgroundBlurStyle: .systemUltraThinMaterialDark,
+            // No blur: a blur over black renders as grey. The design calls for pure #000000.
+            backgroundBlurStyle: nil,
             backgroundColor: Theme.UIColors.black,
             icon: warningIcon,
             title: ShieldConfiguration.Label(text: title, color: Theme.UIColors.bone),

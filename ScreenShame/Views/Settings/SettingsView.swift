@@ -106,22 +106,26 @@ struct SettingsView: View {
             row("Access", value: screenTime.isAuthorized ? "GRANTED" : "NOT GRANTED")
             row("Blocker", value: screenTime.isBlockerEnabled ? "ARMED" : "OFF")
 
-            Toggle(isOn: Binding(
-                get: { screenTime.isDemoMode },
-                set: { screenTime.setDemoMode($0) }
-            )) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("PREVIEW MODE")
-                        .font(Theme.mono(13, .heavy))
-                        .foregroundStyle(Theme.bone)
-                    Text(ScreenTimeManager.isSimulator ? "Always on in the Simulator." : "Fake data for testing the UI.")
-                        .font(Theme.mono(10, .medium))
-                        .foregroundStyle(Theme.dim)
+            // Preview Mode is for when Screen Time access is missing. With real access it would
+            // only hide the user's real numbers behind sample ones.
+            if !screenTime.isAuthorized || ScreenTimeManager.isSimulator {
+                Toggle(isOn: Binding(
+                    get: { screenTime.isDemoMode },
+                    set: { screenTime.setDemoMode($0) }
+                )) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("PREVIEW MODE")
+                            .font(Theme.mono(13, .heavy))
+                            .foregroundStyle(Theme.bone)
+                        Text(ScreenTimeManager.isSimulator ? "Always on in the Simulator." : "Fake data for testing the UI.")
+                            .font(Theme.mono(10, .medium))
+                            .foregroundStyle(Theme.dim)
+                    }
                 }
+                .tint(Theme.alarm)
+                .disabled(ScreenTimeManager.isSimulator)
+                .onChange(of: screenTime.isDemoMode) { _, _ in Haptics.impact(.rigid) }
             }
-            .tint(Theme.alarm)
-            .disabled(ScreenTimeManager.isSimulator)
-            .onChange(of: screenTime.isDemoMode) { _, _ in Haptics.impact(.rigid) }
 
             if !screenTime.isAuthorized && !ScreenTimeManager.isSimulator {
                 Button("Grant Screen Time access") {
