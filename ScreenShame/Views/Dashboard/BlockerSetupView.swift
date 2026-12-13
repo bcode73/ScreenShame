@@ -15,16 +15,15 @@ struct BlockerSetupView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                SectionLabel(text: "Doomscroll blocker")
-                Spacer()
-                if !store.isPremium { LockBadge() }
-                else if screenTime.isBlockerEnabled { BrutalTag(text: "Armed", filled: true) }
+        VStack(alignment: .leading, spacing: 18) {
+            if !store.isPremium {
+                LockBadge()
+            } else if screenTime.isBlockerEnabled {
+                BrutalTag(text: "Armed", filled: true)
             }
 
             Text(headline)
-                .font(Theme.display(22))
+                .font(Theme.display(26))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -36,7 +35,7 @@ struct BlockerSetupView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("01 · TARGETS")
                             .font(Theme.mono(10, .heavy))
-                            .foregroundStyle(Theme.alarm)
+                            .foregroundStyle(Theme.dim)
                         Text(screenTime.selectionSummary.uppercased())
                             .font(Theme.mono(14, .bold))
                             .foregroundStyle(Theme.bone)
@@ -55,7 +54,7 @@ struct BlockerSetupView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("02 · DAILY LIMIT")
                     .font(Theme.mono(10, .heavy))
-                    .foregroundStyle(Theme.alarm)
+                    .foregroundStyle(Theme.dim)
                 HStack(spacing: 0) {
                     ForEach(ScreenTimeManager.limitOptions, id: \.self) { option in
                         let selected = option == screenTime.dailyLimitMinutes
@@ -78,7 +77,7 @@ struct BlockerSetupView: View {
 
             if screenTime.isEnforcing {
                 Text("While armed you can add apps and lower the limit. Anything looser waits for the 12-hour disarm.")
-                    .font(Theme.mono(10, .medium))
+                    .font(Theme.body(14))
                     .foregroundStyle(Theme.dim)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -105,7 +104,7 @@ struct BlockerSetupView: View {
 
             if let message = errorMessage ?? screenTime.lastError {
                 Text(message)
-                    .font(Theme.mono(11, .semibold))
+                    .font(Theme.body(14, .medium))
                     .foregroundStyle(Theme.alarm)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -118,13 +117,12 @@ struct BlockerSetupView: View {
             .foregroundStyle(Theme.dim)
 
             if screenTime.isDemoMode {
-                Text("Preview Mode: selection & limits are saved, but nothing is actually blocked until Screen Time access is granted on a real device.")
-                    .font(Theme.mono(10, .medium))
+                Text("Preview Mode: nothing is really blocked until Screen Time access is granted.")
+                    .font(Theme.body(13))
                     .foregroundStyle(Theme.faint)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .brutalCard(highlighted: screenTime.isBlockerEnabled)
         .familyActivityPicker(
             headerText: "Pick the apps and sites that are ruining your life.",
             footerText: "Pick a whole category and its websites get blocked in Safari too, so the browser is no way around it. Everything locks once you hit your daily limit.",
@@ -169,7 +167,7 @@ struct BlockerSetupView: View {
                 .monospacedDigit()
 
             Text("At \(offAt.formatted(date: .omitted, time: .shortened)). Until then, the blocker stays armed.")
-                .font(Theme.mono(11, .medium))
+                .font(Theme.body(14))
                 .foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)
 

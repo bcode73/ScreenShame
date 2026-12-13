@@ -2,16 +2,19 @@ import DeviceActivity
 import FamilyControls
 import SwiftUI
 
-/// "Live Usage" card: embeds the sandboxed DeviceActivityReport (real data) or a mock in Preview Mode.
+/// The "Today" card: the sandboxed DeviceActivityReport (real data) or a mock in Preview Mode,
+/// the number the widgets use, and the share button.
 struct UsageCardView: View {
     let persona: Persona
     let estimatedMinutes: Int
     let isDemo: Bool
     let onConfess: () -> Void
+    let onShare: () -> Void
 
     @Environment(ScreenTimeManager.self) private var screenTime
     @State private var showTrackingPicker = false
     @State private var trackingError: String?
+    @State private var showWhy = false
 
     /// Today, all devices of this user (individual authorization).
     private var todayFilter: DeviceActivityFilter {
@@ -23,11 +26,11 @@ struct UsageCardView: View {
     var body: some View {
         @Bindable var screenTime = screenTime
 
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             HStack {
-                SectionLabel(text: "Live usage · today", accent: true)
+                SectionLabel(text: "Today")
                 Spacer()
-                if isDemo { BrutalTag(text: "Mock data") }
+                if isDemo { BrutalTag(text: "Sample data") }
             }
 
             if isDemo {
@@ -40,31 +43,18 @@ struct UsageCardView: View {
                 notAuthorized
             }
 
-            Hairline()
-
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(screenTime.isAutoTracking ? "AUTO-TRACKED TODAY" : "SHARED WITH WIDGETS")
-                        .font(Theme.mono(10, .bold))
-                        .foregroundStyle(Theme.dim)
-                    Text(estimatedMinutes > 0 ? ShameTime.format(estimatedMinutes) : "NONE YET")
-                        .font(Theme.mono(18, .heavy))
-                        .foregroundStyle(Theme.bone)
-                }
-                Spacer()
-                Button("Confess total", action: onConfess)
-                    .buttonStyle(BrutalButtonStyle(kind: .secondary, fullWidth: false))
-                    .disabled(isDemo)
-            }
-
             if !isDemo && screenTime.isAuthorized {
+                Hairline()
+                widgetNumber
                 autoTracking
             }
 
-            Text("Apple keeps exact Screen Time sealed inside the report above. Widgets and Shame Cards use auto-tracking (in 15-minute steps) or the total you confess, whichever is higher.")
-                .font(Theme.mono(10, .medium))
-                .foregroundStyle(Theme.faint)
-                .fixedSize(horizontal: false, vertical: true)
+            if isDemo || screenTime.isAuthorized {
+                Button(action: onShare) {
+                    Label("Share today's damage", systemImage: "square.and.arrow.up")
+                }
+                .buttonStyle(.brutal)
+            }
         }
         .brutalCard()
         .familyActivityPicker(
@@ -76,37 +66,64 @@ struct UsageCardView: View {
         .onChange(of: showTrackingPicker) { _, isOpen in
             if !isOpen { applyTrackingSelection() }
         }
+        .alert("Why a second number?", isPresented: $showWhy) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Apple keeps your exact Screen Time inside the report above, and no app can read it. Widgets and Shame Cards use auto-tracking, in 15-minute steps, or the total you confess, whichever is higher.")
+        }
+    }
+
+    private var widgetNumber: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 2) {
+                    Text("WIDGETS SEE")
+                        .font(Theme.mono(10, .bold))
+                        .foregroundStyle(Theme.dim)
+                    Button {
+                        showWhy = true
+                    } label: {
+                        Image(systemName: "info.circle")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(Theme.dim)
+                            .frame(width: 28, height: 22)
+                    }
+                    .buttonStyle(.hapticPlain)
+                    .accessibilityLabel("Why widgets show their own number")
+                }
+                Text(estimatedMinutes > 0 ? ShameTime.format(estimatedMinutes) : "Nothing yet")
+                    .font(Theme.mono(18, .heavy))
+                    .foregroundStyle(Theme.bone)
+            }
+            Spacer()
+            Button("Confess", action: onConfess)
+                .buttonStyle(BrutalButtonStyle(kind: .secondary, fullWidth: false))
+        }
     }
 
     @ViewBuilder
     private var autoTracking: some View {
         if screenTime.isAutoTracking {
             HStack(spacing: 8) {
-                Circle().fill(Theme.alarm).frame(width: 7, height: 7)
-                Text("AUTO-TRACKING ON · EVERY 15 MIN")
+                Circle().fill(Theme.alarm).frame(width: 6, height: 6)
+                Text("AUTO-TRACKING · EVERY 15 MIN")
                     .font(Theme.mono(10, .heavy))
-                    .foregroundStyle(Theme.bone)
+                    .foregroundStyle(Theme.dim)
                 Spacer()
                 Button("Edit") { showTrackingPicker = true }
                     .buttonStyle(.brutalGhost)
             }
         } else {
-            VStack(alignment: .leading, spacing: 8) {
-                Button {
-                    showTrackingPicker = true
-                } label: {
-                    Label("Auto-track my screen time", systemImage: "dot.radiowaves.left.and.right")
-                }
-                .buttonStyle(.brutal)
-                Text("One tap and your widgets count your real screen time on their own. Pick “All Apps & Categories” on the next screen.")
-                    .font(Theme.mono(11, .medium))
-                    .foregroundStyle(Theme.dim)
-                    .fixedSize(horizontal: false, vertical: true)
+            Button {
+                showTrackingPicker = true
+            } label: {
+                Label("Auto-track for widgets", systemImage: "dot.radiowaves.left.and.right")
             }
+            .buttonStyle(.brutalSecondary)
         }
         if let trackingError {
             Text(trackingError)
-                .font(Theme.mono(11, .semibold))
+                .font(Theme.body(13, .medium))
                 .foregroundStyle(Theme.alarm)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -130,19 +147,18 @@ struct UsageCardView: View {
     private var notAuthorized: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Screen Time access is off.")
-                .font(Theme.display(22))
+                .font(Theme.display(24))
                 .foregroundStyle(Theme.bone)
             Text(screenTime.lastError ?? "Grant access to see today's damage.")
-                .font(Theme.mono(12, .medium))
+                .font(Theme.body(15))
                 .foregroundStyle(Theme.dim)
-            HStack(spacing: 8) {
-                Button("Grant access") {
-                    Task { await screenTime.requestAuthorization() }
-                }
-                .buttonStyle(.brutal)
-                Button("Preview mode") { screenTime.enableDemoMode() }
-                    .buttonStyle(.brutalSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("Grant access") {
+                Task { await screenTime.requestAuthorization() }
             }
+            .buttonStyle(.brutal)
+            Button("Use sample data") { screenTime.enableDemoMode() }
+                .buttonStyle(.brutalGhost)
         }
     }
 }
@@ -172,7 +188,7 @@ struct MockUsageReport: View {
             SeverityMeter(tier: tier)
 
             Text("“\(RoastEngine.roast(minutes: total, persona: persona))”")
-                .font(Theme.mono(15, .semibold))
+                .font(Theme.body(17, .semibold))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 4)
@@ -198,9 +214,9 @@ struct OffenderRow: View {
             HStack {
                 Text(String(format: "%02d", rank))
                     .font(Theme.mono(11, .heavy))
-                    .foregroundStyle(Theme.alarm)
-                Text(name.uppercased())
-                    .font(Theme.mono(13, .bold))
+                    .foregroundStyle(Theme.faint)
+                Text(name)
+                    .font(Theme.body(15, .medium))
                     .foregroundStyle(Theme.bone)
                     .lineLimit(1)
                 Spacer()

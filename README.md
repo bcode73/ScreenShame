@@ -57,7 +57,7 @@ Nine personas live in `Shared/Core/Persona.swift`, written for US/UK audiences (
 
 Apple keeps real Screen Time data inside the Report extension, and that data can't be read back out. So the widgets and the Shame Card use an estimate:
 
-1. **Auto-tracking** (dashboard, "Auto-track my screen time"): the user picks "All Apps & Categories" once. A separate `com.screenshame.tracking` DeviceActivity schedule then fires an event every 15 minutes of total use (up to 12h). The Monitor writes the minutes reached to the App Group (`totalMinutes`) and reloads the widgets. This is kept apart from the blocker, so it never changes the blocker's limit.
+1. **Auto-tracking** (dashboard, "Auto-track for widgets" in the Today card): the user picks "All Apps & Categories" once. A separate `com.screenshame.tracking` DeviceActivity schedule then fires an event every 15 minutes of total use (up to 12h). The Monitor writes the minutes reached to the App Group (`totalMinutes`) and reloads the widgets. This is kept apart from the blocker, so it never changes the blocker's limit.
 2. The blocker's own events do the same for the apps it watches (`trackedMinutes`).
 3. **Confess total** lets you type in today's real total from the report.
 

@@ -140,6 +140,7 @@ struct BrutalTag: View {
     }
 }
 
+/// Quiet "locked" marker. Red is saved for today's number, main buttons and alarms.
 struct LockBadge: View {
     var body: some View {
         HStack(spacing: 4) {
@@ -147,10 +148,10 @@ struct LockBadge: View {
             Text("LIFETIME")
         }
         .font(Theme.mono(10, .heavy))
-        .foregroundStyle(Theme.alarm)
+        .foregroundStyle(Theme.dim)
         .padding(.horizontal, 6)
         .padding(.vertical, 3)
-        .overlay(Rectangle().strokeBorder(Theme.alarm, lineWidth: Theme.hairline))
+        .overlay(Rectangle().strokeBorder(Theme.border, lineWidth: Theme.hairline))
     }
 }
 
@@ -181,5 +182,125 @@ struct SeverityMeter: View {
 struct BrutalBackground: View {
     var body: some View {
         Theme.black.ignoresSafeArea()
+    }
+}
+
+// MARK: - Dashboard rows
+
+/// One bordered group of rows separated by hairlines, like a settings list.
+struct RowGroup<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            content
+        }
+        .background(Theme.surface)
+        .overlay(Rectangle().strokeBorder(Theme.border, lineWidth: Theme.hairline))
+    }
+}
+
+/// Icon, title and a one-line status. The trailing view is a chevron, a lock or a toggle.
+struct RowLabel<Trailing: View>: View {
+    let icon: String
+    let title: String
+    let status: Text
+    var statusColor: Color = Theme.dim
+    @ViewBuilder let trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Theme.bone)
+                .frame(width: 26)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(Theme.body(16, .semibold))
+                    .foregroundStyle(Theme.bone)
+                status
+                    .font(Theme.mono(11, .bold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(statusColor)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .monospacedDigit()
+            }
+            Spacer(minLength: 8)
+            trailing
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .frame(minHeight: 64)
+        .contentShape(Rectangle())
+    }
+}
+
+/// A tappable row that opens something.
+struct NavRow: View {
+    let icon: String
+    let title: String
+    let status: Text
+    var statusColor: Color = Theme.dim
+    var locked: Bool = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            RowLabel(icon: icon, title: title, status: status, statusColor: statusColor) {
+                if locked {
+                    LockBadge()
+                } else {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .heavy))
+                        .foregroundStyle(Theme.faint)
+                }
+            }
+        }
+        .buttonStyle(.hapticPlain)
+    }
+}
+
+/// Grey section heading above a group, e.g. "// PROTECTION".
+struct GroupHeading: View {
+    let text: String
+
+    var body: some View {
+        SectionLabel(text: text)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 8)
+            .padding(.leading, 2)
+    }
+}
+
+/// Sheet chrome for the dashboard's detail screens: title, Done, black background.
+struct DetailSheet<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    content
+                }
+                .padding(Theme.padding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollIndicators(.hidden)
+            .background(BrutalBackground())
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("DONE") { dismiss() }
+                        .font(Theme.mono(13, .heavy))
+                        .foregroundStyle(Theme.alarm)
+                        .buttonStyle(.hapticPlain)
+                }
+            }
+        }
+        .presentationBackground(Theme.black)
     }
 }

@@ -27,6 +27,11 @@ enum Theme {
         .system(size: size, weight: .heavy, design: .rounded)
     }
 
+    /// The normal iPhone font, for sentences. Monospace is only for numbers and labels.
+    static func body(_ size: CGFloat = 15, _ weight: Font.Weight = .regular) -> Font {
+        .system(size: size, weight: weight)
+    }
+
     /// UIKit equivalents (Shield configuration uses UIColor).
     enum UIColors {
         static let black = UIColor(hex: 0x000000)

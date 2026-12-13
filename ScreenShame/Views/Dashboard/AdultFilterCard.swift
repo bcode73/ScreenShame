@@ -10,24 +10,20 @@ struct AdultFilterCard: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                SectionLabel(text: "Adult-site filter")
-                Spacer()
-                if !store.isPremium {
-                    LockBadge()
-                } else if screenTime.isAdultFilterOn {
-                    BrutalTag(text: "On 24/7", filled: true)
-                }
+        VStack(alignment: .leading, spacing: 18) {
+            if !store.isPremium {
+                LockBadge()
+            } else if screenTime.isAdultFilterOn {
+                BrutalTag(text: "On 24/7", filled: true)
             }
 
             Text(headline)
-                .font(Theme.display(22))
+                .font(Theme.display(26))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("Uses Apple's built-in adult content filter in Safari, all day, separate from your daily limit. Switching it off takes 12 hours, so a late-night urge can't undo it.")
-                .font(Theme.mono(11, .medium))
+            Text("Uses Apple's own adult content filter in Safari, all day. Switching it off takes 12 hours, so a late-night urge can't undo it.")
+                .font(Theme.body(15))
                 .foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -43,12 +39,11 @@ struct AdultFilterCard: View {
 
             if let errorMessage {
                 Text(errorMessage)
-                    .font(Theme.mono(11, .semibold))
+                    .font(Theme.body(14, .medium))
                     .foregroundStyle(Theme.alarm)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .brutalCard(highlighted: screenTime.isAdultFilterOn)
         .confirmationDialog(
             "Start the 12-hour countdown?",
             isPresented: $confirmOff,
@@ -85,7 +80,7 @@ struct AdultFilterCard: View {
                 .monospacedDigit()
 
             Text("At \(offAt.formatted(date: .omitted, time: .shortened)). Until then, adult sites stay blocked.")
-                .font(Theme.mono(11, .medium))
+                .font(Theme.body(14))
                 .foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)
 

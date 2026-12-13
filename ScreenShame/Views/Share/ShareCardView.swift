@@ -144,15 +144,15 @@ struct ShareCardSection: View {
     private var roast: String { RoastEngine.roast(minutes: minutes, persona: persona, variant: variant) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            SectionLabel(text: "Shame card")
+        VStack(alignment: .leading, spacing: 18) {
             Text("Post it and see how your friends compare.")
-                .font(Theme.display(22))
+                .font(Theme.display(26))
                 .foregroundStyle(Theme.bone)
+                .fixedSize(horizontal: false, vertical: true)
 
             if minutes == 0 {
-                Text("No usage tracked yet today. Confess your total or arm the blocker to start tracking.")
-                    .font(Theme.mono(12, .medium))
+                Text("Nothing tracked yet today. Confess your total, or turn on auto-tracking on the dashboard.")
+                    .font(Theme.body(15))
                     .foregroundStyle(Theme.dim)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Confess today's total", action: onConfess)
@@ -171,7 +171,7 @@ struct ShareCardSection: View {
                             .font(Theme.mono(10, .bold))
                             .foregroundStyle(Theme.dim)
                         Text("Sized for Stories, TikTok and group chats.")
-                            .font(Theme.mono(11, .medium))
+                            .font(Theme.body(13))
                             .foregroundStyle(Theme.dim)
                             .fixedSize(horizontal: false, vertical: true)
                         Button {
@@ -204,7 +204,6 @@ struct ShareCardSection: View {
                 }
             }
         }
-        .brutalCard()
         .onChange(of: minutes) { _, _ in rendered = nil }
         .onChange(of: persona) { _, _ in rendered = nil }
         .onChange(of: isPremium) { _, _ in rendered = nil }

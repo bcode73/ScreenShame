@@ -34,7 +34,7 @@ struct TotalActivityView: View {
             }
 
             Text("“\(RoastEngine.roast(minutes: summary.totalMinutes, persona: summary.persona))”")
-                .font(Theme.mono(15, .semibold))
+                .font(Theme.body(17, .semibold))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 4)
@@ -46,7 +46,7 @@ struct TotalActivityView: View {
 
             if summary.topApps.isEmpty {
                 Text("No app usage recorded yet today. Suspicious.")
-                    .font(Theme.mono(12, .medium))
+                    .font(Theme.body(15))
                     .foregroundStyle(Theme.dim)
             } else {
                 let maxMinutes = max(summary.topApps.first?.minutes ?? 1, 1)
@@ -67,14 +67,14 @@ struct TotalActivityView: View {
             HStack(spacing: 8) {
                 Text(String(format: "%02d", rank))
                     .font(Theme.mono(11, .heavy))
-                    .foregroundStyle(Theme.alarm)
+                    .foregroundStyle(Theme.faint)
                 if let token = app.token {
                     Label(token)
                         .labelStyle(.iconOnly)
                         .frame(width: 18, height: 18)
                 }
-                Text(app.name.uppercased())
-                    .font(Theme.mono(13, .bold))
+                Text(app.name)
+                    .font(Theme.body(15, .medium))
                     .foregroundStyle(Theme.bone)
                     .lineLimit(1)
                 Spacer()

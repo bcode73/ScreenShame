@@ -30,10 +30,9 @@ struct WidgetGuideView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            SectionLabel(text: "Widget setup")
+        VStack(alignment: .leading, spacing: 18) {
             Text("Put the shame where you can't miss it.")
-                .font(Theme.display(22))
+                .font(Theme.display(26))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -58,19 +57,19 @@ struct WidgetGuideView: View {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                     HStack(alignment: .top, spacing: 14) {
                         Text(String(format: "%02d", index + 1))
-                            .font(Theme.mono(22, .heavy))
-                            .foregroundStyle(Theme.alarm)
+                            .font(Theme.mono(20, .heavy))
+                            .foregroundStyle(Theme.faint)
                             .frame(width: 36, alignment: .leading)
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(spacing: 8) {
                                 Image(systemName: step.icon)
                                     .foregroundStyle(Theme.bone)
                                 Text(step.title)
-                                    .font(Theme.mono(13, .heavy))
+                                    .font(Theme.body(16, .semibold))
                                     .foregroundStyle(Theme.bone)
                             }
                             Text(step.detail)
-                                .font(Theme.mono(11, .medium))
+                                .font(Theme.body(14))
                                 .foregroundStyle(Theme.dim)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -81,20 +80,19 @@ struct WidgetGuideView: View {
                 }
             }
 
-            Text("Widgets need a number. Turn on auto-tracking above so they update every 15 minutes. Medium and Large widgets have a shuffle button for a new roast.")
-                .font(Theme.mono(10, .bold))
+            Text("Widgets need a number: turn on auto-tracking on the dashboard and they update every 15 minutes.")
+                .font(Theme.body(14))
                 .foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)
 
             if !isPremium {
                 Text(surface == .lock
-                     ? "FREE: Lock Screen widgets show a locked placeholder. Lifetime makes them live."
-                     : "FREE: one small teaser widget with a “Doomroast” watermark. Lifetime shows your real number.")
-                    .font(Theme.mono(10, .bold))
-                    .foregroundStyle(Theme.alarm)
+                     ? "Free version: Lock Screen widgets show a locked placeholder. Lifetime makes them live."
+                     : "Free version: one small teaser widget with a “Doomroast” watermark. Lifetime shows your real number.")
+                    .font(Theme.body(14, .medium))
+                    .foregroundStyle(Theme.bone)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .brutalCard()
     }
 }

@@ -170,7 +170,7 @@ struct HomeScreenWidgetView: View {
             Text("No number yet.")
                 .font(.system(size: family == .systemSmall ? 20 : 24, weight: .heavy, design: .rounded))
                 .foregroundStyle(Theme.bone)
-            Text("Open Doomroast and tap “Auto-track my screen time”.")
+            Text("Open Doomroast and tap “Auto-track for widgets”.")
                 .font(.system(size: 11, weight: .semibold, design: .monospaced))
                 .foregroundStyle(Theme.bone.opacity(0.7))
                 .lineLimit(3)

@@ -1,20 +1,30 @@
 import StoreKit
 import SwiftUI
 
-/// Main dashboard.
+/// Main dashboard. Today's damage up top, then short rows that open the controls in sheets,
+/// so the screen stays about a screen and a half long.
 struct ContentView: View {
     @Environment(StoreManager.self) private var store
     @Environment(ScreenTimeManager.self) private var screenTime
+    @Environment(NotificationManager.self) private var notifications
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.requestReview) private var requestReview
 
     @AppStorage(SharedKeys.persona, store: AppGroup.defaults) private var personaRaw = Persona.freeDefault.rawValue
+
+    /// Detail screens opened from the dashboard rows.
+    enum Detail: String, Identifiable {
+        case blocker, adultFilter, share, widgets
+        var id: String { rawValue }
+    }
 
     @State private var showPaywall = false
     @State private var paywallContext: PaywallView.Context = .sheet
     @State private var showSettings = false
     @State private var showConfess = false
     @State private var showPersonas = false
+    @State private var detail: Detail?
+    @State private var nightlyWorking = false
     /// Bumped to re-read App Group values written by extensions.
     @State private var refreshToken = 0
 
@@ -31,7 +41,7 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 16) {
+                VStack(spacing: 12) {
                     header
 
                     if !store.isPremium {
@@ -42,23 +52,37 @@ struct ContentView: View {
                         persona: persona,
                         estimatedMinutes: todayMinutes,
                         isDemo: screenTime.isDemoMode,
-                        onConfess: { showConfess = true }
+                        onConfess: { showConfess = true },
+                        onShare: { detail = .share }
                     )
 
-                    NightlyRoastCard(persona: persona)
+                    GroupHeading(text: "Protection")
+                    RowGroup {
+                        NavRow(
+                            icon: "shield.lefthalf.filled",
+                            title: "App blocker",
+                            status: blockerStatus,
+                            statusColor: screenTime.isBlockerEnabled && store.isPremium ? Theme.alarm : Theme.dim,
+                            locked: !store.isPremium
+                        ) { detail = .blocker }
+                        Hairline()
+                        NavRow(
+                            icon: "eye.slash",
+                            title: "Adult-site filter",
+                            status: adultFilterStatus,
+                            statusColor: screenTime.isAdultFilterOn && store.isPremium ? Theme.alarm : Theme.dim,
+                            locked: !store.isPremium
+                        ) { detail = .adultFilter }
+                    }
 
-                    BlockerSetupView(onRequireUpgrade: { showPaywall = true })
-
-                    AdultFilterCard(onRequireUpgrade: { showPaywall = true })
-
-                    ShareCardSection(
-                        minutes: todayMinutes,
-                        persona: persona,
-                        isPremium: store.isPremium,
-                        onConfess: { showConfess = true }
-                    )
-
-                    WidgetGuideView(isPremium: store.isPremium)
+                    GroupHeading(text: "More")
+                    RowGroup {
+                        nightlyRow
+                        Hairline()
+                        NavRow(icon: "rectangle.on.rectangle", title: "Widgets", status: widgetsStatus) {
+                            detail = .widgets
+                        }
+                    }
 
                     footer
                 }
@@ -68,6 +92,9 @@ struct ContentView: View {
             .scrollIndicators(.hidden)
             .background(BrutalBackground())
             .toolbar(.hidden, for: .navigationBar)
+        }
+        .sheet(item: $detail) { item in
+            detailSheet(item)
         }
         .sheet(isPresented: $showPaywall, onDismiss: { paywallContext = .sheet }) {
             PaywallView(context: paywallContext) { showPaywall = false }
@@ -110,6 +137,123 @@ struct ContentView: View {
             askForReviewIfDue()
             offerComebackPaywallIfDue()
         }
+        // When a 12-hour countdown ends with the app open, finish it so the rows update.
+        .task(id: nextCooldownEnd) {
+            guard let end = nextCooldownEnd else { return }
+            let wait = end.timeIntervalSinceNow
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait + 1)) }
+            guard !Task.isCancelled else { return }
+            screenTime.reloadSharedState()
+        }
+    }
+
+    // MARK: Rows
+
+    private var blockerStatus: Text {
+        guard store.isPremium else { return Text("Blocks apps when time runs out") }
+        if screenTime.isBlockerEnabled, let offAt = screenTime.blockerOffAt {
+            return Text("Disarms in ") + Text(offAt, style: .timer)
+        }
+        guard screenTime.isBlockerEnabled else { return Text("Off") }
+        return Text("Armed · \(ShameTime.formatLimit(screenTime.dailyLimitMinutes)) a day")
+    }
+
+    private var adultFilterStatus: Text {
+        guard store.isPremium else { return Text("Blocks adult sites in Safari") }
+        if screenTime.isAdultFilterOn, let offAt = screenTime.adultFilterOffAt {
+            return Text("Off in ") + Text(offAt, style: .timer)
+        }
+        return Text(screenTime.isAdultFilterOn ? "On all day" : "Off")
+    }
+
+    private var widgetsStatus: Text {
+        if !store.isPremium { return Text("Live numbers need Lifetime") }
+        if screenTime.isAuthorized && !screenTime.isAutoTracking { return Text("Turn on auto-tracking first") }
+        return Text("Lock Screen and Home Screen")
+    }
+
+    private var nightlyRow: some View {
+        RowLabel(icon: "moon.fill", title: "Nightly roast", status: nightlyStatus) {
+            if notifications.isBlockedBySystem {
+                Button("Settings") { notifications.openSystemSettings() }
+                    .buttonStyle(.brutalGhost)
+            } else {
+                Toggle("Nightly roast", isOn: nightlyBinding)
+                    .labelsHidden()
+                    .tint(Theme.alarm)
+                    .disabled(nightlyWorking)
+            }
+        }
+    }
+
+    private var nightlyStatus: Text {
+        if notifications.isActive { return Text("Every night at 9 PM") }
+        if notifications.isBlockedBySystem { return Text("Notifications are off in iOS") }
+        return Text("\(persona.callNameCapitalized) checks in at 9 PM")
+    }
+
+    private var nightlyBinding: Binding<Bool> {
+        Binding(
+            get: { notifications.isActive },
+            set: { isOn in
+                Task {
+                    nightlyWorking = true
+                    if isOn {
+                        let enabled = await notifications.enable()
+                        if enabled { Haptics.success() } else { Haptics.warning() }
+                    } else {
+                        await notifications.disable()
+                    }
+                    nightlyWorking = false
+                }
+            }
+        )
+    }
+
+    private var nextCooldownEnd: Date? {
+        [screenTime.blockerOffAt, screenTime.adultFilterOffAt].compactMap { $0 }.min()
+    }
+
+    // MARK: Detail sheets
+
+    @ViewBuilder
+    private func detailSheet(_ item: Detail) -> some View {
+        switch item {
+        case .blocker:
+            DetailSheet(title: "APP BLOCKER") {
+                BlockerSetupView(onRequireUpgrade: upgradeFromDetail)
+            }
+        case .adultFilter:
+            DetailSheet(title: "ADULT-SITE FILTER") {
+                AdultFilterCard(onRequireUpgrade: upgradeFromDetail)
+            }
+        case .share:
+            DetailSheet(title: "SHAME CARD") {
+                ShareCardSection(
+                    minutes: todayMinutes,
+                    persona: persona,
+                    isPremium: store.isPremium,
+                    onConfess: { switchSheet { showConfess = true } }
+                )
+            }
+        case .widgets:
+            DetailSheet(title: "WIDGETS") {
+                WidgetGuideView(isPremium: store.isPremium)
+            }
+        }
+    }
+
+    private func upgradeFromDetail() {
+        switchSheet { showPaywall = true }
+    }
+
+    /// Closes the open detail sheet, then opens something else once it's gone.
+    private func switchSheet(_ open: @escaping () -> Void) {
+        detail = nil
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            open()
+        }
     }
 
     /// Right after a purchase, or on the third day someone opens the app.
@@ -124,7 +268,7 @@ struct ContentView: View {
 
     /// Free users get the paywall once more when they come back on a later day.
     private func offerComebackPaywallIfDue() {
-        guard !showPaywall, !showSettings, !showConfess, !showPersonas,
+        guard !showPaywall, !showSettings, !showConfess, !showPersonas, detail == nil,
               PaywallPrompter.shouldOfferComeback(isPremium: store.isPremium) else { return }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(1))
@@ -136,7 +280,7 @@ struct ContentView: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(alignment: .center) {
+        HStack(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("DOOMROAST")
                     .font(Theme.mono(20, .heavy))
@@ -150,80 +294,75 @@ struct ContentView: View {
                     .foregroundStyle(Theme.dim)
             }
             Spacer()
-            HStack(spacing: 6) {
-                if screenTime.isDemoMode { BrutalTag(text: "Preview") }
-                Button {
-                    showPersonas = true
-                } label: {
-                    HStack(spacing: 4) {
-                        Text("\(persona.emoji) \(persona.shortName)")
-                            .lineLimit(1)
-                            .fixedSize()
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 9, weight: .heavy))
-                    }
-                    .font(Theme.mono(11, .heavy))
-                    .foregroundStyle(Theme.bone)
-                    .padding(.horizontal, 8)
-                    .frame(height: 40)
-                    .overlay(Rectangle().strokeBorder(Theme.border, lineWidth: Theme.hairline))
+            Button {
+                showPersonas = true
+            } label: {
+                HStack(spacing: 5) {
+                    Text("\(persona.emoji) \(persona.shortName)")
+                        .lineLimit(1)
+                        .fixedSize()
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 9, weight: .heavy))
                 }
-                .buttonStyle(.hapticPlain)
-                .accessibilityLabel("Roast style: \(persona.displayName). Change")
+                .font(Theme.mono(11, .heavy))
+                .foregroundStyle(Theme.bone)
+                .padding(.horizontal, 10)
+                .frame(height: 38)
+                .background(Theme.surface)
+                .overlay(Rectangle().strokeBorder(Theme.border, lineWidth: Theme.hairline))
             }
+            .buttonStyle(.hapticPlain)
+            .accessibilityLabel("Roast style: \(persona.displayName). Change")
             Button {
                 showSettings = true
             } label: {
                 Image(systemName: "gearshape.fill")
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(Theme.bone)
+                    .font(.system(size: 19, weight: .semibold))
+                    .foregroundStyle(Theme.dim)
                     .frame(width: 40, height: 40)
-                    .overlay(Rectangle().strokeBorder(Theme.border, lineWidth: Theme.hairline))
             }
             .buttonStyle(.hapticPlain)
             .accessibilityLabel("Settings")
         }
         .padding(.top, 12)
+        .padding(.bottom, 4)
     }
 
     private var upgradeLine: String {
-        let price = store.displayPrice.map { " for \($0)" } ?? ""
-        return "Unlock live widgets, the app blocker and all \(Persona.allCases.count) roast styles\(price), once."
+        store.displayPrice.map { "Unlock everything for \($0), once" } ?? "Unlock everything, once"
     }
 
     private var upgradeBanner: some View {
         Button {
             showPaywall = true
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 Image(systemName: "lock.open.fill")
-                    .font(.system(size: 18, weight: .heavy))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("FREE VERSION")
-                        .font(Theme.mono(10, .heavy))
-                    Text(upgradeLine)
-                        .font(Theme.mono(12, .semibold))
-                        .multilineTextAlignment(.leading)
-                }
-                Spacer()
+                    .font(.system(size: 15, weight: .heavy))
+                Text(upgradeLine)
+                    .font(Theme.mono(13, .heavy))
+                    .textCase(.uppercase)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 4)
                 Image(systemName: "arrow.right")
                     .font(.system(size: 14, weight: .heavy))
             }
             .foregroundStyle(Theme.black)
-            .padding(14)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 13)
             .background(Theme.alarm)
         }
         .buttonStyle(.hapticPlain)
     }
 
     private var footer: some View {
-        VStack(spacing: 4) {
-            Text("EVERYTHING STAYS ON THIS PHONE, INCLUDING THE SHAME")
-                .font(Theme.mono(9, .bold))
-                .tracking(1)
-                .foregroundStyle(Theme.faint)
-        }
-        .padding(.top, 8)
+        Text("EVERYTHING STAYS ON THIS PHONE, INCLUDING THE SHAME")
+            .font(Theme.mono(9, .bold))
+            .tracking(1)
+            .foregroundStyle(Theme.faint)
+            .multilineTextAlignment(.center)
+            .padding(.top, 12)
     }
 }
 
