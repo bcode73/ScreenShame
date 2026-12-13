@@ -51,7 +51,9 @@ The widgets show whichever of these two numbers is higher.
    - Monitor: `com.apple.deviceactivity.monitor-extension`, principal class `$(PRODUCT_MODULE_NAME).DeviceActivityMonitorExtension`.
    - Shield: `com.apple.ManagedSettingsUI.shield-configuration-service`, principal class `$(PRODUCT_MODULE_NAME).ShieldConfigurationExtension`.
    - ShieldAction: `com.apple.ManagedSettings.shield-action-service`, principal class `$(PRODUCT_MODULE_NAME).ShieldActionExtension`.
-   - Report: `com.apple.deviceactivityui.report-extension`. It needs no principal class because it uses `@main`.
+   - Report: an **ExtensionKit** extension (`type: extensionkit-extension`, embedded in `ScreenShame.app/Extensions`) with `EXAppExtensionAttributes.EXExtensionPointIdentifier = com.apple.deviceactivityui.report-extension`. It needs no principal class because it uses `@main`. Built as a classic app extension, App Store Connect rejects the upload.
+   - Every target sets `CFBundleDisplayName` (App Store Connect requires it on extensions) and `TARGETED_DEVICE_FAMILY = 1`, because XcodeGen's iOS preset would otherwise make each target iPhone + iPad, and iPad builds must support every orientation.
+   - App icon: one 1024×1024 PNG with no alpha channel in `Assets.xcassets/AppIcon.appiconset`. Xcode generates the other sizes and `CFBundleIconName`.
    - No usage-description string is needed. Apple shows its own Screen Time permission prompt.
 6. **StoreKit.**
    - Local testing: the scheme points at `ScreenShame/Resources/ScreenShame.storekit`.
@@ -61,7 +63,7 @@ The widgets show whichever of these two numbers is higher.
 
 ## GitHub Actions CI
 
-Both workflows generate the project from `project.yml` with XcodeGen and run on `macos-15`.
+Both workflows generate the project from `project.yml` with XcodeGen and run on `macos-26` (Xcode 26). App Store Connect only accepts builds made with the iOS 26 SDK or later; the app itself still runs on iOS 17 and up, because the deployment target is 17.0.
 
 ### `Build check` (`.github/workflows/build.yml`)
 Runs on every push and pull request. It builds all 6 targets for the Simulator without signing, so it needs no secrets. The full log is kept as the `build-log` artifact.
