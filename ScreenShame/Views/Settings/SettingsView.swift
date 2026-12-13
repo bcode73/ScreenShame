@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Settings, laid out like the dashboard: grey section headings over groups of rows.
 struct SettingsView: View {
     let onRequireUpgrade: () -> Void
 
@@ -13,14 +14,22 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    personaSection
+                VStack(alignment: .leading, spacing: 12) {
+                    GroupHeading(text: "Roast style")
+                    PersonaSwitcher(onRequireUpgrade: onRequireUpgrade)
+
+                    GroupHeading(text: "Lifetime Shame")
                     purchaseSection
+
+                    GroupHeading(text: "Screen Time")
                     screenTimeSection
+
+                    GroupHeading(text: "About")
                     aboutSection
                 }
                 .padding(16)
             }
+            .scrollIndicators(.hidden)
             .background(BrutalBackground())
             .navigationTitle("SETTINGS")
             .navigationBarTitleDisplayMode(.inline)
@@ -41,69 +50,79 @@ struct SettingsView: View {
         }
     }
 
-    private var personaSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(text: "Roast style")
-            PersonaSwitcher(onRequireUpgrade: onRequireUpgrade)
-        }
-    }
+    // MARK: Lifetime
 
     private var purchaseSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(text: "Lifetime Shame")
+        VStack(spacing: 8) {
             if store.isPremium {
-                HStack {
-                    Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.alarm)
-                    Text("UNLOCKED FOREVER. NO EXCUSES LEFT.")
-                        .font(Theme.mono(13, .heavy))
-                        .foregroundStyle(Theme.bone)
+                RowGroup {
+                    RowLabel(
+                        icon: "checkmark.seal.fill",
+                        title: "Unlocked forever",
+                        status: Text("No excuses left")
+                    ) { EmptyView() }
                 }
             } else {
                 Button(store.unlockTitle, action: onRequireUpgrade)
                     .buttonStyle(.brutal)
             }
+
             Button {
                 Task { await store.restorePurchases() }
             } label: {
                 if store.purchaseState == .restoring {
-                    ProgressView().tint(Theme.bone)
+                    ProgressView().tint(Theme.dim)
                 } else {
                     Text("Restore Purchases")
                 }
             }
-            .buttonStyle(.brutalSecondary)
+            .buttonStyle(.brutalGhost)
             .disabled(store.isBusy)
 
             if case .failed(let message) = store.purchaseState {
                 Text(message)
-                    .font(Theme.mono(11, .semibold))
+                    .font(Theme.body(14, .medium))
                     .foregroundStyle(Theme.alarm)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .brutalCard()
+    }
+
+    // MARK: Screen Time
+
+    private var blockerStatus: String {
+        guard screenTime.isBlockerEnabled else { return "Off" }
+        return screenTime.blockerOffAt == nil ? "Armed" : "Disarming"
     }
 
     private var screenTimeSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(text: "Screen Time")
-            row("Access", value: screenTime.isAuthorized ? "GRANTED" : "NOT GRANTED")
-            row("Blocker", value: screenTime.isBlockerEnabled ? "ARMED" : "OFF")
-
-            Toggle(isOn: Binding(
-                get: { screenTime.isDemoMode },
-                set: { screenTime.setDemoMode($0) }
-            )) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("PREVIEW MODE")
-                        .font(Theme.mono(13, .heavy))
-                        .foregroundStyle(Theme.bone)
-                    Text(ScreenTimeManager.isSimulator ? "Always on in the Simulator." : "Fake data for testing the UI.")
-                        .font(Theme.mono(10, .medium))
-                        .foregroundStyle(Theme.dim)
+        VStack(spacing: 8) {
+            RowGroup {
+                RowLabel(
+                    icon: "hourglass",
+                    title: "Screen Time access",
+                    status: Text(screenTime.isAuthorized ? "Granted" : "Not granted"),
+                    statusColor: screenTime.isAuthorized ? Theme.dim : Theme.alarm
+                ) { EmptyView() }
+                Hairline()
+                RowLabel(icon: "shield.lefthalf.filled", title: "App blocker", status: Text(blockerStatus)) {
+                    EmptyView()
+                }
+                Hairline()
+                RowLabel(
+                    icon: "eye",
+                    title: "Preview mode",
+                    status: Text(ScreenTimeManager.isSimulator ? "Always on in the Simulator" : "Sample data for testing")
+                ) {
+                    Toggle("Preview mode", isOn: Binding(
+                        get: { screenTime.isDemoMode },
+                        set: { screenTime.setDemoMode($0) }
+                    ))
+                    .labelsHidden()
+                    .tint(Theme.alarm)
+                    .disabled(ScreenTimeManager.isSimulator)
                 }
             }
-            .tint(Theme.alarm)
-            .disabled(ScreenTimeManager.isSimulator)
             .onChange(of: screenTime.isDemoMode) { _, _ in Haptics.impact(.rigid) }
 
             if !screenTime.isAuthorized && !ScreenTimeManager.isSimulator {
@@ -113,61 +132,58 @@ struct SettingsView: View {
                 .buttonStyle(.brutalSecondary)
             }
         }
-        .brutalCard()
     }
 
+    // MARK: About
+
     private var aboutSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(text: "About")
-            Text("Doomroast runs entirely on your phone. There are no accounts or servers, and we collect no analytics. Apple doesn't even tell us which apps you picked.")
-                .font(Theme.mono(11, .medium))
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Doomroast runs entirely on your phone. No accounts, no servers, no analytics. Apple doesn't even tell us which apps you picked.")
+                .font(Theme.body(14))
                 .foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 0) {
-                linkRow("Privacy Policy", icon: "hand.raised.fill", url: AppLinks.privacy)
-                linkRow("Terms of Use", icon: "doc.text.fill", url: AppLinks.terms)
-                linkRow("Help & FAQ", icon: "questionmark.circle.fill", url: AppLinks.support)
-                linkRow("Email support", icon: "envelope.fill", url: AppLinks.supportEmail)
+
+            RowGroup {
+                linkRow("Privacy Policy", icon: "hand.raised", url: AppLinks.privacy)
+                Hairline()
+                linkRow("Terms of Use", icon: "doc.text", url: AppLinks.terms)
+                Hairline()
+                linkRow("Help & FAQ", icon: "questionmark.circle", url: AppLinks.support)
+                Hairline()
+                linkRow("Email support", icon: "envelope", url: AppLinks.supportEmail)
+                Hairline()
                 linkRow("Website", icon: "globe", url: AppLinks.website)
             }
-            row("Roasts in library", value: "\(RoastEngine.totalRoastCount)")
-            row("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
+
+            RowGroup {
+                RowLabel(icon: "flame", title: "Roasts in library") {
+                    value("\(RoastEngine.totalRoastCount)")
+                }
+                Hairline()
+                RowLabel(icon: "info.circle", title: "Version") {
+                    value(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
+                }
+            }
+
             Button("Restart onboarding") { confirmReset = true }
                 .buttonStyle(.brutalGhost)
         }
-        .brutalCard()
     }
 
     private func linkRow(_ title: String, icon: String, url: URL) -> some View {
         Link(destination: url) {
-            HStack(spacing: 10) {
-                Image(systemName: icon)
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(Theme.alarm)
-                    .frame(width: 20)
-                Text(title.uppercased())
-                    .font(Theme.mono(12, .bold))
-                    .foregroundStyle(Theme.bone)
-                Spacer()
+            RowLabel(icon: icon, title: title) {
                 Image(systemName: "arrow.up.right")
-                    .font(.system(size: 11, weight: .heavy))
-                    .foregroundStyle(Theme.dim)
+                    .font(.system(size: 12, weight: .heavy))
+                    .foregroundStyle(Theme.faint)
             }
-            .padding(.vertical, 12)
-            .overlay(alignment: .bottom) { Hairline() }
         }
         .buttonStyle(.hapticPlain)
     }
 
-    private func row(_ title: String, value: String) -> some View {
-        HStack {
-            Text(title.uppercased())
-                .font(Theme.mono(12, .bold))
-                .foregroundStyle(Theme.dim)
-            Spacer()
-            Text(value)
-                .font(Theme.mono(12, .heavy))
-                .foregroundStyle(Theme.bone)
-        }
+    private func value(_ text: String) -> some View {
+        Text(text)
+            .font(Theme.mono(13, .heavy))
+            .foregroundStyle(Theme.dim)
     }
 }

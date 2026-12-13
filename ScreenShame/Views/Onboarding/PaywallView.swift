@@ -90,14 +90,20 @@ struct PaywallView: View {
     // MARK: Sections
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            BrutalTag(text: "Pay once, no subscription", filled: true)
+        VStack(alignment: .leading, spacing: 10) {
+            Text("PAY ONCE · NO SUBSCRIPTION")
+                .font(Theme.mono(10, .heavy))
+                .tracking(1)
+                .foregroundStyle(Theme.bone)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 4)
+                .overlay(Rectangle().strokeBorder(Theme.bone.opacity(0.5), lineWidth: Theme.hairline))
             Text(headline)
                 .font(Theme.display(40))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)
             Text("Live roasts on your Lock Screen, and a hard block on your worst apps.")
-                .font(Theme.mono(14, .medium))
+                .font(Theme.body(17))
                 .foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -138,33 +144,32 @@ struct PaywallView: View {
     }
 
     private var features: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            featureRow("Live Lock Screen + Home Screen roasts", free: false)
-            featureRow("App blocker that gets meaner every try and takes 12 hours to disarm", free: false)
-            featureRow("Adult-site filter that takes 12 hours to switch off", free: false)
-            featureRow("All \(Persona.allCases.count) roast styles, from Toxic Ex to Future You", free: false)
-            featureRow("No “Doomroast” watermark", free: false)
-            featureRow("The Realist roast style", free: true)
-            featureRow("One basic static widget, watermarked", free: true)
+        VStack(alignment: .leading, spacing: 14) {
+            SectionLabel(text: "Lifetime gets you")
+            VStack(alignment: .leading, spacing: 12) {
+                featureRow("Live roasts on your Lock Screen and Home Screen")
+                featureRow("An app blocker that gets meaner every time and takes 12 hours to disarm")
+                featureRow("An adult-site filter that takes 12 hours to switch off")
+                featureRow("All \(Persona.allCases.count) roast styles, from Toxic Ex to Future You")
+                featureRow("No watermark on your Shame Cards")
+            }
+            Text("Free version: the Realist roast style and one watermarked widget.")
+                .font(Theme.body(13))
+                .foregroundStyle(Theme.faint)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .overlay(Rectangle().strokeBorder(Theme.border, lineWidth: Theme.hairline))
     }
 
-    private func featureRow(_ text: String, free: Bool) -> some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .top, spacing: 12) {
-                Text(free ? "FREE" : "PRO")
-                    .font(Theme.mono(10, .heavy))
-                    .foregroundStyle(free ? Theme.dim : Theme.alarm)
-                    .frame(width: 34, alignment: .leading)
-                Text(text)
-                    .font(Theme.mono(13, .semibold))
-                    .foregroundStyle(free ? Theme.dim : Theme.bone)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            }
-            .padding(14)
-            Hairline()
+    private func featureRow(_ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: "checkmark")
+                .font(.system(size: 13, weight: .heavy))
+                .foregroundStyle(Theme.bone)
+                .frame(width: 18)
+            Text(text)
+                .font(Theme.body(16, .medium))
+                .foregroundStyle(Theme.bone)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -185,13 +190,13 @@ struct PaywallView: View {
             .disabled(store.isBusy)
 
             Text("One payment, yours for life. Costs less than a coffee.")
-                .font(Theme.mono(11, .semibold))
+                .font(Theme.body(13))
                 .foregroundStyle(Theme.dim)
                 .multilineTextAlignment(.center)
 
             if store.purchaseState == .pending {
                 Text("Purchase pending approval (Ask to Buy).")
-                    .font(Theme.mono(11, .medium))
+                    .font(Theme.body(13))
                     .foregroundStyle(Theme.dim)
             }
 
@@ -217,8 +222,8 @@ struct PaywallView: View {
             LegalLinks()
 
             if context == .onboarding && !persona.isFree {
-                Text("Free version uses \(Persona.freeDefault.displayName). \(persona.displayName) requires Lifetime.")
-                    .font(Theme.mono(10, .medium))
+                Text("Free version uses \(Persona.freeDefault.displayName). \(persona.displayName) needs Lifetime.")
+                    .font(Theme.body(12))
                     .foregroundStyle(Theme.faint)
                     .multilineTextAlignment(.center)
             }
@@ -236,7 +241,7 @@ struct LegalLinks: View {
             Text("·")
             Link("Terms of Use", destination: AppLinks.terms)
         }
-        .font(Theme.mono(11, .medium))
+        .font(Theme.body(13))
         .foregroundStyle(Theme.faint)
         .tint(Theme.faint)
         .buttonStyle(.hapticPlain)
@@ -300,7 +305,7 @@ struct ShieldPreview: View {
                 .foregroundStyle(Theme.bone)
                 .multilineTextAlignment(.center)
             Text(RoastEngine.shieldSubtitle(persona: persona, limitMinutes: 60, appName: "TikTok"))
-                .font(Theme.mono(12, .medium))
+                .font(Theme.body(14))
                 .foregroundStyle(Theme.bone)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)

@@ -91,7 +91,7 @@ struct PersonaTile: View {
                 Text("PRO")
             }
             .font(Theme.mono(8, .heavy))
-            .foregroundStyle(Theme.alarm)
+            .foregroundStyle(Theme.faint)
         }
     }
 }
@@ -123,7 +123,7 @@ struct PersonaPreviewCard: View {
             }
 
             Text("“\(persona.sampleRoast)”")
-                .font(Theme.mono(14, .semibold))
+                .font(Theme.body(16, .semibold))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -138,7 +138,7 @@ struct PersonaPreviewCard: View {
                     .minimumScaleFactor(0.7)
             }
         }
-        .brutalCard(highlighted: !isLocked)
+        .brutalCard()
         .animation(.easeOut(duration: 0.15), value: persona)
     }
 }

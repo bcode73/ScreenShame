@@ -200,11 +200,12 @@ struct RowGroup<Content: View>: View {
     }
 }
 
-/// Icon, title and a one-line status. The trailing view is a chevron, a lock or a toggle.
+/// Icon, title and an optional one-line status. The trailing view is a chevron, a lock,
+/// a toggle or a value.
 struct RowLabel<Trailing: View>: View {
     let icon: String
     let title: String
-    let status: Text
+    var status: Text? = nil
     var statusColor: Color = Theme.dim
     @ViewBuilder let trailing: Trailing
 
@@ -218,20 +219,22 @@ struct RowLabel<Trailing: View>: View {
                 Text(title)
                     .font(Theme.body(16, .semibold))
                     .foregroundStyle(Theme.bone)
-                status
-                    .font(Theme.mono(11, .bold))
-                    .textCase(.uppercase)
-                    .foregroundStyle(statusColor)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .monospacedDigit()
+                if let status {
+                    status
+                        .font(Theme.mono(11, .bold))
+                        .textCase(.uppercase)
+                        .foregroundStyle(statusColor)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .monospacedDigit()
+                }
             }
             Spacer(minLength: 8)
             trailing
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
-        .frame(minHeight: 64)
+        .frame(minHeight: status == nil ? 52 : 64)
         .contentShape(Rectangle())
     }
 }

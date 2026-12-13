@@ -86,7 +86,7 @@ struct ShameRevealContent: View {
         }
         Text("STATUS: \(tier.label)")
             .font(Theme.mono(11, .heavy))
-            .foregroundStyle(Theme.alarm)
+            .foregroundStyle(Theme.bone)
 
         if guessMinutes > 0 {
             guessVerdict
@@ -137,7 +137,7 @@ struct ShameRevealContent: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Text("Even your guess is in denial.")
-                    .font(Theme.mono(12, .semibold))
+                    .font(Theme.body(15, .semibold))
                     .foregroundStyle(Theme.dim)
             } else if gap <= -15 {
                 Text("YOU OVERESTIMATED")
@@ -146,14 +146,14 @@ struct ShameRevealContent: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Text("Rare. It's still \(ShameTime.format(minutes)) a day.")
-                    .font(Theme.mono(12, .semibold))
+                    .font(Theme.body(15, .semibold))
                     .foregroundStyle(Theme.dim)
             } else {
                 Text("DEAD ON")
                     .font(Theme.display(34))
                     .foregroundStyle(Theme.bone)
                 Text("You knew exactly how bad it was. And kept going.")
-                    .font(Theme.mono(12, .semibold))
+                    .font(Theme.body(15, .semibold))
                     .foregroundStyle(Theme.dim)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -173,7 +173,7 @@ struct ShameRevealContent: View {
                 .foregroundStyle(Theme.alarm)
                 .fixedSize(horizontal: false, vertical: true)
             Text("Screen Time hasn't recorded anything on this phone yet. Keep it switched on in Settings and \(persona.callName) will have plenty to say by tonight.")
-                .font(Theme.mono(13, .medium))
+                .font(Theme.body(15))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)
         }

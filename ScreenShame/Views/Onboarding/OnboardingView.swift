@@ -50,7 +50,7 @@ struct OnboardingView: View {
         HStack(spacing: 6) {
             ForEach(Step.allCases, id: \.rawValue) { item in
                 Rectangle()
-                    .fill(item.rawValue <= step.rawValue ? Theme.alarm : Theme.border)
+                    .fill(item.rawValue <= step.rawValue ? Theme.bone : Theme.border)
                     .frame(height: 3)
             }
         }
@@ -86,7 +86,7 @@ struct HookStepView: View {
             Text("DOOMROAST")
                 .font(Theme.mono(12, .heavy))
                 .tracking(4)
-                .foregroundStyle(Theme.alarm)
+                .foregroundStyle(Theme.dim)
                 .padding(.bottom, 24)
 
             Text("Your phone is stealing your life.")
@@ -96,7 +96,7 @@ struct HookStepView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             Text("Let’s see how bad it actually is.")
-                .font(Theme.mono(17, .medium))
+                .font(Theme.body(19))
                 .foregroundStyle(Theme.dim)
                 .padding(.top, 16)
 
@@ -153,8 +153,8 @@ struct PermissionStepView: View {
             Spacer()
 
             Image(systemName: "hourglass.bottomhalf.filled")
-                .font(.system(size: 56, weight: .heavy))
-                .foregroundStyle(Theme.alarm)
+                .font(.system(size: 52, weight: .heavy))
+                .foregroundStyle(Theme.bone)
                 .padding(.bottom, 24)
 
             Text("Let \(persona.callName) check your phone.")
@@ -163,7 +163,7 @@ struct PermissionStepView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             Text("Screen Time access shows your real number and lets Doomroast block your worst apps.")
-                .font(Theme.mono(15, .medium))
+                .font(Theme.body(17))
                 .foregroundStyle(Theme.dim)
                 .padding(.top, 12)
                 .fixedSize(horizontal: false, vertical: true)
@@ -177,13 +177,13 @@ struct PermissionStepView: View {
 
             if failed || ScreenTimeManager.isSimulator {
                 VStack(alignment: .leading, spacing: 8) {
-                    SectionLabel(text: ScreenTimeManager.isSimulator ? "Simulator detected" : "Access unavailable", accent: true)
-                    Text(screenTime.lastError ?? "Screen Time APIs don't run in the Simulator. Use Preview Mode to test the UI with realistic fake data.")
-                        .font(Theme.mono(12, .medium))
-                        .foregroundStyle(Theme.dim)
+                    SectionLabel(text: ScreenTimeManager.isSimulator ? "Simulator detected" : "Access unavailable")
+                    Text(screenTime.lastError ?? "Screen Time doesn't run in the Simulator. Preview Mode shows the app with sample data.")
+                        .font(Theme.body(15))
+                        .foregroundStyle(Theme.bone)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .brutalCard(highlighted: true)
+                .brutalCard()
                 .padding(.top, 24)
             }
 
@@ -192,7 +192,7 @@ struct PermissionStepView: View {
             VStack(spacing: 10) {
                 if !screenTime.isAuthorized && !ScreenTimeManager.isSimulator {
                     Text("iOS will ask for Face ID or your passcode. That's Apple protecting your data.")
-                        .font(Theme.mono(11, .semibold))
+                        .font(Theme.body(13))
                         .foregroundStyle(Theme.dim)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
@@ -226,10 +226,10 @@ struct PermissionStepView: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(Theme.alarm)
+                .foregroundStyle(Theme.dim)
                 .frame(width: 22)
             Text(text)
-                .font(Theme.mono(13, .medium))
+                .font(Theme.body(15))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -303,7 +303,7 @@ struct RevealStepView: View {
 
             if !screenTime.isDemoMode && screenTime.isAuthorized {
                 Text("Screenshot this. Your group chat deserves to know.")
-                    .font(Theme.mono(11, .bold))
+                    .font(Theme.body(13))
                     .foregroundStyle(Theme.dim)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
@@ -348,7 +348,7 @@ struct PersonaStepView: View {
                 .minimumScaleFactor(0.7)
                 .padding(.top, 28)
             Text("\(Persona.allCases.count) styles. Tap one to hear how it talks to you.")
-                .font(Theme.mono(14, .medium))
+                .font(Theme.body(16))
                 .foregroundStyle(Theme.dim)
                 .padding(.top, 8)
                 .fixedSize(horizontal: false, vertical: true)
@@ -400,7 +400,7 @@ struct GuessStepView: View {
             Text("QUICK QUESTION")
                 .font(Theme.mono(12, .heavy))
                 .tracking(3)
-                .foregroundStyle(Theme.alarm)
+                .foregroundStyle(Theme.dim)
                 .padding(.bottom, 16)
 
             Text("How long are you on your phone a day?")
@@ -409,7 +409,7 @@ struct GuessStepView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             Text("Guess. \(persona.callNameCapitalized) is about to check.")
-                .font(Theme.mono(15, .medium))
+                .font(Theme.body(17))
                 .foregroundStyle(Theme.dim)
                 .padding(.top, 12)
 
@@ -436,7 +436,7 @@ struct GuessStepView: View {
             .foregroundStyle(Theme.faint)
 
             Text(comment)
-                .font(Theme.mono(13, .heavy))
+                .font(Theme.body(17, .semibold))
                 .foregroundStyle(Theme.bone)
                 .padding(.top, 16)
 
@@ -468,10 +468,11 @@ struct ChallengeLink: View {
         ShareLink(item: AppLinks.appStore, message: Text(message)) {
             HStack(spacing: 6) {
                 Image(systemName: "flame.fill")
+                    .foregroundStyle(Theme.alarm)
                 Text("Dare a friend to check theirs")
+                    .foregroundStyle(Theme.bone)
             }
-            .font(Theme.mono(12, .heavy))
-            .foregroundStyle(Theme.alarm)
+            .font(Theme.body(15, .semibold))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10)
         }
