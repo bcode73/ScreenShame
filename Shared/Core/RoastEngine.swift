@@ -107,7 +107,7 @@ enum RoastEngine {
     /// The shield's only button. It gets more humiliating the more often it's needed.
     static func shieldButton(attempt: Int) -> String {
         switch attempt {
-        case ...1: "Close App & Touch Grass"
+        case ...1: "Close App & Get a Life"
         case 2: "Fine. Close It."
         case 3...4: "Close It. Again."
         default: "Close It. I'm Weak."
@@ -126,14 +126,14 @@ enum RoastEngine {
     static func limitHitNotice(persona: Persona, limitMinutes: Int) -> String {
         let limit = ShameTime.formatLimit(limitMinutes)
         switch persona {
-        case .realist: return "\(limit) used. Your blocked apps are closed until midnight. That's the deal you made."
-        case .dad: return "\(limit) done. The apps are locked. Go find something to fix around the house."
-        case .toxicEx: return "\(limit), just like you promised. Funny how you need an app to keep your word."
-        case .disappointedMom: return "That's your \(limit) for today, sweetie. Those apps are closed until tomorrow."
-        case .bestFriend: return "\(limit) gone. Apps locked. Go text a real human. Me, ideally."
-        case .genZ: return "\(limit) and it's over for today. The apps are locked, the grass is open."
+        case .realist: return "\(limit) used. Your blocked apps are closed until midnight. You made this deal."
+        case .dad: return "\(limit) done. The apps are locked. The garage could use some help."
+        case .toxicEx: return "\(limit), like you promised. Funny how you need an app to keep your word."
+        case .disappointedMom: return "That's your \(limit), sweetie. The apps are closed until tomorrow. Call me instead."
+        case .bestFriend: return "\(limit) gone. Apps locked. Text a real human. Me, ideally."
+        case .genZ: return "\(limit) and it's over for today. Apps locked. Go find a side quest."
         case .boss: return "\(limit) reached. Access revoked until tomorrow. Please action accordingly."
-        case .futureYou: return "\(limit) done. Apps locked until midnight. Thank me later. Literally."
+        case .futureYou: return "\(limit) done. Apps locked until midnight. You'll thank me at 60."
         case .therapist: return "\(limit) reached. The apps are closed now. Notice how that feels."
         }
     }
@@ -161,494 +161,428 @@ enum RoastEngine {
         return pool[index]
     }
 
-    // MARK: - Library (288 full roasts: 9 personas, 4 tiers, 8 each)
+    // MARK: - Library (216 full roasts: 9 personas, 4 tiers, 6 each)
+
+    //
+    // Each style has one comic engine (the Realist turns time into a picture, the Ex makes it
+    // about themselves, the Boss uses office speak on your life...). The number is already on
+    // screen in huge type next to every roast, so lines only use {time} when it's the punchline.
+    // Light usage still gets roasted: backhanded, never plain praise.
 
     private static let library: [Persona: [UsageTier: [String]]] = [
         .realist: [
             .light: [
-                "{time}. Low for most people. Still {year} a year, gone.",
-                "{time}. That's a whole movie, spent on clips you won't remember.",
-                "{time}. Respectable. Keep it there and you'll get your evenings back.",
-                "{time} today. Fine. Just know it adds up to {year} a year.",
-                "{time}. Below average. The average is just terrible.",
-                "{time} today. Low enough to keep. Easy enough to lose.",
-                "{time}. One episode's worth. Keep it at one.",
-                "{time}. You still had most of your day. Most people don't.",
+                "Better than most people. Most people are a very low bar.",
+                "That's a movie a day. A bad one, in 40-second pieces.",
+                "You could have read a chapter. You read 400 comments.",
+                "Still {year} a year. Smaller number, same direction.",
+                "Screenshot this. It's the number you'll pretend is normal.",
+                "Your thumb still scrolled further than you walked.",
             ],
             .moderate: [
-                "{time}. That's {year} a year. Nobody gets those back.",
-                "{time} a day is a part-time job that pays nothing.",
-                "{time}. People learn a new language with that much time. You learned who's beefing with who.",
-                "{time} today. {pct} of your waking day went into the screen.",
-                "{time}. Two films' worth of time, and no film.",
-                "{time}. Add it up and it's {year} of your year.",
-                "{time}. You checked it more times today than you drank water.",
-                "{time}. Enough time to cook a real dinner. You had cereal.",
+                "You could have flown somewhere warm. You watched someone else fly there.",
+                "That's a part-time job. Unpaid. You don't even get a lanyard.",
+                "People learn a language in that time. You learned a dance you'll never do.",
+                "You watched {time} of video today. Name three. Go on.",
+                "Enough time to build a bookshelf. You built a watch history.",
+                "That's a podcast, a walk and a nap. You got none of them.",
             ],
             .heavy: [
-                "{time}. {pct} of your waking hours. On purpose.",
-                "{time} a day adds up to {year} a year. Full days. Awake.",
-                "{time}. A full workday, with no paycheck and no lunch break.",
-                "{time}. Your phone got more of your attention today than anyone you love.",
-                "{time}. That's {year} a year. More than all your time off, put together.",
-                "{time}. {pct} of your waking day went to a rectangle.",
-                "{time}. Your screen saw more of the day than the sky did.",
-                "{time}. If this were a job, you'd at least get paid.",
+                "A full workday. No pay, no lunch break, no reason.",
+                "You gave your phone more time than any person you love. By hours.",
+                "That's {year} a year. More than all your days off, put together.",
+                "{pct} of your waking day. The tax man takes less.",
+                "If you'd walked this long, you'd be in the next town.",
+                "The phone was the whole day. Everything else was loading.",
             ],
             .doomed: [
-                "{time}. That's {year} a year. Full days, awake.",
-                "{time}. {pct} of your waking day. What's left barely counts as a day.",
-                "{time}. You spend more time on this phone than you spend with your family. By a lot.",
-                "{time}. The phone was the main thing you did today. That's the whole report.",
-                "{time}. Your phone got more hours than your sleep did.",
-                "{time}. At this rate it's {year} a year. That's months, awake.",
-                "{time}. At this point you live in the phone and visit your life.",
-                "{time}. There's no spin on this one. It's just a lot.",
+                "Your phone got more hours today than your sleep did.",
+                "{year} a year, awake. That's a prison sentence and you're the guard.",
+                "Statistically, you looked up today. Briefly.",
+                "Most of your waking day. The rest went to charging it.",
+                "Somewhere, a sloth just saw this number and felt better.",
+                "Your phone needs a break from you. It's too polite to ask.",
             ],
         ],
         .dad: [
             .light: [
-                "{time}. Not bad, kid. Now go mow the lawn.",
-                "Only {time}. See? You can do things when you try.",
-                "{time}. Good. The sun's out and it's free. Use it.",
-                "{time}. I'll allow it. Don't push it.",
-                "{time}. Fine. Now come help me with the gutters.",
-                "{time}. That's my kid. Don't let it go to your head.",
-                "{time}. Good. Your eyes will thank you when you're my age.",
-                "{time}. See, the world didn't end. Told you.",
+                "Not bad. I'd say I'm proud, but I don't want to jinx it.",
+                "Under two hours. I've seen you do better. No I haven't, but still.",
+                "Good. That means you're free to help me with the gutters.",
+                "Fine. I'll tell your mother. She won't believe me either.",
+                "Low number. Did you lose your charger again?",
+                "Look at you. Nearly a functioning adult.",
             ],
             .moderate: [
-                "{time}. I'm paying for that data plan, you know.",
-                "{time} on the phone. When I was your age we had one TV and we shared it.",
-                "{time}. You know what else has a screen? The window. Look out of it.",
-                "{time}. Your mother and I aren't mad. Okay, I'm a little mad.",
-                "{time}. Is that thing glued to your hand? Let me check.",
-                "{time}. Hey. Look at me. Not the phone. Me.",
-                "{time}. I've been talking for five minutes, haven't I. Great.",
-                "{time}. In my day a phone was for phoning people.",
+                "I pay for that data plan. Apparently so you can ignore me in HD.",
+                "Back in my day we wasted time properly. Up a tree, getting hurt.",
+                "I said your name three times. Then I said it to the dog. He looked up.",
+                "Your grandfather built a shed with those hands. You liked 300 videos.",
+                "Your mother asked what you did today. I said 'phone'. She said 'all day?' I nodded.",
+                "Is that thing glued to your hand? I'll get the WD-40.",
             ],
             .heavy: [
-                "{time}. I didn't work all these years so you could watch strangers dance.",
-                "{time}. That phone saw more of you today than I did all week.",
-                "{time}. Back in my day we got bored and we liked it.",
-                "{time}. Go outside. If you're not back by dinner, I'm taking the router.",
-                "{time}. The car needs washing, by the way. Just saying.",
-                "{time}. You said 'one more video' at six. It's dark now.",
-                "{time}. What's so funny? Show me. Actually, don't.",
-                "{time}. Lights off at ten. The phone too. Especially the phone.",
+                "I worked 30 years so you could watch strangers unbox things?",
+                "Five minutes in the doorway. You didn't even flinch.",
+                "You said 'one more video' before dinner. I ate yours.",
+                "Hi. It's Dad. I'm texting you from the next room. That's where we are now.",
+                "I asked what you did today. You showed me your screen. I'll be in the garage.",
+                "When I was your age, a feed was what you gave the chickens.",
             ],
             .doomed: [
-                "{time}. I'm not angry. I'm going to go stand in the yard for a while.",
-                "{time}. I'm cancelling the phone plan. Don't test me.",
-                "{time}. I'd ask what you did today, but I already know.",
-                "{time}. Your grandfather built a house with his hands. You built a For You Page.",
-                "{time}. Remember outside? Big room, blue ceiling. Go visit.",
-                "{time}. I'm turning the router off at the wall. Watch me.",
-                "{time}. Kid. I love you. Put the phone down. Now.",
-                "{time}. At your age I had a job, a car and no idea what a reel was.",
+                "I'm going to go stand in the yard for a while. Don't follow me.",
+                "I'm cancelling the phone plan. You can use the landline. We don't have one.",
+                "Your great-grandfather crossed an ocean so you could do this. He'd swim back.",
+                "I changed the Wi-Fi password to AskYourFather. Good luck.",
+                "Kid. I love you. I also own the router.",
+                "I'd ask what you did today, but I already know.",
             ],
         ],
         .toxicEx: [
             .light: [
-                "{time}? Wow, look at you pretending you have a life now.",
-                "Only {time}. Who are you trying to impress? Me? Ugh. It's working.",
-                "{time}. Cute. You still watched my story though, didn't you?",
-                "{time}. Growth looks weird on you. I don't like it.",
-                "{time}? Wow. You must be seeing someone new.",
-                "{time}. So you CAN put the phone down. Just never for me.",
-                "{time}. Look at you, healing. It's annoying.",
-                "{time}. I liked you better miserable. Kidding. Mostly.",
+                "Only {time}? Okay. Who is it. I'm not mad. Who is it.",
+                "Look at you, putting the phone down. You never did that for me.",
+                "Growth looks weird on you. I preferred you miserable.",
+                "Did your therapist tell you to do this? Tell them I said hi.",
+                "Cute. You still watched my story though, didn't you?",
+                "Low screen time, and I wasn't even there to inspire it. Rude.",
             ],
             .moderate: [
-                "{time} on your phone and not one text back. Interesting.",
-                "Oh, so you have {time} for Reels but not for closure. Got it.",
-                "{time}. You always did love your phone more than me.",
-                "{time}? Typing... stopped typing... classic you.",
-                "{time}. Still checking if I posted? I can tell.",
-                "{time} online and you couldn't send one 'happy birthday'?",
-                "{time}. You scroll like you're looking for someone. Hi.",
-                "{time}. You held that phone longer than you ever held my hand.",
+                "Hours online and not one text back. I can see you're active.",
+                "You always loved that phone more than me. At least it can't leave you.",
+                "Typing... stopped typing... classic you.",
+                "You check my profile like it's your job. Finally, some consistency.",
+                "Funny. You never had {time} for me.",
+                "Your phone gets more attention than I ever did. It doesn't laugh at your jokes either.",
             ],
             .heavy: [
-                "Ignoring my texts just to spend {time} on TikTok? Classic.",
-                "{time}. And you said I was the one who needed attention.",
-                "{time} of screen time. Your new situationship is a For You Page.",
-                "{time}? This is exactly why we didn't work out.",
-                "{time}. Seen at 2am. Seen at 3am. Seen at 4am. Healthy.",
-                "{time}. You're on there so much, I think you miss me.",
-                "{time}. Imagine if you'd put this much effort into us.",
-                "{time}. Finally, something you can commit to.",
+                "Finally, something you can commit to.",
+                "Your new situationship is a phone. Honestly, it's the healthiest one you've had.",
+                "This is exactly why we didn't work out. Well, this and everything else.",
+                "Seen at 1am. Seen at 3am. And I was the clingy one?",
+                "Imagine if you'd put this much effort into us. Actually, don't.",
+                "I told everyone you'd end up like this. Being right never felt so good.",
             ],
             .doomed: [
-                "{time}. Even I was never this obsessed with you, and I was a LOT.",
-                "{time}? You're in a toxic relationship with a glass rectangle.",
-                "{time} wasted. I'd say I'm surprised, but I dated you.",
-                "{time}. Block me if you want. Your screen time is still the bigger red flag.",
-                "{time}. I moved on. You moved into your phone.",
-                "{time}. My new partner reads books. Just thought you should know.",
-                "{time}. Honestly? This explains a lot about us.",
-                "{time}. You need help, and for once I'm not saying it to win.",
+                "Even I wasn't this obsessed with you, and I was a lot.",
+                "I moved on. You moved into your phone.",
+                "My new partner reads books. Actual books. Just thought you should know.",
+                "Honestly? This explains so much about us.",
+                "Block me if you want. Your screen time is still the bigger red flag.",
+                "You're in a relationship with your phone now. It's going about as well as ours did.",
             ],
         ],
         .disappointedMom: [
             .light: [
-                "{time} today. I'm proud of you, sweetie. Now call your grandmother.",
-                "Only {time}? See, I knew you had it in you. Was that so hard?",
-                "{time}. Good. Maybe now you'll have time to clean your room.",
-                "{time}. Not bad, honey. Have you eaten?",
-                "{time}. That's my baby. Now put a jacket on and go outside.",
-                "{time}. See how nice it is when you look up? I'm right here.",
-                "{time}. Good. I'm telling everyone at work.",
-                "{time}. Proud of you. Now, about that haircut.",
+                "Good, sweetie. Now imagine if you did this every day.",
+                "Proud of you. I've told everyone. Don't make me take it back.",
+                "See how nice it is when you look up? I've been here the whole time.",
+                "Well done. I'd hug you, but you'd check your phone over my shoulder.",
+                "Good. Now you have time to call your grandmother. She asked. Again.",
+                "Wonderful. It's going on the fridge, next to your baby photos.",
             ],
             .moderate: [
-                "{time}. I noticed. I always notice.",
-                "{time} on the phone, but you couldn't text me back? Okay. That's fine. It's fine.",
-                "Sweetie, {time}. Your cousin got promoted today. Just saying.",
-                "{time}? I made dinner, you know. It's cold now.",
-                "{time}. I raised you, you know. The phone didn't.",
-                "{time}. You used to call me every Sunday. Remember that?",
-                "{time}. No, it's nothing. I'm fine. Go on, keep scrolling.",
-                "{time}. You'll ruin your eyes. I only say it because I love you.",
+                "No, it's fine. I'm fine. Go on, keep scrolling.",
+                "You had time for all that, but not to text me back? Okay. Okay.",
+                "Your cousin got promoted today. I'm just saying. I'm not saying anything.",
+                "I pushed for 19 hours. The phone gets {time} of you and never pushed once.",
+                "I raised you. The phone just showed up and took the credit.",
+                "I noticed. I always notice. I'm your mother.",
             ],
             .heavy: [
-                "I'm not mad, just disappointed you spent {time} staring at pixels.",
-                "{time}. I didn't raise you to be a phone charger with legs.",
-                "{time} today. Go outside and remind the sun what your face looks like.",
-                "{time}? And I told the neighbors you were doing so well.",
-                "{time}. I carried you for nine months for this?",
-                "{time}. Your father asked if you're okay. I said no.",
-                "{time}. I texted you a photo of the dog. You had time to look.",
-                "{time}. You're too pretty to be this tired, sweetheart.",
+                "I'm not disappointed. I'm... no, I'm disappointed.",
+                "And I told the whole street you were doing so well.",
+                "I carried you for nine months and you've never once looked at me like that.",
+                "Your father asked if you're okay. I said ask the phone, it sees you more.",
+                "I sent you a photo of the dog four hours ago. You had time. I checked.",
+                "I asked for one thing for Mother's Day. Eye contact.",
             ],
             .doomed: [
-                "{time}. I'm not crying. You're crying. Okay, I'm crying.",
-                "{time}?! Where did I go wrong? Was it the iPad at age six? It was the iPad.",
-                "{time}. I'll just sit here in the dark. Don't worry about me.",
-                "{time} on that phone. I'm changing the Wi-Fi password and I'm not telling you.",
-                "{time}. I've lit a candle for your attention span.",
-                "{time}. I'm calling your sister. She'll know what to do.",
-                "{time}. When you were little, you used to look at me like that.",
-                "{time}. Fine. Live in the phone. I'll visit.",
+                "Where did I go wrong? Was it the iPad at six? It was the iPad.",
+                "I'll just sit here in the dark. Don't get up. You weren't going to anyway.",
+                "I've started telling people you moved abroad. It's easier.",
+                "I called your sister. She's not surprised. That's what hurts.",
+                "Tell the phone it can do your laundry, since it's family now.",
+                "I'm not crying. I'm cutting onions. Alone. Like always.",
             ],
         ],
         .bestFriend: [
             .light: [
-                "{time}? Who are you and what did you do with my friend?",
-                "{time}. Okay, touching grass era. I'm telling the group chat.",
-                "{time}. Proud of you. Weird feeling. Don't get used to it.",
-                "Only {time}. You're either in love or broke. Which one?",
-                "{time}. Okay, who's the new person? Spill.",
-                "{time}. We're getting coffee. You clearly have time.",
-                "{time}. Love this for you. Hate that it makes me look bad.",
-                "{time}. Screenshotting this for the group chat. Proof of life.",
+                "Who are you and what did you do with my friend? Bring them back, they were funnier.",
+                "Proud of you. Weird feeling. I need to lie down.",
+                "Screenshotting this for the group chat. Nobody's going to believe it.",
+                "Love this for you. Hate that it makes me look bad.",
+                "You've got free time now, so you can finally reply to my voice notes.",
+                "Low number. Don't make it your whole personality.",
             ],
             .moderate: [
-                "{time}, and you still left me on read for six hours.",
-                "{time}. You said you were 'locking in'. Locking into Reels?",
-                "Bro. {time}. I've seen you go outside twice this month.",
-                "{time}. You send me 40 reels a day and wonder why you're tired.",
-                "{time}. You laughed at a video and didn't send it to me? Betrayal.",
-                "{time}. We were literally at dinner together for half of that.",
-                "{time}. Your thumb has done more cardio than you this year.",
-                "{time}. Put it down and call me. Like, an actual call.",
+                "You left me on read all afternoon and spent it here. I can count.",
+                "You said you were 'locking in'. Locked into what, exactly?",
+                "You send me 40 videos a day and then wonder why you're tired.",
+                "We were literally at dinner together for part of that.",
+                "I watched you laugh at your phone for ten minutes. Didn't send me a thing. Betrayal.",
+                "Put it down and call me. A real call. With your voice.",
             ],
             .heavy: [
-                "{time}. Be honest. When did you last see the sun on purpose?",
-                "{time}. You've watched strangers live more than you've lived.",
-                "{time}. If scrolling burned calories you'd be shredded by now.",
-                "{time}. I'm not judging. I'm screenshotting. Different thing.",
-                "{time}. I'm worried, but in a fun way. For now.",
-                "{time}. You've seen every video. Name one you remember.",
-                "{time}. Let's go somewhere with no signal. I'm serious.",
-                "{time}. Your For You Page knows your secrets. I'm a bit jealous.",
+                "Be honest. When did you last finish a thought?",
+                "You've watched strangers live more than you've lived.",
+                "I timed how long you looked at me today. Eleven seconds. Total.",
+                "I'm making you a phone out of cardboard. You won't notice the difference.",
+                "Your screen time is a group chat topic now. You're not in that group chat.",
+                "Let's go somewhere with no signal. I'm serious. I'll drive.",
             ],
             .doomed: [
-                "{time}. I'm staging an intervention and I'm bringing snacks.",
-                "{time}. Your phone knows you better than I do, and I've known you since school.",
-                "{time}. We need to talk. In person. You remember in person?",
-                "{time}. Your phone should start paying half the rent.",
-                "{time}. Okay. I'm coming over. Hide the charger.",
-                "{time}. I love you, but this is a cry for help with Wi-Fi.",
-                "{time}. We used to stay up talking. Now you stay up scrolling.",
-                "{time}. No reply in an hour and I'm assuming the phone ate you.",
+                "I'm staging an intervention. I've made a slideshow.",
+                "Your phone knows you better than I do, and I've known you since school.",
+                "I'm coming over. Hide the charger. Actually, I'll hide it.",
+                "Your phone should start paying half the rent.",
+                "I've started texting your mom for updates on you. She knows nothing either.",
+                "I'd roast you harder, but you'd just scroll past it.",
             ],
         ],
         .genZ: [
             .light: [
-                "{time}? Touching grass era. Slay, honestly.",
-                "{time} is lowkey respectable. Main character behavior.",
-                "Only {time}. Who are you and what did you do with the doomscroller?",
-                "{time}. Not you having a life. We love to see it.",
-                "{time}. Rare W. Screenshot it before it's gone.",
-                "{time}. You're healing and it shows. Keep going.",
-                "{time}. Low screen time is the new it thing. Ate.",
-                "{time}. Offline era unlocked. Respect.",
+                "Under two hours. Chat, is this real?",
+                "Low screen time arc. Give it two days.",
+                "Look at you, having hobbies. Lowkey suspicious.",
+                "Most normal day on record. We're so back. For now.",
+                "Barely online today. Did someone take your phone? Blink twice.",
+                "Low screen time. Who's going to keep the internet running?",
             ],
             .moderate: [
-                "{time} is giving... mid. Not the flex you think it is.",
-                "{time}? It's giving terminally online starter pack.",
-                "{time} of scrolling and the algorithm still doesn't respect you.",
-                "Bestie, {time}. The grass misses you. Real.",
-                "{time}. The scroll was not worth it, bestie.",
-                "{time}. Your algorithm has you in a chokehold.",
-                "{time}. That's a whole season of a show, minus the show.",
-                "{time}. Delulu if you think that's normal.",
+                "You're the reason apps have a 'You're all caught up' screen.",
+                "You watched {time} of content and your personality is still loading.",
+                "Your screen time has more lore than you do.",
+                "You were on your phone during a video about being on your phone.",
+                "You picked up your phone to check the time. That was hours ago.",
+                "Your thumb is on a side quest and the main quest is your whole life.",
             ],
             .heavy: [
-                "{time}. Brainrot speedrun, any%, new world record.",
-                "{time}?? Your attention span is in the backrooms.",
-                "{time}. No cap, your phone has more of a life than you do.",
-                "{time}. The aura loss today was actually insane.",
-                "{time}. Your screen time is crazy. Log off.",
-                "{time}. Certified chronically online. No notes.",
-                "{time}. It's giving zero thoughts, just reels.",
-                "{time}. Your thumb deserves a vacation. Fr.",
+                "Your attention span just filed a missing person report.",
+                "Speedrun to zero thoughts, any%. New world record.",
+                "Your phone has seen more of your face than your mirror has.",
+                "NPC behavior. Same loop, all day.",
+                "Respectfully, log off. Disrespectfully, log off.",
+                "This much screen time is a crash out in slow motion.",
             ],
             .doomed: [
-                "{time} of screen time is crazy work. Touch grass immediately.",
-                "{time}. Your brain is officially cooked. Like, well done.",
-                "{time}?? Respectfully, log off and go find a tree.",
-                "{time}. This is your villain origin story and the villain is your thumb.",
-                "{time}. You're down astronomical aura points.",
-                "{time}. This is a cry for help in 4K.",
-                "{time}. Fully cooked. Not even a little raw.",
-                "{time}. Even the algorithm is tired of you.",
+                "Congrats. You've reached the end of the internet.",
+                "This is your villain origin story and the villain is your thumb.",
+                "Your brain is in airplane mode. Your phone isn't.",
+                "Your screen time is so high it needs its own screen time.",
+                "You're down bad, and it's for a phone.",
+                "You've been online so long you're basically a meme. A bad one.",
             ],
         ],
         .boss: [
             .light: [
-                "{time} today. Great work. Let's keep this energy going.",
-                "{time}. Noted. I'll mention it in your review. Positively, for once.",
-                "{time}. Love the initiative. Let's not make it a one-off.",
-                "{time}. Solid. Small ask: keep it that way.",
-                "{time}. Exceeds expectations. Let's make it the new baseline.",
-                "{time}. Strong numbers. I'll share this at the all-hands.",
-                "{time}. Efficient. I like efficient.",
-                "{time}. Great quarter. Uh, day. Great day.",
+                "Good numbers. Let's not make this a one-off, okay? Thanks.",
+                "Strong day. I'll mention it in your review. Briefly.",
+                "Exceeds expectations. To be clear, the expectations were very low.",
+                "Love the initiative. Let's see if it's still there on Monday.",
+                "Nice work. I'll be taking full credit at the all-hands.",
+                "Efficient. Unusual for you, but efficient.",
             ],
             .moderate: [
-                "Per my last email, {time} of screen time is not a deliverable.",
-                "{time}. Let's circle back on where your day went.",
-                "{time}. I'll assume the scrolling was research.",
-                "{time}. Quick sync? It won't take long. Unlike your phone.",
-                "{time}. Let's zoom out and look at the big picture. It's your phone.",
-                "{time}. I'm going to need a status update on your life.",
-                "{time}. Can you walk me through your process here?",
-                "{time}. Bandwidth seems to be an issue.",
+                "Per my last email, scrolling is not a deliverable.",
+                "Let's circle back on where your afternoon went. Bring your phone. It knows.",
+                "Quick sync? It'll take five minutes. Unlike your phone.",
+                "I'll assume the scrolling was research. Please send the report by Friday.",
+                "Bandwidth seems to be an issue. Specifically, all of it is going to your phone.",
+                "Can you walk me through your process here? Slowly. With visuals.",
             ],
             .heavy: [
-                "{time}. Can we take this offline? And by this I mean your phone.",
-                "{time}. Going forward, please loop me in before you lose a whole day.",
-                "{time}. That's a full shift. I'd fire you, but you'd just scroll more.",
-                "{time}. Not ideal. Let's put a pin in the phone. Permanently.",
-                "{time}. Let's set up a recurring meeting about this. Daily.",
-                "{time}. I'm adding 'touch grass' to your action items.",
-                "{time}. We're doing a small restructure. Of your evenings.",
-                "{time}. Your KPIs are scroll, scroll and scroll.",
+                "Can we take this offline? And by this, I mean you.",
+                "Your phone just asked for a raise. Based on today, it deserves one.",
+                "Going forward, please loop me in before you lose an entire day.",
+                "I've added 'have a life' to your action items. It's overdue.",
+                "Your KPIs this quarter: scroll, scroll and a little more scroll.",
+                "We're doing a small restructure. Of your evenings. Effective tonight.",
             ],
             .doomed: [
-                "{time}. This will be reflected in your performance review. Your life's performance review.",
-                "{time}. Consider this your written warning.",
-                "{time}. Your phone is crushing its targets. You, less so.",
-                "{time}. We need to talk about your output. There isn't any.",
-                "{time}. HR has been notified. HR is your mom.",
-                "{time}. We're going to have to let you go. Of the phone.",
-                "{time}. Your calendar is clear. Your screen time isn't.",
-                "{time}. Effective immediately, the phone reports to me.",
+                "HR has been notified. HR is your mom.",
+                "Your phone is Employee of the Month again. You were also considered.",
+                "Consider this your written warning. Second one. You didn't read the first.",
+                "We need to talk about your output. There isn't any.",
+                "We're going to have to let you go. Of the phone. Today.",
+                "This will be reflected in your performance review. Your life's performance review.",
             ],
         ],
         .futureYou: [
             .light: [
-                "{time}. Thanks. I actually remember today.",
-                "{time}. Good. Keep doing this and I turn out fine.",
-                "{time}. This is the version of you I'm proud of. Stay here.",
-                "{time}. I'm writing from 2045. This was a good day.",
-                "{time}. I can feel this one. It feels like a real memory.",
-                "{time}. Keep this up. Our back is great, by the way.",
-                "{time}. You picked up a book today, right? Please say yes.",
-                "{time}. I'm smiling as I write this. You did that.",
+                "Thanks for today. I actually remember it. Weird feeling.",
+                "Good day. I'd thank you, but you'll ruin it by Thursday.",
+                "This is one of maybe four good days we'll ever have. Nice.",
+                "You read something today, right? Longer than a caption? Please.",
+                "Keep this up and I might have a hobby. Just one. I'm not greedy.",
+                "This is the version of us I liked. Briefly. Don't get comfortable.",
             ],
             .moderate: [
-                "{time}. I don't remember a single video from today. Not one.",
-                "{time}. I'd trade all of it for one more evening with friends.",
-                "It's me, ten years older. That {time}? I want it back.",
-                "{time}. You keep saying 'later'. I'm later. It didn't happen.",
-                "{time}. I'd swap a year of scrolling for one summer back.",
-                "{time}. Mom calls less now. Call her back while you can.",
-                "{time}. The stuff I miss most was never on that screen.",
-                "{time}. I checked. Nothing from today made the photo album.",
+                "Hi, it's you at 60. We never learned guitar. We know every trending audio, though.",
+                "I don't remember a single video from today. Not one.",
+                "You keep saying 'later'. I'm later. It didn't happen.",
+                "I checked. Nothing from today made the photo album.",
+                "The grandkids asked what we did at your age. I showed them our screen time. They left.",
+                "At our 50th, nobody could think of a single story about us. Thanks.",
             ],
             .heavy: [
-                "{time}. I never got fit, never started that thing. This is why.",
+                "Never started the business. Never learned French. Now you know why.",
                 "I'd give anything for {time} of free time now. You spent it on this.",
-                "{time} a day. That's {year} a year I'll never get back.",
-                "{time}. I looked back for the good days. Today wasn't one.",
-                "{time}. I'm still waiting for you to start. Any time now.",
-                "{time}. You had the time. I'm the proof you didn't use it.",
-                "{time}. Our thumbs turned out fine. Everything else, less so.",
-                "{time}. I'd love to say it all worked out. Put the phone down first.",
+                "We had the time. I'm the proof we didn't use it.",
+                "I looked back for the good days. Today's not on the list.",
+                "Our thumbs turned out great. Everything else, less so.",
+                "I still have this phone. It's in a drawer. It doesn't miss you either.",
             ],
             .doomed: [
-                "{time}. I'm you in 20 years. I have nothing to show for this. Help me.",
-                "{time} a day for years. That's how I ended up like this.",
-                "{time}. Every dream you had is still on the list. Thanks.",
-                "{time}. Our neck hurts, by the way. It's from this.",
-                "{time}. I'm 60 now. I'd give anything for the hours you're wasting.",
-                "{time}. I can't tell our years apart. They all look like this.",
-                "{time}. Please. I'm begging you from the future. Log off.",
-                "{time}. At {year} a year, we lost a decade. I counted.",
+                "I'm you at 60. Our best memory is a stranger's wedding video.",
+                "{year} a year, every year. We lost a decade. I counted.",
+                "Every dream you have is still on the list. Thanks for that.",
+                "I can't tell our years apart. They all look like this.",
+                "Please. I'm begging you from the future. The future is just this, but older.",
+                "I've seen how this ends. It ends with a phone and a really good chair.",
             ],
         ],
         .therapist: [
             .light: [
-                "{time} today. How does that feel? It should feel good.",
-                "{time}. That's healthy. Let's talk about what you did instead.",
-                "{time}. I'm noticing progress. Are you noticing it too?",
-                "{time}. You were present today. That's rarer than you think.",
-                "{time}. What did you notice when you weren't on it?",
-                "{time}. Let's name this feeling. I'd call it pride.",
-                "{time}. You're setting boundaries. That's growth.",
-                "{time}. Take a breath. This is what calm looks like.",
+                "That's healthy. So why do I sense you're about to undo it?",
+                "Good day. Notice how you didn't miss anything. Let that sink in.",
+                "You were present today. Let's see if you can do it twice.",
+                "How does it feel? Remember it. You'll need it tomorrow.",
+                "Good. What did you do with the rest of the day? Be specific. I'll wait.",
+                "We've been working on this for months. I'll take it.",
             ],
             .moderate: [
-                "{time}. And what were you hoping to find in there?",
-                "{time}. Let's sit with that number for a second.",
-                "{time}. You call it relaxing. Do you feel relaxed?",
-                "{time}. What were you avoiding today?",
-                "{time}. When you pick it up, what are you hoping to feel?",
-                "{time}. Let's explore that. Without the phone in your hand.",
-                "{time}. It's okay. We'll unpack it. Slowly. Offline.",
-                "{time}. I'm hearing a lot of scrolling and not a lot of you.",
+                "And what were you hoping to find in there?",
+                "You call it relaxing. Do you feel relaxed? Take your time. Not that much time.",
+                "What were you avoiding today? Besides me.",
+                "Let's sit with that number for a second. Without the phone.",
+                "I'm hearing a lot about your phone and very little about you.",
+                "Let's try a new coping skill. It's called putting it in a drawer.",
             ],
             .heavy: [
-                "{time}. It sounds like your phone is your main relationship.",
-                "{time}. What would happen if you let yourself be bored for ten minutes?",
-                "{time}. You scroll because you're anxious. You're anxious because you scroll.",
-                "{time}. We're out of time. Ironic, considering.",
-                "{time}. Let's try something. Phone face down. Now breathe.",
-                "{time}. You say you're fine. Your screen time disagrees.",
-                "{time}. How long have you felt like you can't put it down?",
-                "{time}. No judgment. Just a lot of notes.",
+                "We're out of time. Ironic, considering.",
+                "Put the phone down. Oh. You're reading this on it.",
+                "On a scale of one to ten, how often do you check it? Don't answer. Eleven.",
+                "What would happen if you let yourself be bored for ten minutes? Just asking. Clinically.",
+                "You say you're fine. Your screen time would like a word.",
+                "No judgment. Just a lot of notes. I'm on page four.",
             ],
             .doomed: [
-                "{time}. I'm going to need you to say that number out loud.",
-                "{time}. Who taught you that rest looks like this?",
-                "{time}. Let's be honest. This stopped being a habit a while ago.",
-                "{time}. That'll be $200. You can pay in screen time.",
-                "{time}. Let's make it twice a week. Maybe three times.",
-                "{time}. I wrote one word in my notes. It's 'yikes'.",
-                "{time}. What would the person you want to be do right now?",
-                "{time}. Okay. Let's start from the beginning. Who hurt you?",
+                "Let's be honest. This stopped being a habit a while ago.",
+                "I charge by the hour. You'd be my best client.",
+                "Let's make it twice a week. Maybe three. Maybe I move in.",
+                "I wrote one word in my notes. It's 'yikes'.",
+                "I'm going to need you to say that number out loud. Slowly.",
+                "Tell me about your childhood. Quickly, before you pick it up again.",
             ],
         ],
     ]
 
     private static func shortRoasts(for persona: Persona, tier: UsageTier) -> [String] {
         switch (persona, tier) {
-        case (.realist, .light): ["NOT BAD. YET", "KEEP IT HERE"]
-        case (.realist, .moderate): ["PART-TIME JOB", "DO THE MATH"]
-        case (.realist, .heavy): ["FULL WORKDAY", "NO PAYCHECK"]
-        case (.realist, .doomed): ["LIFE, LEAKING", "CHECK THE MATH"]
-        case (.dad, .light): ["MOW THE LAWN", "GOOD, KID"]
-        case (.dad, .moderate): ["DATA ISN'T FREE", "USE THE WINDOW"]
-        case (.dad, .heavy): ["GO OUTSIDE", "ROUTER'S GOING"]
-        case (.dad, .doomed): ["PLAN CANCELLED", "I ALREADY KNOW"]
-        case (.toxicEx, .light): ["WHO'S THIS FOR?", "STILL STALKING?"]
-        case (.toxicEx, .moderate): ["TEXT BACK THO", "TYPING... STOP"]
-        case (.toxicEx, .heavy): ["CLASSIC YOU", "RED FLAG"]
-        case (.toxicEx, .doomed): ["SEEK HELP", "BLOCKED"]
-        case (.disappointedMom, .light): ["CALL GRANDMA", "PROUD OF YOU"]
-        case (.disappointedMom, .moderate): ["DINNER'S COLD", "I'M NOT MAD"]
-        case (.disappointedMom, .heavy): ["SO DISAPPOINTED", "GO OUTSIDE"]
-        case (.disappointedMom, .doomed): ["WI-FI CHANGED", "WHERE DID I FAIL"]
-        case (.bestFriend, .light): ["WHO ARE YOU?", "PROUD. WEIRD."]
-        case (.bestFriend, .moderate): ["LOCKING IN??", "TEXT ME BACK"]
-        case (.bestFriend, .heavy): ["SEE THE SUN", "SCREENSHOTTED"]
-        case (.bestFriend, .doomed): ["INTERVENTION", "WE NEED TO TALK"]
-        case (.genZ, .light): ["SLAY. STAY OFF", "MAIN CHARACTER"]
-        case (.genZ, .moderate): ["GIVING MID", "CHRONICALLY ON"]
-        case (.genZ, .heavy): ["CRAZY WORK", "AURA LOSS"]
-        case (.genZ, .doomed): ["FULLY COOKED", "TOUCH GRASS"]
-        case (.boss, .light): ["GOOD WORK", "KEEP IT UP"]
-        case (.boss, .moderate): ["CIRCLE BACK", "PER MY EMAIL"]
-        case (.boss, .heavy): ["NOT IDEAL", "TAKE IT OFFLINE"]
-        case (.boss, .doomed): ["WRITTEN WARNING", "SEE ME"]
-        case (.futureYou, .light): ["I REMEMBER THIS", "STAY LIKE THIS"]
-        case (.futureYou, .moderate): ["I WANT IT BACK", "LATER NEVER CAME"]
-        case (.futureYou, .heavy): ["I REGRET THIS", "GIVE IT BACK"]
-        case (.futureYou, .doomed): ["HELP ME", "THIS IS WHY"]
-        case (.therapist, .light): ["PROGRESS", "STAY PRESENT"]
-        case (.therapist, .moderate): ["SIT WITH IT", "AVOIDING WHAT?"]
-        case (.therapist, .heavy): ["BE BORED", "WHY THE PHONE?"]
-        case (.therapist, .doomed): ["SAY IT OUT LOUD", "IT'S A PATTERN"]
+        case (.realist, .light): ["BARE MINIMUM", "LOW BAR", "STILL ADDS UP"]
+        case (.realist, .moderate): ["UNPAID SHIFT", "DO THE MATH", "NAME THREE"]
+        case (.realist, .heavy): ["FULL WORKDAY", "NO PAYCHECK", "HOURS GONE"]
+        case (.realist, .doomed): ["SLOTH APPROVED", "LIFE, LEAKING", "IT'S A LOT"]
+        case (.dad, .light): ["DON'T JINX IT", "NOT BAD, KID", "LOST CHARGER?"]
+        case (.dad, .moderate): ["I PAY FOR THAT", "I SAID YOUR NAME", "WD-40 TIME"]
+        case (.dad, .heavy): ["I ATE YOURS", "TO THE GARAGE", "DIDN'T FLINCH"]
+        case (.dad, .doomed): ["IN THE YARD", "PLAN CANCELLED", "I OWN THE ROUTER"]
+        case (.toxicEx, .light): ["WHO IS IT?", "STILL WATCHING", "GROWTH? EW"]
+        case (.toxicEx, .moderate): ["TEXT BACK THO", "I SEE YOU ONLINE", "NO TIME FOR ME"]
+        case (.toxicEx, .heavy): ["COMMIT TO THAT", "CLASSIC YOU", "SO CLINGY"]
+        case (.toxicEx, .doomed): ["I MOVED ON", "BIGGER RED FLAG", "EXPLAINS A LOT"]
+        case (.disappointedMom, .light): ["PROUD. FOR NOW", "CALL GRANDMA", "ON THE FRIDGE"]
+        case (.disappointedMom, .moderate): ["I'M FINE.", "I NOTICED", "ASK YOUR COUSIN"]
+        case (.disappointedMom, .heavy): ["DISAPPOINTED", "TOLD THE STREET", "EYE CONTACT?"]
+        case (.disappointedMom, .doomed): ["IT WAS THE IPAD", "MOVED ABROAD?", "IN THE DARK"]
+        case (.bestFriend, .light): ["WHO ARE YOU?", "SCREENSHOTTED", "PROUD. WEIRD."]
+        case (.bestFriend, .moderate): ["LOCKING IN??", "TEXT ME BACK", "SEND IT TO ME"]
+        case (.bestFriend, .heavy): ["FINISH A THOUGHT", "I'M TELLING", "I'LL DRIVE"]
+        case (.bestFriend, .doomed): ["INTERVENTION", "HIDE THE CHARGER", "SLIDESHOW READY"]
+        case (.genZ, .light): ["IS THIS REAL?", "SUSPICIOUS", "BLINK TWICE"]
+        case (.genZ, .moderate): ["ALL CAUGHT UP", "STILL LOADING", "SIDE QUEST"]
+        case (.genZ, .heavy): ["NPC MODE", "LOG OFF", "ANY% RUN"]
+        case (.genZ, .doomed): ["END OF INTERNET", "DOWN BAD", "AIRPLANE BRAIN"]
+        case (.boss, .light): ["ONE-OFF?", "NOTED", "LOW EXPECTATIONS"]
+        case (.boss, .moderate): ["CIRCLE BACK", "PER MY EMAIL", "QUICK SYNC"]
+        case (.boss, .heavy): ["TAKE IT OFFLINE", "ACTION ITEM", "RESTRUCTURING"]
+        case (.boss, .doomed): ["WRITTEN WARNING", "SEE ME", "HR NOTIFIED"]
+        case (.futureYou, .light): ["I REMEMBER THIS", "DON'T RUIN IT", "ONE GOOD DAY"]
+        case (.futureYou, .moderate): ["LATER NEVER CAME", "I WANT IT BACK", "NOT IN THE ALBUM"]
+        case (.futureYou, .heavy): ["THIS IS WHY", "GIVE IT BACK", "NOT ON THE LIST"]
+        case (.futureYou, .doomed): ["HELP ME", "WE LOST A DECADE", "SEEN THE ENDING"]
+        case (.therapist, .light): ["DO IT TWICE", "REMEMBER THIS", "PROGRESS?"]
+        case (.therapist, .moderate): ["FIND IT YET?", "AVOIDING WHAT?", "SIT WITH IT"]
+        case (.therapist, .heavy): ["OUT OF TIME", "SAY MORE", "MANY NOTES"]
+        case (.therapist, .doomed): ["SAY IT ALOUD", "YIKES", "TWICE A WEEK"]
         }
     }
 
     private static func nightlyNudges(for persona: Persona) -> [String] {
         switch persona {
         case .realist: [
-            "Your day is done. Open the app and look at the number.",
-            "Today's total is in. The math doesn't care how you feel about it.",
-            "9 PM check. See where your day actually went.",
-            "End of day. Time to see what the phone took.",
-            "One quick look at today's number before bed.",
+            "Today's number is in. It doesn't care how your day felt.",
+            "9 PM. Time to see where the day actually went.",
+            "The numbers are in. Sit down first.",
+            "Quick look at today's total, before you lie about it tomorrow.",
+            "End of day. One tap to see what the phone took.",
         ]
         case .dad: [
-            "Hey kid. Come show me your screen time.",
-            "Before bed, open the app. I want to see the number.",
-            "I'm not paying for that data plan for nothing. Let's see today's damage.",
-            "Did you go outside today? Let's check.",
-            "Your mother says you were on that phone all day. Prove her wrong.",
+            "Hey kid. Come show me your screen time. Now, please.",
+            "I'm not paying for that data plan for nothing. Let's see the damage.",
+            "Your mother says you were on it all day. Prove her wrong. You can't.",
+            "Before bed, open the app. I'll be in the garage, pretending I'm fine.",
+            "I've seen the phone bill. Now let's see the screen time.",
         ]
         case .toxicEx: [
-            "Guess who spent all day on their phone again. I kept receipts.",
-            "You had time to scroll all day but no time to text back. Come see.",
-            "Your screen time called. It says you're still the problem.",
-            "Don't act surprised. Open the app and look at what you did.",
-            "Told you so. Open the app and see for yourself.",
+            "Guess who was on their phone all day. I kept receipts.",
+            "No time to text back, but all day to scroll? Come look.",
+            "I already know your number. Open up and see what I know.",
+            "Don't act surprised. Just open the app.",
+            "Told you so. Come see for yourself.",
         ]
         case .disappointedMom: [
-            "I saw your screen time today. Come here, we need to talk.",
-            "Did you eat today, or just scroll? Open up, sweetie.",
-            "Sit down, sweetie. Let's look at your numbers together.",
-            "Your aunt keeps asking how long you were on your phone. What do I tell her?",
+            "I saw your screen time. Come here. Sit down.",
+            "Sit with me, sweetie. Let's look at your number together.",
+            "Your aunt keeps asking about you. What should I tell her?",
             "Bedtime soon. Come see what you did with your day first.",
+            "I'm not saying anything. Just open the app. I'm not saying anything.",
         ]
         case .bestFriend: [
             "How bad was it today? Open up. No lying.",
-            "Daily roast is ready. I'm already laughing.",
-            "Check your screen time. I bet it's worse than mine.",
-            "Open up. The group chat needs today's number.",
+            "Your daily roast is ready. I'm already laughing.",
+            "The group chat needs today's number. Don't make me guess.",
+            "Bet yours is worse than mine. Open up.",
             "Bro. Come see what you did today.",
         ]
         case .genZ: [
-            "Your screen time is cooked. Open the app and face it.",
-            "Daily brainrot report just dropped. It's giving unemployed.",
-            "Be so for real right now. Come see your screen time.",
-            "No thoughts, just scrolling. Open up and see the damage, bestie.",
-            "The grass waited all day. Come see how long you ignored it.",
+            "Your screen time just dropped. Chat, it's bad.",
+            "Daily report is in. Brace yourself, for real.",
+            "Be so for real right now and check your screen time.",
+            "New episode of your screen time is out. Spoiler: it's long.",
+            "Lore update just dropped. Open the app.",
         ]
         case .boss: [
             "End of day check-in. Please review your screen time.",
-            "Quick sync on your screen time? Opening the app is mandatory.",
+            "Quick sync on today's numbers? Not optional.",
             "Your daily report is ready. Please review before tomorrow's standup.",
-            "Friendly reminder: open the app and look at today's numbers.",
-            "Circling back on today's screen time. See attached. (Open the app.)",
+            "Friendly reminder to look at today's screen time. Friendly for now.",
+            "Circling back on today's screen time. See attached. It's the app.",
         ]
         case .futureYou: [
-            "It's me again. Let's look at what you did with today.",
-            "Before bed, check today's number. I'm keeping track.",
+            "It's me again. Let's see what you did with today.",
+            "Before bed, check today's number. I'm keeping score.",
             "Will I remember today? Open up and let's find out.",
-            "I'm you in ten years. Show me today's screen time.",
-            "Today's report is in. Make me proud tomorrow.",
+            "Hi, it's you at 60. Show me today's screen time. Be gentle.",
+            "Today's report is in. Make me proud tomorrow, at least.",
         ]
         case .therapist: [
             "Let's check in. How did today go with your phone?",
             "Before you sleep, look at today's number. No judgment. Some judgment.",
-            "Take a breath. Then open the app and see your day.",
-            "Our session is ready. Today's screen time is the topic.",
-            "Notice the urge to skip this. Then open it anyway.",
+            "Our session is ready. Today's topic is your screen time.",
+            "Notice the urge to ignore this. Then open it anyway.",
+            "Take a breath. Then let's look at the day together.",
         ]
         }
     }
@@ -657,15 +591,15 @@ enum RoastEngine {
 
     private static func shieldTitles(for persona: Persona) -> [String] {
         switch persona {
-        case .realist: ["LIMIT HIT. GO.", "THE MATH SAYS NO.", "YOU SET THIS RULE.", "THAT'S ENOUGH."]
-        case .dad: ["PUT IT DOWN, KID.", "I SAID NO.", "WHAT DID I JUST SAY?", "DON'T TEST ME."]
-        case .toxicEx: ["BACK AGAIN? PATHETIC.", "YOU SAID YOU CHANGED.", "WE'RE DONE HERE.", "STILL OBSESSED, HUH?"]
-        case .disappointedMom: ["PUT IT DOWN. NOW.", "WE TALKED ABOUT THIS.", "I SAID NO, SWEETIE.", "DON'T MAKE ME COUNT."]
-        case .bestFriend: ["NAH. NOT AGAIN.", "BRO. SERIOUSLY?", "I'M TELLING THE GC.", "PUT IT DOWN, CLOWN."]
-        case .genZ: ["NAH, YOU'RE COOKED.", "IT'S GIVING RELAPSE.", "NOT YOU TRYING AGAIN.", "BESTIE, NO."]
-        case .boss: ["ACCESS DENIED.", "SEE ME. NOW.", "REQUEST REJECTED.", "THIS IS YOUR WARNING."]
-        case .futureYou: ["STOP. IT'S ME.", "DON'T DO THIS TO ME.", "I'M BEGGING YOU.", "I REMEMBER THIS. STOP."]
-        case .therapist: ["NOTICE THE URGE.", "THIS IS A PATTERN.", "WHAT ARE YOU AVOIDING?", "BE HONEST. WHY?"]
+        case .realist: ["LIMIT HIT. THAT'S IT.", "YOU SET THIS RULE.", "THE MATH SAYS NO.", "NOTHING NEW IN THERE."]
+        case .dad: ["PUT IT DOWN, KID.", "WHAT DID I JUST SAY?", "NOT IN THIS HOUSE.", "I'M COUNTING TO THREE."]
+        case .toxicEx: ["BACK AGAIN? CUTE.", "YOU SAID YOU CHANGED.", "WE'RE DONE HERE.", "STILL OBSESSED, HUH?"]
+        case .disappointedMom: ["WE TALKED ABOUT THIS.", "I SAID NO, SWEETIE.", "AFTER EVERYTHING?", "I'M NOT ASKING TWICE."]
+        case .bestFriend: ["NAH. NOT AGAIN.", "BRO. SERIOUSLY?", "I'M TELLING THE CHAT.", "PUT IT DOWN, CLOWN."]
+        case .genZ: ["CHAT, THEY'RE BACK.", "RELAPSE ARC.", "BE SO FOR REAL.", "SAME LOOP, NPC."]
+        case .boss: ["ACCESS DENIED.", "SEE ME. NOW.", "REQUEST REJECTED.", "THIS IS GOING ON FILE."]
+        case .futureYou: ["STOP. IT'S ME.", "I REMEMBER THIS. STOP.", "DON'T DO THIS TO US.", "I'M BEGGING YOU."]
+        case .therapist: ["NOTICE THE URGE.", "THIS IS A PATTERN.", "WHAT ARE YOU AVOIDING?", "LET'S PAUSE HERE."]
         }
     }
 
@@ -673,48 +607,48 @@ enum RoastEngine {
     private static func shieldLines(for persona: Persona) -> [String] {
         switch persona {
         case .realist: [
-            "{limit} on {app} today. Even that alone is {year} a year. You don't need more.",
-            "{app} is done for today. Nothing in there will matter by tomorrow.",
-            "You set {limit}. You hit {limit}. That's the deal you made with yourself.",
+            "You gave {app} {limit} today. That's {year} a year, and you wanted more.",
+            "{app} is closed until tomorrow. Nothing in there will matter by then.",
+            "You set {limit} for {app}. You hit {limit}. This is the deal you made.",
         ]
         case .dad: [
-            "You finished your {limit} on {app}. I'm not paying for more.",
-            "{app} is closed for today. Go outside. It's free.",
-            "{limit} on {app} and you want more? Not in this house.",
+            "That's your {limit} of {app}. I'm not paying for overtime.",
+            "{app} is done for today. The dishes aren't. Off you go.",
+            "{limit} of {app} and you want more? Not in this house.",
         ]
         case .toxicEx: [
-            "You promised {limit} on {app}. You never keep promises. That's why I left.",
+            "You promised {limit} on {app}. You never kept a promise to me either.",
             "{limit} on {app} and you're back for more. Some people never learn. You're some people.",
-            "{app} left you on read for today. Feels bad, right? Now you know.",
+            "{app} left you on read until tomorrow. Feels bad, right? Now you know.",
         ]
         case .disappointedMom: [
-            "You used your {limit} on {app}. I gave you life and you gave it to {app}.",
+            "I gave you life, and you gave {limit} of it to {app}.",
             "{limit} on {app}, and you still haven't called me back.",
-            "Your {limit} is gone. I'm not angry. I'm just going to tell everyone at church.",
+            "That's your {limit} of {app}. I'm not angry. I'm telling your aunt.",
         ]
         case .bestFriend: [
-            "You set {limit} for {app} yourself. Nobody forced you. You're losing to your own rules.",
-            "{limit} of {app} is done. I'm screenshotting this for the group chat.",
-            "Bro, {app} will be there tomorrow. Your evening won't.",
+            "You set {limit} for {app} yourself. You're losing to your own rules.",
+            "{limit} of {app}, done. Screenshotting this for the group chat.",
+            "{app} will be there tomorrow. Your evening won't. Go.",
         ]
         case .genZ: [
-            "Your {limit} on {app} is gone. The grass is literally right there. Go.",
-            "{app} said you're cooked for today. No cap.",
-            "Respectfully, {limit} of {app} was already crazy work. Log off.",
+            "Your {limit} of {app} is gone. Chat, they tried to open it anyway.",
+            "{app} is closed. Respectfully, go find a side quest.",
+            "{limit} of {app} was already a lot. Log off, for real.",
         ]
         case .boss: [
-            "You agreed to {limit} on {app}. It's in writing. This request is denied.",
+            "You agreed to {limit} on {app}. It's in writing. Request denied.",
             "{app} budget for today: spent. Overtime is not approved.",
             "Per policy, {app} is closed after {limit}. Don't make me CC your mom.",
         ]
         case .futureYou: [
-            "I'm you in ten years. I don't remember one thing from {app}. Close it.",
+            "I'm you at 60. I don't remember one thing from {app}. Close it.",
             "You already gave {app} {limit} today. I'm still paying for it.",
-            "Every time you open {app} past {limit}, I lose a bit more. Put it down.",
+            "Every time you open {app} past {limit}, I lose another hobby. Put it down.",
         ]
         case .therapist: [
-            "You chose {limit} on {app} when you were thinking clearly. Trust that person, not this one.",
-            "{app} is closed. Whatever you're running from is still here. Sit with it.",
+            "You chose {limit} on {app} on a calmer day. That version of you was right.",
+            "{app} is closed. Whatever you're avoiding is still here. Let's sit with it.",
             "You've had your {limit} of {app}. Opening it again won't fix whatever this is.",
         ]
         }
@@ -724,40 +658,49 @@ enum RoastEngine {
     private static func shieldRepeatLines(for persona: Persona) -> [String] {
         switch persona {
         case .realist: [
-            "Attempt {n} today. Each one is a choice. This one too.",
-            "{n} tries today. {app} isn't going anywhere. Neither is the habit, unless you go.",
+            "Attempt {n}. {app} hasn't changed since you last checked.",
+            "{n} tries today. Each one is a choice. So is this one.",
+            "Attempt {n}. Same app, same answer.",
         ]
         case .dad: [
             "Attempt {n}. What did I just say?",
-            "{n} times today. Keep it up and I'm taking the router.",
+            "{n} times today. Keep it up and the router sleeps in my room.",
+            "Attempt {n}. I'm writing these down, you know.",
         ]
         case .toxicEx: [
             "Attempt {n}. This is the most effort you've put into anything.",
             "{n} times today. You did this with my texts too. Desperate.",
+            "Attempt {n}. Begging looks bad on you.",
         ]
         case .disappointedMom: [
             "Attempt {n}. I'm not even surprised anymore. That's the worst part.",
             "{n} times today. I raised you better than this. I think.",
+            "Attempt {n}. Your cousin stopped after one.",
         ]
         case .bestFriend: [
-            "Attempt {n}. I'm not mad. I'm just never letting you forget this.",
+            "Attempt {n}. I'm never letting you forget this.",
             "{n} tries today. Imagine trying this hard at anything else.",
+            "Attempt {n}. The group chat is placing bets.",
         ]
         case .genZ: [
-            "Attempt {n}. The aura loss is actually insane.",
-            "{n} times today? This is your villain arc and you're losing.",
+            "Attempt {n}. This is your villain arc and you're losing.",
+            "{n} times today. Lowkey embarrassing. Highkey, too.",
+            "Attempt {n}. The NPC dialogue isn't changing.",
         ]
         case .boss: [
             "Attempt {n}. This is going in your file.",
             "{n} requests today. All rejected. Take the hint.",
+            "Attempt {n}. Please stop replying all to {app}.",
         ]
         case .futureYou: [
             "Attempt {n}. This is exactly the habit I never broke.",
             "{n} times today. I hoped you'd be stronger than I was.",
+            "Attempt {n}. I can hear you doing this from the future.",
         ]
         case .therapist: [
             "Attempt {n}. I want you to notice that number.",
             "{n} tries today. That's a reflex now. Reflexes can be unlearned.",
+            "Attempt {n}. What do you think is in there this time?",
         ]
         }
     }

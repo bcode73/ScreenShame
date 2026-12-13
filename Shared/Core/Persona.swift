@@ -88,22 +88,22 @@ enum Persona: String, CaseIterable, Identifiable, Codable {
         case .bestFriend: "Loves you. Screenshots everything."
         case .genZ: "Speaks fluent brainrot with no filter."
         case .boss: "Per my last email, put it down."
-        case .futureYou: "Writing from 2045. Has regrets."
+        case .futureYou: "You at 60. Has regrets."
         case .therapist: "Calm voice. Devastating questions."
         }
     }
 
     var sampleRoast: String {
         switch self {
-        case .realist: "6h 42m. That's 102 days a year. Full days, awake."
-        case .dad: "6h 42m. I'm paying for that data plan, you know."
-        case .toxicEx: "Ignoring my texts just to spend 6h 42m on TikTok? Classic."
-        case .disappointedMom: "I'm not mad, just disappointed you spent 6h 42m staring at pixels."
-        case .bestFriend: "6h 42m, and you still left me on read. Make it make sense."
-        case .genZ: "6h 42m of screen time is crazy work. Touch grass immediately."
-        case .boss: "Per my last email, 6h 42m of screen time is not a deliverable."
-        case .futureYou: "It's me, ten years older. That 6h 42m? I don't remember any of it."
-        case .therapist: "6h 42m. What were you hoping to find in there?"
+        case .realist: "Your phone got more hours today than your sleep did."
+        case .dad: "I'm going to go stand in the yard for a while. Don't follow me."
+        case .toxicEx: "I moved on. You moved into your phone."
+        case .disappointedMom: "Where did I go wrong? Was it the iPad at six? It was the iPad."
+        case .bestFriend: "I'm staging an intervention. I've made a slideshow."
+        case .genZ: "This is your villain origin story and the villain is your thumb."
+        case .boss: "Your phone is Employee of the Month again. You were also considered."
+        case .futureYou: "I'm you at 60. Our best memory is a stranger's wedding video."
+        case .therapist: "I charge by the hour. You'd be my best client."
         }
     }
 

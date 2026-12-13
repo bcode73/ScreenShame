@@ -36,7 +36,7 @@ struct ShameEntry: TimelineEntry {
     var gaugeMax: Int { isTracking ? max(limitMinutes, 15) : 480 }
 
     /// Static copy shown on the free tier's single basic widget.
-    static let freeStaticRoast = "Your phone is stealing your life. Put it down."
+    static let freeStaticRoast = "You're looking at a widget about your phone, on your phone."
 
     static let placeholder = ShameEntry(
         date: .now, minutes: 438, persona: .toxicEx,

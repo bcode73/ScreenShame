@@ -201,7 +201,7 @@ enum SharedStore {
 
     // MARK: - Shield stats
 
-    /// Incremented by the ShieldAction extension when the user taps "Close App & Touch Grass".
+    /// Incremented by the ShieldAction extension when the user taps "Close App & Get a Life".
     static func recordGrassTouch(at date: Date = .now) {
         let current = grassTouches(on: date)
         defaults.set(dayKey(for: date), forKey: SharedKeys.grassDay)
