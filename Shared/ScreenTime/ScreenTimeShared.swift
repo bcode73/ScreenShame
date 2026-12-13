@@ -8,6 +8,8 @@ import ManagedSettings
 extension ManagedSettingsStore.Name {
     /// Named store so ScreenShame's shields never collide with other settings.
     static let screenShame = Self("com.screenshame.store")
+    /// Separate store so the adult-site filter stays on when the blocker is disarmed.
+    static let adultFilter = Self("com.screenshame.adultfilter")
 }
 
 extension DeviceActivityName {
@@ -56,6 +58,34 @@ enum SelectionStore {
 extension FamilyActivitySelection {
     var isEmptySelection: Bool {
         applicationTokens.isEmpty && categoryTokens.isEmpty && webDomainTokens.isEmpty
+    }
+}
+
+/// Always-on adult-site filter, using Apple's built-in adult content filter (the same one as
+/// Screen Time's "Limit Adult Websites"). Switching it on is instant. Switching it off waits
+/// out a 12-hour cooldown, so a late-night urge can't undo it on the spot.
+enum AdultFilter {
+    static let cooldown: TimeInterval = 12 * 60 * 60
+
+    static func apply() {
+        ManagedSettingsStore(named: .adultFilter).webContent.blockedByFilter = .auto()
+    }
+
+    static func remove() {
+        ManagedSettingsStore(named: .adultFilter).clearAllSettings()
+    }
+
+    /// Lifts the filter once a requested cooldown has run out. Called when the app comes to
+    /// the foreground and by the monitor at midnight. Returns `true` if it switched off.
+    @discardableResult
+    static func finishTurnOffIfDue(now: Date = .now) -> Bool {
+        guard SharedStore.adultFilterEnabled,
+              let offAt = SharedStore.adultFilterOffAt,
+              offAt <= now else { return false }
+        remove()
+        SharedStore.adultFilterEnabled = false
+        SharedStore.adultFilterOffAt = nil
+        return true
     }
 }
 

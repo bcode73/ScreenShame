@@ -27,6 +27,8 @@ enum SharedKeys {
     static let limitHitDay = "ss.limitHitDay"
     static let nightlyRoasts = "ss.nightlyRoasts"
     static let guessMinutes = "ss.guessMinutes"
+    static let adultFilter = "ss.adultFilter"
+    static let adultFilterOffAt = "ss.adultFilterOffAt"
 }
 
 /// Deep links used by widgets to open specific parts of the app.

@@ -141,6 +141,7 @@ struct PaywallView: View {
         VStack(alignment: .leading, spacing: 0) {
             featureRow("Live Lock Screen + Home Screen roasts", free: false)
             featureRow("App blocker with a roast that gets meaner every time you try", free: false)
+            featureRow("Adult-site filter that takes 12 hours to switch off", free: false)
             featureRow("All \(Persona.allCases.count) roast styles, from Toxic Ex to Future You", free: false)
             featureRow("No “Doomroast” watermark", free: false)
             featureRow("The Realist roast style", free: true)

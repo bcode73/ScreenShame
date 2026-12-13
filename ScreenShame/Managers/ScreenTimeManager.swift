@@ -4,6 +4,7 @@ import FamilyControls
 import Foundation
 import ManagedSettings
 import Observation
+import UserNotifications
 import WidgetKit
 
 /// Wraps FamilyControls authorization, the app selection, and DeviceActivity monitoring.
@@ -32,6 +33,9 @@ final class ScreenTimeManager {
     private(set) var authorizationStatus: AuthorizationStatus
     private(set) var isDemoMode: Bool
     private(set) var isBlockerEnabled: Bool
+    private(set) var isAdultFilterOn: Bool
+    /// End of the 12-hour cooldown after the user asked to switch the adult filter off.
+    private(set) var adultFilterOffAt: Date?
     var lastError: String?
 
     var selection: FamilyActivitySelection {
@@ -62,6 +66,9 @@ final class ScreenTimeManager {
         authorizationStatus = AuthorizationCenter.shared.authorizationStatus
         isDemoMode = SharedStore.isDemoMode || Self.isSimulator
         isBlockerEnabled = SharedStore.isBlockerEnabled
+        AdultFilter.finishTurnOffIfDue()
+        isAdultFilterOn = SharedStore.adultFilterEnabled
+        adultFilterOffAt = SharedStore.adultFilterOffAt
         selection = SelectionStore.load()
         dailyLimitMinutes = SharedStore.dailyLimitMinutes
         if Self.isSimulator { SharedStore.isDemoMode = true }
@@ -112,6 +119,9 @@ final class ScreenTimeManager {
     func reloadSharedState() {
         isBlockerEnabled = SharedStore.isBlockerEnabled
         isDemoMode = SharedStore.isDemoMode || Self.isSimulator
+        AdultFilter.finishTurnOffIfDue()
+        isAdultFilterOn = SharedStore.adultFilterEnabled
+        adultFilterOffAt = SharedStore.adultFilterOffAt
     }
 
     func enableDemoMode() { setDemoMode(true) }
@@ -164,8 +174,51 @@ final class ScreenTimeManager {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    // MARK: - Adult-site filter
+
+    private static let adultFilterNotificationID = "adultFilter.off"
+
+    func enableAdultFilter(isPremium: Bool) throws {
+        guard isPremium else { throw ScreenTimeError.premiumRequired }
+        guard isAuthorized else { throw ScreenTimeError.notAuthorized }
+        AdultFilter.apply()
+        SharedStore.adultFilterEnabled = true
+        SharedStore.adultFilterOffAt = nil
+        isAdultFilterOn = true
+        adultFilterOffAt = nil
+        lastError = nil
+    }
+
+    /// Starts the 12-hour countdown. The filter stays on until it ends.
+    func requestAdultFilterOff() {
+        let offAt = Date.now.addingTimeInterval(AdultFilter.cooldown)
+        SharedStore.adultFilterOffAt = offAt
+        adultFilterOffAt = offAt
+
+        // Nudge the user back when the time is up, since the switch-off happens in the app.
+        // Silently does nothing if notifications aren't allowed.
+        let content = UNMutableNotificationContent()
+        content.title = "12 hours are up"
+        content.body = "Open Doomroast to finish switching the adult-site filter off. Or don't."
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: AdultFilter.cooldown, repeats: false)
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: Self.adultFilterNotificationID, content: content, trigger: trigger)
+        )
+    }
+
+    func cancelAdultFilterOff() {
+        SharedStore.adultFilterOffAt = nil
+        adultFilterOffAt = nil
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.adultFilterNotificationID])
+    }
+
     /// Used when the premium entitlement disappears (refund / revocation).
     nonisolated static func tearDownBlockingIfNeeded() {
+        if SharedStore.adultFilterEnabled {
+            AdultFilter.remove()
+            SharedStore.adultFilterEnabled = false
+            SharedStore.adultFilterOffAt = nil
+        }
         guard SharedStore.isBlockerEnabled else { return }
         DeviceActivityCenter().stopMonitoring([.daily])
         ShieldController.clearShields()

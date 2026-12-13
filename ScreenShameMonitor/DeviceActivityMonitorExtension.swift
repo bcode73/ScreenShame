@@ -18,6 +18,8 @@ final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
         if !SharedStore.limitHit() {
             ShieldController.clearShields()
         }
+        // Finish an adult-filter switch-off whose 12 hours ran out while the app was closed.
+        AdultFilter.finishTurnOffIfDue()
         WidgetCenter.shared.reloadAllTimelines()
     }
 

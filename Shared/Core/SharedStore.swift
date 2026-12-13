@@ -60,6 +60,21 @@ enum SharedStore {
         set { defaults.set(max(0, newValue), forKey: SharedKeys.guessMinutes) }
     }
 
+    /// The always-on adult-site filter is switched on.
+    static var adultFilterEnabled: Bool {
+        get { defaults.bool(forKey: SharedKeys.adultFilter) }
+        set { defaults.set(newValue, forKey: SharedKeys.adultFilter) }
+    }
+
+    /// When a requested switch-off takes effect (the end of the 12-hour cooldown), or `nil`.
+    static var adultFilterOffAt: Date? {
+        get {
+            let value = defaults.double(forKey: SharedKeys.adultFilterOffAt)
+            return value > 0 ? Date(timeIntervalSince1970: value) : nil
+        }
+        set { defaults.set(newValue?.timeIntervalSince1970 ?? 0, forKey: SharedKeys.adultFilterOffAt) }
+    }
+
     /// JSON-encoded `FamilyActivitySelection` (kept as `Data` so this file has no FamilyControls dependency).
     static var selectionData: Data? {
         get { defaults.data(forKey: SharedKeys.selection) }

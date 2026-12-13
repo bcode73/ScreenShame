@@ -45,6 +45,10 @@ Nine personas live in `Shared/Core/Persona.swift`, written for US/UK audiences (
 
 `RoastEngine` gives each style 16 roasts (4 per usage tier), short Lock Screen verdicts, 5 nightly nudges, a limit-hit notice and its own block-screen copy. The block screen gets harsher with each "Close" tap that day: first a normal roast, then attempt-numbered lines in red, then `ATTEMPT #6. SERIOUSLY?`, and the button label goes from **Close App & Touch Grass** to **Close It. I'm Weak.** The Lock Screen widget uses `RoastEngine.widgetRoast`, which picks a roast of 64 characters or fewer so the line isn't cut off.
 
+### Adult-site filter
+
+`AdultFilterCard` (Lifetime) turns on Apple's built-in adult content filter (`webContent.blockedByFilter = .auto()`) in its own named store, `com.screenshame.adultfilter`, so disarming the blocker leaves it alone. Switching it on is instant. Switching it off starts a 12-hour countdown (`SharedStore.adultFilterOffAt`) that can be cancelled; when it ends, the app removes the filter the next time it comes to the foreground, or the monitor does at midnight. A local notification says when the 12 hours are up. A refund removes the filter along with the blocker. It's a speed bump, not a lock: revoking Doomroast's Screen Time access in iOS Settings, or deleting the app, removes it at once.
+
 ### Where the widget gets its numbers
 
 Apple keeps real Screen Time data inside the Report extension, and that data can't be read back out. So the widgets and the Shame Card use an estimate:

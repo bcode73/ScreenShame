@@ -49,6 +49,8 @@ struct ContentView: View {
 
                     BlockerSetupView(onRequireUpgrade: { showPaywall = true })
 
+                    AdultFilterCard(onRequireUpgrade: { showPaywall = true })
+
                     ShareCardSection(
                         minutes: todayMinutes,
                         persona: persona,
