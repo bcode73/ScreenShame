@@ -59,7 +59,7 @@ struct SettingsView: View {
                         .foregroundStyle(Theme.bone)
                 }
             } else {
-                Button("Unlock Lifetime Shame for \(store.displayPrice)", action: onRequireUpgrade)
+                Button(store.unlockTitle, action: onRequireUpgrade)
                     .buttonStyle(.brutal)
             }
             Button {

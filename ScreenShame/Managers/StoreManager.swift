@@ -8,7 +8,6 @@ import WidgetKit
 @Observable
 final class StoreManager {
     static let lifetimeProductID = "com.screenshame.lifetime"
-    static let fallbackPrice = "$2.99"
 
     enum PurchaseState: Equatable {
         case idle
@@ -25,7 +24,13 @@ final class StoreManager {
 
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
 
-    var displayPrice: String { product?.displayPrice ?? Self.fallbackPrice }
+    /// The App Store's local price ("$2.99", "£2.99", "₦1,500"). `nil` until the product loads,
+    /// so nobody sees a dollar price that isn't theirs.
+    var displayPrice: String? { product?.displayPrice }
+
+    var unlockTitle: String {
+        displayPrice.map { "Unlock Lifetime Shame for \($0)" } ?? "Unlock Lifetime Shame"
+    }
 
     var isBusy: Bool {
         purchaseState == .purchasing || purchaseState == .restoring

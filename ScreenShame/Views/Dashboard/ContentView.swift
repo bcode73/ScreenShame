@@ -186,6 +186,11 @@ struct ContentView: View {
         .padding(.top, 12)
     }
 
+    private var upgradeLine: String {
+        let price = store.displayPrice.map { " for \($0)" } ?? ""
+        return "Unlock live widgets, the app blocker and all \(Persona.allCases.count) roast styles\(price), once."
+    }
+
     private var upgradeBanner: some View {
         Button {
             showPaywall = true
@@ -196,7 +201,7 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("FREE VERSION")
                         .font(Theme.mono(10, .heavy))
-                    Text("Unlock live widgets, the app blocker and all \(Persona.allCases.count) roast styles for \(store.displayPrice), once.")
+                    Text(upgradeLine)
                         .font(Theme.mono(12, .semibold))
                         .multilineTextAlignment(.leading)
                 }
