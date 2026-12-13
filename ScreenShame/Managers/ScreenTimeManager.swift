@@ -92,6 +92,13 @@ final class ScreenTimeManager {
         authorizationStatus = AuthorizationCenter.shared.authorizationStatus
     }
 
+    /// Re-reads flags that can change outside this object: a refund tears the blocker down
+    /// through `tearDownBlockingIfNeeded()`, which only touches the App Group.
+    func reloadSharedState() {
+        isBlockerEnabled = SharedStore.isBlockerEnabled
+        isDemoMode = SharedStore.isDemoMode || Self.isSimulator
+    }
+
     func enableDemoMode() { setDemoMode(true) }
 
     func setDemoMode(_ enabled: Bool) {

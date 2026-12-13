@@ -73,6 +73,7 @@ final class StoreManager {
                 await transaction.finish()
                 await refreshEntitlements()
                 purchaseState = .idle
+                if isPremium { ReviewPrompter.askAfterPurchase() }
                 return isPremium
             case .pending:
                 purchaseState = .pending
@@ -129,6 +130,8 @@ final class StoreManager {
         let changed = value != SharedStore.isPremium
         isPremium = value
         SharedStore.isPremium = value
+        // An Ask to Buy approval arrives through Transaction.updates, long after purchase() returned.
+        if value, purchaseState == .pending { purchaseState = .idle }
         if changed {
             WidgetCenter.shared.reloadAllTimelines()
         }

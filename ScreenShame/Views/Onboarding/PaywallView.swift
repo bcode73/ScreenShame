@@ -54,7 +54,11 @@ struct PaywallView: View {
                     .padding(.bottom, 8)
             }
         }
-        .task { await store.loadProducts() }
+        .task {
+            // Reinstalls and restores: someone who already owns Lifetime never sees the pitch.
+            if store.isPremium { return onFinish() }
+            await store.loadProducts()
+        }
         .onChange(of: store.isPremium) { _, premium in
             if premium {
                 Haptics.success()
@@ -168,6 +172,11 @@ struct PaywallView: View {
             }
             .buttonStyle(.brutal)
             .disabled(store.isBusy)
+
+            Text("One payment, yours for life. Costs less than a coffee.")
+                .font(Theme.mono(11, .semibold))
+                .foregroundStyle(Theme.dim)
+                .multilineTextAlignment(.center)
 
             if store.purchaseState == .pending {
                 Text("Purchase pending approval (Ask to Buy).")

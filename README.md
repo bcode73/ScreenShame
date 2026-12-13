@@ -118,6 +118,14 @@ URLs to enter in App Store Connect:
 
 Support email: **support@samsec-studio.com**, forwarded by Cloudflare Email Routing. The app opens it from Settings (`AppLinks.supportEmail`).
 
+## Growth features
+
+- **Reveal uses a daily average.** The onboarding reveal reads the last 7 days and averages the full ones, so someone installing at 8am is roasted for a normal day instead of 20 minutes. With no history it falls back to today, and with no data at all it says so instead of showing "0m".
+- **Screenshot-ready.** The reveal carries a "ROASTED BY DOOMROAST" line, and Shame Card share text includes the website link.
+- **Nightly roast (free, opt-in).** A dashboard card asks for notification permission and queues the next 7 nights at 9pm, each with a different line in the user's persona voice. The queue is topped up every time the app opens. Premium users with the blocker armed also get one notification when the shield goes up.
+- **Rating prompt.** `ReviewPrompter` asks for an App Store rating right after a purchase, or on the third day someone opens the app. Apple caps the prompt at three times a year.
+- **Link previews.** `website/og.png` plus Open Graph and Twitter tags give the site a proper card when shared.
+
 ## Privacy
 
 Doomroast has no servers, analytics, ads or tracking, so in App Store Connect the **App Privacy** answer is **"No, we do not collect data from this app"** (the label shows "Data Not Collected"):

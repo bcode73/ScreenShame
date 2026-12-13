@@ -73,6 +73,23 @@ enum RoastEngine {
         }
     }
 
+    /// Text for the opt-in 9pm notification. It can't know today's number (Apple keeps that
+    /// inside the report), so it calls the user back to the app to see it.
+    static func nightlyNudge(persona: Persona, date: Date = .now) -> String {
+        pick(from: nightlyNudges(for: persona), minutes: 0, date: date, variant: 0)
+    }
+
+    /// Body of the notification sent when the blocker's shield goes up.
+    static func limitHitNotice(persona: Persona, limitMinutes: Int) -> String {
+        let limit = ShameTime.formatLimit(limitMinutes)
+        switch persona {
+        case .drillSergeant: return "\(limit) used up. Your apps are locked until midnight. Move out, recruit."
+        case .disappointedMom: return "That's your \(limit) for today, sweetie. Those apps are closed until tomorrow."
+        case .toxicEx: return "\(limit), just like you promised. Funny how you need an app to keep your word."
+        case .genZ: return "\(limit) and it's over for today. The apps are locked, the grass is open."
+        }
+    }
+
     /// All full roasts for a persona and tier (for previews and tests).
     static func roasts(for persona: Persona, tier: UsageTier) -> [String] {
         library[persona]?[tier] ?? ["{time}. Put the phone down."]
@@ -221,6 +238,39 @@ enum RoastEngine {
         case (.genZ, .moderate): ["GIVING MID", "TERMINALLY ONLINE"]
         case (.genZ, .heavy): ["CRAZY WORK", "GO OUTSIDE"]
         case (.genZ, .doomed): ["FULLY COOKED", "TOUCH GRASS NOW"]
+        }
+    }
+
+    private static func nightlyNudges(for persona: Persona) -> [String] {
+        switch persona {
+        case .drillSergeant: [
+            "Inspection time, recruit. Open up and see what your thumbs did today.",
+            "Your screen time report is in. It's ugly, soldier.",
+            "Daily debrief. Report to the app and face your numbers.",
+            "Another day on the glass? Get in here and see the damage.",
+            "Lights out soon. First you look at what you did today.",
+        ]
+        case .disappointedMom: [
+            "I saw your screen time today. Come here, we need to talk.",
+            "Did you eat today, or just scroll? Open up, sweetie.",
+            "Sit down, sweetie. Let's look at your numbers together.",
+            "Your aunties keep asking how long you were on your phone. What do I tell them?",
+            "Bedtime soon. Come see what you did with your day first.",
+        ]
+        case .toxicEx: [
+            "Guess who spent all day on their phone again. I kept receipts.",
+            "You had time to scroll all day but no time to text back. Come see.",
+            "Your screen time called. It says you're still the problem.",
+            "Don't act surprised. Open the app and look at what you did.",
+            "Told you so. Open the app and see for yourself.",
+        ]
+        case .genZ: [
+            "Your screen time is cooked. Open the app and face it.",
+            "Daily brainrot report just dropped. It's giving unemployed.",
+            "Be so for real right now. Come see your screen time.",
+            "No thoughts, just scrolling. Open up and see the damage, bestie.",
+            "The grass waited all day. Come see how long you ignored it.",
+        ]
         }
     }
 

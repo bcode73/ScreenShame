@@ -188,7 +188,7 @@ struct ShareCardSection: View {
                     ShareLink(
                         item: rendered,
                         subject: Text("My Doomroast"),
-                        message: Text("I wasted \(ShameTime.format(minutes)) on my phone today. 💀 #Doomroast"),
+                        message: Text("I wasted \(ShameTime.format(minutes)) on my phone today. 💀 Get roasted too: \(AppLinks.website.absoluteString) #Doomroast"),
                         preview: SharePreview("I wasted \(ShameTime.format(minutes)) today", image: rendered)
                     ) {
                         Label("Share to Stories", systemImage: "square.and.arrow.up")

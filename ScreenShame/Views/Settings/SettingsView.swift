@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(StoreManager.self) private var store
     @Environment(ScreenTimeManager.self) private var screenTime
+    @Environment(NotificationManager.self) private var notifications
 
     @AppStorage(SharedKeys.persona, store: AppGroup.defaults) private var personaRaw = Persona.freeDefault.rawValue
     @AppStorage(SharedKeys.hasOnboarded, store: AppGroup.defaults) private var hasOnboarded = true
@@ -56,6 +57,8 @@ struct SettingsView: View {
                     } else {
                         personaRaw = persona.rawValue
                         WidgetCenter.shared.reloadAllTimelines()
+                        // Re-queue the nightly roasts in the new voice.
+                        Task { await notifications.refresh() }
                     }
                 }
             }

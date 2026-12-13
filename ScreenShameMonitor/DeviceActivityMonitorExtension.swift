@@ -2,6 +2,7 @@ import DeviceActivity
 import FamilyControls
 import Foundation
 import ManagedSettings
+import UserNotifications
 import WidgetKit
 
 /// Runs in the background (tight ~6 MB memory budget) whenever the daily schedule
@@ -34,20 +35,35 @@ final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
 
         if event == .limitReached {
             SharedStore.recordTrackedMinutes(SharedStore.dailyLimitMinutes)
-            SharedStore.markLimitHit()
-            if SharedStore.isPremium && SharedStore.isBlockerEnabled {
-                ShieldController.applyShields(for: SelectionStore.load())
-            }
+            raiseShieldsIfArmed()
         } else if let minutes = event.milestoneMinutes {
             SharedStore.recordTrackedMinutes(minutes)
             // Safety net: if the limit event was missed, any milestone past the limit raises shields.
-            if minutes >= SharedStore.dailyLimitMinutes,
-               SharedStore.isPremium, SharedStore.isBlockerEnabled {
-                SharedStore.markLimitHit()
-                ShieldController.applyShields(for: SelectionStore.load())
+            if minutes >= SharedStore.dailyLimitMinutes {
+                raiseShieldsIfArmed()
             }
         }
 
         WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    private func raiseShieldsIfArmed() {
+        let firstTimeToday = !SharedStore.limitHit()
+        SharedStore.markLimitHit()
+        guard SharedStore.isPremium, SharedStore.isBlockerEnabled else { return }
+        ShieldController.applyShields(for: SelectionStore.load())
+        if firstTimeToday { notifyShieldsUp() }
+    }
+
+    /// One heads-up per day when the shield drops. Silently does nothing if the user
+    /// never allowed notifications.
+    private func notifyShieldsUp() {
+        let persona = SharedStore.effectivePersona
+        let content = UNMutableNotificationContent()
+        content.title = RoastEngine.shieldTitle(persona: persona)
+        content.body = RoastEngine.limitHitNotice(persona: persona, limitMinutes: SharedStore.dailyLimitMinutes)
+        content.sound = .default
+        let request = UNNotificationRequest(identifier: "limit." + SharedStore.dayKey(), content: content, trigger: nil)
+        UNUserNotificationCenter.current().add(request)
     }
 }

@@ -47,6 +47,12 @@ enum SharedStore {
         set { defaults.set(newValue, forKey: SharedKeys.blockerEnabled) }
     }
 
+    /// The user turned on the 9pm roast notification.
+    static var nightlyRoastsEnabled: Bool {
+        get { defaults.bool(forKey: SharedKeys.nightlyRoasts) }
+        set { defaults.set(newValue, forKey: SharedKeys.nightlyRoasts) }
+    }
+
     /// JSON-encoded `FamilyActivitySelection` (kept as `Data` so this file has no FamilyControls dependency).
     static var selectionData: Data? {
         get { defaults.data(forKey: SharedKeys.selection) }

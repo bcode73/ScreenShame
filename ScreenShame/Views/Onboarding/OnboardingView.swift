@@ -245,10 +245,18 @@ struct RevealStepView: View {
 
     private var persona: Persona { Persona(rawValue: personaRaw) ?? .freeDefault }
 
-    private var todayFilter: DeviceActivityFilter {
-        let interval = Calendar.current.dateInterval(of: .day, for: .now)
-            ?? DateInterval(start: Calendar.current.startOfDay(for: .now), duration: 86_400)
-        return DeviceActivityFilter(segment: .daily(during: interval), users: .all, devices: .init([.iPhone, .iPad]))
+    /// The last 7 full days plus today, one segment per day. The report averages the full
+    /// days, so a morning install still gets roasted for a typical day, not 20 minutes.
+    private var weekFilter: DeviceActivityFilter {
+        let calendar = Calendar.current
+        let startOfToday = calendar.startOfDay(for: .now)
+        let start = calendar.date(byAdding: .day, value: -7, to: startOfToday) ?? startOfToday
+        let end = calendar.date(byAdding: .day, value: 1, to: startOfToday) ?? .now
+        return DeviceActivityFilter(
+            segment: .daily(during: DateInterval(start: start, end: end)),
+            users: .all,
+            devices: .init([.iPhone, .iPad])
+        )
     }
 
     var body: some View {
@@ -266,15 +274,25 @@ struct RevealStepView: View {
                         persona: persona,
                         topAppName: DemoData.topApps.first?.name,
                         topAppMinutes: DemoData.topApps.first?.minutes ?? 0,
-                        pickups: DemoData.pickups
+                        pickups: DemoData.pickups,
+                        isSample: true
                     )
                 } else {
                     // Real Screen Time, rendered by the sandboxed report extension.
-                    DeviceActivityReport(.shameReveal, filter: todayFilter)
-                        .frame(minHeight: 520)
+                    DeviceActivityReport(.shameReveal, filter: weekFilter)
+                        .frame(minHeight: 560)
                 }
             }
             .scrollIndicators(.hidden)
+
+            if !screenTime.isDemoMode && screenTime.isAuthorized {
+                Text("Screenshot this. Your group chat deserves to know.")
+                    .font(Theme.mono(11, .bold))
+                    .foregroundStyle(Theme.dim)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .opacity(showButton ? 1 : 0)
+            }
 
             Button("Okay. I need help.", action: onContinue)
                 .buttonStyle(.brutal)

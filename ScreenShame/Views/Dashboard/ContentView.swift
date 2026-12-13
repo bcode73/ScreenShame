@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 /// Main dashboard.
@@ -5,6 +6,7 @@ struct ContentView: View {
     @Environment(StoreManager.self) private var store
     @Environment(ScreenTimeManager.self) private var screenTime
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.requestReview) private var requestReview
 
     @AppStorage(SharedKeys.persona, store: AppGroup.defaults) private var personaRaw = Persona.freeDefault.rawValue
 
@@ -40,6 +42,8 @@ struct ContentView: View {
                         isDemo: screenTime.isDemoMode,
                         onConfess: { showConfess = true }
                     )
+
+                    NightlyRoastCard(persona: persona)
 
                     BlockerSetupView(onRequireUpgrade: { showPaywall = true })
 
@@ -82,7 +86,22 @@ struct ContentView: View {
             if url.host == "paywall", !store.isPremium { showPaywall = true }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { refreshToken += 1 }
+            if phase == .active {
+                refreshToken += 1
+                askForReviewIfDue()
+            }
+        }
+        .onChange(of: store.isPremium) { _, _ in askForReviewIfDue() }
+        .task { askForReviewIfDue() }
+    }
+
+    /// Right after a purchase, or on the third day someone opens the app.
+    private func askForReviewIfDue() {
+        guard ReviewPrompter.shouldAskNow() else { return }
+        Task {
+            // Let the paywall finish dismissing first.
+            try? await Task.sleep(for: .seconds(1.5))
+            requestReview()
         }
     }
 

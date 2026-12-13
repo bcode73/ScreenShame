@@ -10,7 +10,10 @@ struct ShameRevealView: View {
             persona: summary.persona,
             topAppName: summary.topApps.first?.name,
             topAppMinutes: summary.topApps.first?.minutes ?? 0,
-            pickups: summary.pickups
+            pickups: summary.pickups,
+            isDailyAverage: summary.isDailyAverage,
+            daysAveraged: summary.daysAveraged,
+            todayMinutes: summary.todayMinutes
         )
     }
 }

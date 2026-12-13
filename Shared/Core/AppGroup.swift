@@ -25,6 +25,7 @@ enum SharedKeys {
     static let grassTouches = "ss.grassTouches"
     static let grassDay = "ss.grassDay"
     static let limitHitDay = "ss.limitHitDay"
+    static let nightlyRoasts = "ss.nightlyRoasts"
 }
 
 /// Deep links used by widgets to open specific parts of the app.

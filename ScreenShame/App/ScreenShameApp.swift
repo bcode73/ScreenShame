@@ -5,6 +5,7 @@ import WidgetKit
 struct ScreenShameApp: App {
     @State private var store = StoreManager()
     @State private var screenTime = ScreenTimeManager()
+    @State private var notifications = NotificationManager()
     @AppStorage(SharedKeys.hasOnboarded, store: AppGroup.defaults) private var hasOnboarded = false
     @Environment(\.scenePhase) private var scenePhase
 
@@ -26,13 +27,24 @@ struct ScreenShameApp: App {
             .animation(.easeInOut(duration: 0.3), value: hasOnboarded)
             .environment(store)
             .environment(screenTime)
+            .environment(notifications)
             .preferredColorScheme(.dark)
             .tint(Theme.alarm)
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
                 screenTime.refreshAuthorizationStatus()
-                Task { await store.refreshEntitlements() }
+                screenTime.reloadSharedState()
+                Task {
+                    await store.refreshEntitlements()
+                    // Tops up the week of nightly roasts, in the current persona's voice.
+                    await notifications.refresh()
+                }
                 WidgetCenter.shared.reloadAllTimelines()
+            }
+            .onChange(of: store.isPremium) { _, _ in
+                // A refund takes the blocker down behind ScreenTimeManager's back.
+                screenTime.reloadSharedState()
+                Task { await notifications.refresh() }
             }
         }
     }
