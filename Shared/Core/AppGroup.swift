@@ -38,4 +38,5 @@ enum AppLinks {
     static let privacy = URL(string: "https://doomroast.samsec-studio.com/privacy")!
     static let terms = URL(string: "https://doomroast.samsec-studio.com/terms")!
     static let support = URL(string: "https://doomroast.samsec-studio.com/support")!
+    static let supportEmail = URL(string: "mailto:support@samsec-studio.com?subject=Doomroast%20support")!
 }

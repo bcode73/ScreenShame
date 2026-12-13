@@ -115,3 +115,15 @@ URLs to enter in App Store Connect:
 | Privacy Policy URL | https://doomroast.samsec-studio.com/privacy |
 | Support URL | https://doomroast.samsec-studio.com/support |
 | Marketing URL | https://doomroast.samsec-studio.com |
+
+Support email: **support@samsec-studio.com**, forwarded by Cloudflare Email Routing. The app opens it from Settings (`AppLinks.supportEmail`).
+
+## Privacy
+
+Doomroast has no servers, analytics, ads or tracking, so in App Store Connect the **App Privacy** answer is **"No, we do not collect data from this app"** (the label shows "Data Not Collected"):
+
+- Screen Time data never leaves the phone. Apple keeps it inside the sandboxed report extension, and picked apps arrive as anonymous tokens.
+- Apple processes the in-app purchase. Apple's own purchase handling doesn't count as the developer collecting data.
+- Settings live in the app group's `UserDefaults` on the device. Apple only counts data as "collected" when it's sent off the device.
+
+`Shared/Privacy/PrivacyInfo.xcprivacy` is the privacy manifest, bundled into all six targets. It declares no tracking, no collected data, and the `UserDefaults` required-reason codes `1C8F.1` (app group) and `CA92.1` (the `.standard` fallback). If you add an SDK or start sending data anywhere, update both the manifest and the App Privacy answers.

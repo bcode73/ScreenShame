@@ -140,7 +140,8 @@ struct SettingsView: View {
             VStack(spacing: 0) {
                 linkRow("Privacy Policy", icon: "hand.raised.fill", url: AppLinks.privacy)
                 linkRow("Terms of Use", icon: "doc.text.fill", url: AppLinks.terms)
-                linkRow("Support & contact", icon: "questionmark.circle.fill", url: AppLinks.support)
+                linkRow("Help & FAQ", icon: "questionmark.circle.fill", url: AppLinks.support)
+                linkRow("Email support", icon: "envelope.fill", url: AppLinks.supportEmail)
                 linkRow("Website", icon: "globe", url: AppLinks.website)
             }
             row("Roasts in library", value: "\(RoastEngine.totalRoastCount)")

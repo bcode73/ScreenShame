@@ -24,6 +24,8 @@ targets:
       - path: Shared/Core
       - path: Shared/ScreenTime
       - path: Shared/Report
+      - path: Shared/Privacy/PrivacyInfo.xcprivacy
+        buildPhase: resources
     info:
       path: ScreenShame/Info.plist
       properties:
@@ -61,6 +63,8 @@ targets:
     sources:
       - path: ScreenShameWidgets
       - path: Shared/Core
+      - path: Shared/Privacy/PrivacyInfo.xcprivacy
+        buildPhase: resources
     info:
       path: ScreenShameWidgets/Info.plist
       properties:
@@ -82,6 +86,8 @@ targets:
       - path: ScreenShameMonitor
       - path: Shared/Core
       - path: Shared/ScreenTime
+      - path: Shared/Privacy/PrivacyInfo.xcprivacy
+        buildPhase: resources
     info:
       path: ScreenShameMonitor/Info.plist
       properties:
@@ -103,6 +109,8 @@ targets:
     sources:
       - path: ScreenShameShield
       - path: Shared/Core
+      - path: Shared/Privacy/PrivacyInfo.xcprivacy
+        buildPhase: resources
     info:
       path: ScreenShameShield/Info.plist
       properties:
@@ -124,6 +132,8 @@ targets:
     sources:
       - path: ScreenShameShieldAction
       - path: Shared/Core
+      - path: Shared/Privacy/PrivacyInfo.xcprivacy
+        buildPhase: resources
     info:
       path: ScreenShameShieldAction/Info.plist
       properties:
@@ -146,6 +156,8 @@ targets:
       - path: ScreenShameReport
       - path: Shared/Core
       - path: Shared/Report
+      - path: Shared/Privacy/PrivacyInfo.xcprivacy
+        buildPhase: resources
     info:
       path: ScreenShameReport/Info.plist
       properties:
