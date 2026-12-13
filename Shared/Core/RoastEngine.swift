@@ -99,7 +99,7 @@ enum RoastEngine {
     private static let library: [Persona: [UsageTier: [String]]] = [
         .drillSergeant: [
             .light: [
-                "{time}? Acceptable, recruit. Don't let it go to your head — that's still {time} you'll never get back.",
+                "{time}? Acceptable, recruit. Don't let it go to your head. That's still {time} you'll never get back.",
                 "{time} on the screen. Barely passing. I've seen privates with more discipline in a mess hall.",
                 "Only {time}. Fine. Now put it in your pocket before I change my mind.",
                 "{time}. You survived today. Tomorrow I want it lower, maggot.",
@@ -113,14 +113,14 @@ enum RoastEngine {
             .heavy: [
                 "{time} on that phone. The enemy didn't even have to fire a shot. You surrendered.",
                 "{time}. That's a full workday AWOL from reality. Latrine duty. Now.",
-                "Recruit, {time} of screen time is not a hobby. It's a confession.",
+                "Recruit, {time} of screen time goes on your permanent record.",
                 "{time}?! My grandmother scrolls less, and she's been dead for eleven years.",
             ],
             .doomed: [
                 "{time}? Drop and give me 50, you pathetic thumb-scroller.",
                 "{time}. I have never in my career seen a thumb this out of shape from overuse.",
                 "{time} staring at a rectangle. You are a disgrace to the uniform and to daylight.",
-                "{time}?! Hit the deck! You're not a soldier, you're a screensaver.",
+                "{time}?! Hit the deck! You've sat still so long you're basically a screensaver.",
             ],
         ],
         .disappointedMom: [
@@ -131,7 +131,7 @@ enum RoastEngine {
                 "{time}. Not bad, honey. Still, I didn't carry you for nine months so you could stare at that thing.",
             ],
             .moderate: [
-                "{time}. I'm not mad. I'm just... noticing.",
+                "{time}. I noticed. I always notice.",
                 "{time} on the phone, but you couldn't text me back? Okay. That's fine. It's fine.",
                 "Sweetie, {time}. Your cousin got promoted today. Just saying.",
                 "{time}? I made dinner, you know. It's cold now.",
@@ -145,7 +145,7 @@ enum RoastEngine {
             .doomed: [
                 "{time}. I'm not crying. You're crying. Okay, I'm crying.",
                 "{time}?! Where did I go wrong? Was it the iPad at age six? It was the iPad.",
-                "{time}. I'm not angry. I'm just going to sit here quietly in the dark.",
+                "{time}. I'll just sit here in the dark. Don't worry about me.",
                 "{time} on that phone. I'm changing the Wi-Fi password and I'm not telling you.",
             ],
         ],
@@ -172,7 +172,7 @@ enum RoastEngine {
                 "{time}. Even I was never this obsessed with you, and I was a LOT.",
                 "{time}? You're in a toxic relationship with a glass rectangle.",
                 "{time} wasted. I'd say I'm surprised, but I dated you.",
-                "{time}. Block me if you want, but your screen time is the real red flag.",
+                "{time}. Block me if you want. Your screen time is still the bigger red flag.",
             ],
         ],
         .genZ: [
@@ -192,7 +192,7 @@ enum RoastEngine {
                 "{time}. Brainrot speedrun, any%, new world record.",
                 "{time}?? Your attention span is in the backrooms.",
                 "{time}. No cap, your phone has more of a life than you do.",
-                "{time}. That's not a vibe, that's a cry for help fr.",
+                "{time}. Bestie, this is a cry for help fr.",
             ],
             .doomed: [
                 "{time} of screen time is crazy work. Touch grass immediately.",
@@ -227,7 +227,7 @@ enum RoastEngine {
     private static func shieldTitles(for persona: Persona) -> [String] {
         switch persona {
         case .drillSergeant: ["HALT, RECRUIT.", "STAND DOWN, SOLDIER.", "THIS APP IS OFF-LIMITS."]
-        case .disappointedMom: ["Sweetie. No.", "We talked about this.", "Put. It. Down."]
+        case .disappointedMom: ["Sweetie. No.", "We talked about this.", "Put it down. Now."]
         case .toxicEx: ["Back again? Pathetic.", "You said you'd changed.", "We're done here."]
         case .genZ: ["Bestie, you're cooked.", "It's giving relapse.", "Not you trying again."]
         }

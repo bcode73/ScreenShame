@@ -96,7 +96,7 @@ Each run's build number is `100 + run number`.
   - `Com.samsec.ScreenShame.shieldhandler`
   - `Com.samsec.ScreenShame.activityreport`
 - Turn on Family Controls (Distribution) for every App ID except `.widgets`.
-- A team can have at most 2–3 Apple Distribution certificates. If the limit is reached, revoke an unused one under **Certificates** so the workflow can create its own.
+- A team can have at most two or three Apple Distribution certificates. If the limit is reached, revoke an unused one under **Certificates** so the workflow can create its own.
 
 **App Store Connect:**
 - Create the app record for `Com.samsec.ScreenShame`.

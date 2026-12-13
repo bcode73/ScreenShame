@@ -84,7 +84,7 @@ struct WidgetGuideView: View {
             if !isPremium {
                 Text(surface == .lock
                      ? "FREE: Lock Screen widgets show a locked placeholder. Lifetime makes them live."
-                     : "FREE: Small widget only, static roast + “Doomroast” watermark.")
+                     : "FREE: one small widget with a static roast and a “Doomroast” watermark.")
                     .font(Theme.mono(10, .bold))
                     .foregroundStyle(Theme.alarm)
                     .fixedSize(horizontal: false, vertical: true)

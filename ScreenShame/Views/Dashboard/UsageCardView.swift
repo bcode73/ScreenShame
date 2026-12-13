@@ -42,7 +42,7 @@ struct UsageCardView: View {
                     Text("SHARED WITH WIDGETS")
                         .font(Theme.mono(10, .bold))
                         .foregroundStyle(Theme.dim)
-                    Text(estimatedMinutes > 0 ? ShameTime.format(estimatedMinutes) : "—")
+                    Text(estimatedMinutes > 0 ? ShameTime.format(estimatedMinutes) : "NONE YET")
                         .font(Theme.mono(18, .heavy))
                         .foregroundStyle(Theme.bone)
                 }
@@ -52,7 +52,7 @@ struct UsageCardView: View {
                     .disabled(isDemo)
             }
 
-            Text("Apple keeps exact Screen Time sealed inside the report above. Widgets & Shame Cards use your blocked-app tracking or the total you confess.")
+            Text("Apple keeps exact Screen Time sealed inside the report above. Widgets and Shame Cards use your blocked-app tracking or the total you confess.")
                 .font(Theme.mono(10, .medium))
                 .foregroundStyle(Theme.faint)
                 .fixedSize(horizontal: false, vertical: true)

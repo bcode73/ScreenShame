@@ -99,7 +99,7 @@ struct HookStepView: View {
             Hairline().padding(.vertical, 32)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("THE AVERAGE PERSON TODAY:")
+                Text("IF YOUR DAY LOOKS LIKE THIS:")
                     .font(Theme.mono(11, .bold))
                     .foregroundStyle(Theme.dim)
                 Text(ShameTime.format(counter))
@@ -107,7 +107,7 @@ struct HookStepView: View {
                     .monospacedDigit()
                     .foregroundStyle(Theme.alarm)
                     .contentTransition(.numericText())
-                Text(revealed ? "= \(ShameTime.daysPerYear(minutesPerDay: target)) DAYS A YEAR. GONE." : " ")
+                Text(revealed ? "THAT'S \(ShameTime.daysPerYear(minutesPerDay: target)) DAYS A YEAR ON YOUR PHONE." : " ")
                     .font(Theme.mono(13, .heavy))
                     .foregroundStyle(Theme.bone)
             }
@@ -161,8 +161,8 @@ struct PermissionStepView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             VStack(alignment: .leading, spacing: 14) {
-                bullet("lock.shield", "100% on-device. Nothing leaves your phone.")
-                bullet("eye.slash", "We never see which apps you pick — Apple hides them from us.")
+                bullet("lock.shield", "Everything runs on your phone and nothing gets uploaded.")
+                bullet("eye.slash", "Apple hides your app picks from us, so we never see them.")
                 bullet("xmark.octagon", "You can revoke access anytime in Settings.")
             }
             .padding(.top, 28)
@@ -188,7 +188,7 @@ struct PermissionStepView: View {
                     if isRequesting {
                         ProgressView().tint(Theme.black)
                     } else {
-                        Text(screenTime.isAuthorized ? "Access granted — continue" : "Grant Screen Time access")
+                        Text(screenTime.isAuthorized ? "Access granted. Continue" : "Grant Screen Time access")
                     }
                 }
                 .buttonStyle(.brutal)

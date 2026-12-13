@@ -41,10 +41,10 @@ enum Persona: String, CaseIterable, Identifiable, Codable {
 
     var tagline: String {
         switch self {
-        case .drillSergeant: "Yells. Counts push-ups. Shows no mercy."
-        case .disappointedMom: "Not mad. Just quietly devastated."
-        case .toxicEx: "Petty, jealous, weirdly correct."
-        case .genZ: "Fluent in brainrot. Zero filter."
+        case .drillSergeant: "Yells first, counts your push-ups after."
+        case .disappointedMom: "Sighs loudly and tells your aunties."
+        case .toxicEx: "Petty, and somehow always right."
+        case .genZ: "Speaks fluent brainrot with no filter."
         }
     }
 

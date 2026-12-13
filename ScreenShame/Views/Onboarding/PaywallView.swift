@@ -78,12 +78,12 @@ struct PaywallView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            BrutalTag(text: "One-time · No subscription", filled: true)
+            BrutalTag(text: "Pay once, no subscription", filled: true)
             Text(context == .onboarding ? "Keep \(persona.shortName.capitalized) on your case." : "Make the shame permanent.")
                 .font(Theme.display(40))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Live roasts on your Lock Screen. A wall between you and your worst apps.")
+            Text("Live roasts on your Lock Screen, and a hard block on your worst apps.")
                 .font(Theme.mono(14, .medium))
                 .foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)
@@ -130,7 +130,7 @@ struct PaywallView: View {
             featureRow("Doomscroll Shield: hard-block apps at your limit", free: false)
             featureRow("All 4 roast personas", free: false)
             featureRow("No “Doomroast” watermark", free: false)
-            featureRow("1 basic static widget (watermarked)", free: true)
+            featureRow("One basic static widget, watermarked", free: true)
         }
         .overlay(Rectangle().strokeBorder(Theme.border, lineWidth: Theme.hairline))
     }
@@ -162,7 +162,7 @@ struct PaywallView: View {
                     if store.purchaseState == .purchasing {
                         ProgressView().tint(Theme.black)
                     } else {
-                        Text("Unlock Lifetime Shame — \(store.displayPrice)")
+                        Text("Unlock Lifetime Shame for \(store.displayPrice)")
                     }
                 }
             }

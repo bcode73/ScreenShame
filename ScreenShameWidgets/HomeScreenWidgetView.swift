@@ -69,7 +69,7 @@ struct HomeScreenWidgetView: View {
                     .foregroundStyle(Theme.bone)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: 0)
-                Text("— \(entry.persona.shortName) \(entry.persona.emoji)")
+                Text("\(entry.persona.shortName) \(entry.persona.emoji)")
                     .font(.system(size: 10, weight: .bold, design: .monospaced))
                     .foregroundStyle(Theme.dim)
             }

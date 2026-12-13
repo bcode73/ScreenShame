@@ -73,7 +73,7 @@ struct SettingsView: View {
                         .foregroundStyle(Theme.bone)
                 }
             } else {
-                Button("Unlock Lifetime Shame — \(store.displayPrice)", action: onRequireUpgrade)
+                Button("Unlock Lifetime Shame for \(store.displayPrice)", action: onRequireUpgrade)
                     .buttonStyle(.brutal)
             }
             Button {
@@ -133,7 +133,7 @@ struct SettingsView: View {
     private var aboutSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionLabel(text: "About")
-            Text("Doomroast runs 100% on your device. No accounts, no servers, no analytics. Apple never even tells us which apps you picked.")
+            Text("Doomroast runs entirely on your phone. There are no accounts or servers, and we collect no analytics. Apple doesn't even tell us which apps you picked.")
                 .font(Theme.mono(11, .medium))
                 .foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)

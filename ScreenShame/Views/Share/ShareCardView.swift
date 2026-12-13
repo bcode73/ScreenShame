@@ -75,7 +75,7 @@ struct ShareCardView: View {
                         .font(.system(size: 22, weight: .heavy, design: .rounded))
                         .foregroundStyle(Theme.bone)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("— \(persona.displayName.uppercased()) \(persona.emoji)")
+                    Text("\(persona.displayName.uppercased()) \(persona.emoji)")
                         .font(Theme.mono(11, .bold))
                         .foregroundStyle(Theme.dim)
                 }
@@ -146,7 +146,7 @@ struct ShareCardSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             SectionLabel(text: "Shame card")
-            Text("Post your shame. Inspire others.")
+            Text("Post it and see how your friends compare.")
                 .font(Theme.display(22))
                 .foregroundStyle(Theme.bone)
 
@@ -170,7 +170,7 @@ struct ShareCardSection: View {
                         Text("1080 × 1920")
                             .font(Theme.mono(10, .bold))
                             .foregroundStyle(Theme.dim)
-                        Text("Story-ready. Stories, TikTok, group chats.")
+                        Text("Sized for Stories, TikTok and group chats.")
                             .font(Theme.mono(11, .medium))
                             .foregroundStyle(Theme.dim)
                             .fixedSize(horizontal: false, vertical: true)

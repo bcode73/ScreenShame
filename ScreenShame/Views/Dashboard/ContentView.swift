@@ -135,7 +135,7 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("FREE VERSION")
                         .font(Theme.mono(10, .heavy))
-                    Text("Unlock live widgets, blocking & all personas — \(store.displayPrice) once.")
+                    Text("Unlock live widgets, blocking and every persona for \(store.displayPrice), once.")
                         .font(Theme.mono(12, .semibold))
                         .multilineTextAlignment(.leading)
                 }
@@ -152,7 +152,7 @@ struct ContentView: View {
 
     private var footer: some View {
         VStack(spacing: 4) {
-            Text("100% ON-DEVICE · ZERO SERVERS · ZERO MERCY")
+            Text("EVERYTHING STAYS ON THIS PHONE, INCLUDING THE SHAME")
                 .font(Theme.mono(9, .bold))
                 .tracking(1)
                 .foregroundStyle(Theme.faint)
