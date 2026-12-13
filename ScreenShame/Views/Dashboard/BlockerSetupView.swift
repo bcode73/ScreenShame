@@ -23,7 +23,7 @@ struct BlockerSetupView: View {
 
             Text(screenTime.isBlockerEnabled
                  ? "Shield drops after \(ShameTime.formatLimit(screenTime.dailyLimitMinutes)) a day."
-                 : "Hard-block your worst apps when you hit your limit.")
+                 : "Hard-block your worst apps and sites when you hit your limit.")
                 .font(Theme.display(22))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)
@@ -114,8 +114,8 @@ struct BlockerSetupView: View {
         }
         .brutalCard(highlighted: screenTime.isBlockerEnabled)
         .familyActivityPicker(
-            headerText: "Pick the apps that are ruining your life.",
-            footerText: "They'll be blocked once you burn through your daily limit.",
+            headerText: "Pick the apps and sites that are ruining your life.",
+            footerText: "Pick a whole category and its websites get blocked in Safari too, so the browser is no way around it. Everything locks once you hit your daily limit.",
             isPresented: $showPicker,
             selection: $screenTime.selection
         )
