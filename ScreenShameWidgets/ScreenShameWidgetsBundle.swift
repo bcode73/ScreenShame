@@ -9,7 +9,7 @@ struct ScreenShameWidgetsBundle: WidgetBundle {
     }
 }
 
-// MARK: - Lock Screen (accessoryRectangular + accessoryInline)
+// MARK: - Lock Screen (accessoryRectangular + accessoryCircular + accessoryInline)
 
 struct ShameLockScreenWidget: Widget {
     let kind = "ScreenShameLockScreen"
@@ -19,12 +19,12 @@ struct ShameLockScreenWidget: Widget {
             LockScreenWidgetView(entry: entry)
         }
         .configurationDisplayName("Roast")
-        .description("Today's wasted time + a one-line roast, right on your Lock Screen.")
-        .supportedFamilies([.accessoryRectangular, .accessoryInline])
+        .description("Today's wasted time and a roast on your Lock Screen. The ring fills up toward your limit.")
+        .supportedFamilies([.accessoryRectangular, .accessoryCircular, .accessoryInline])
     }
 }
 
-// MARK: - Home Screen (systemSmall + systemMedium)
+// MARK: - Home Screen (systemSmall + systemMedium + systemLarge)
 
 struct ShameHomeScreenWidget: Widget {
     let kind = "ScreenShameHomeScreen"
@@ -34,8 +34,8 @@ struct ShameHomeScreenWidget: Widget {
             HomeScreenWidgetView(entry: entry)
         }
         .configurationDisplayName("Shame Card")
-        .description("A brutal red-on-black reminder of how much time you've burned.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .description("How much of your day you burned. Turns red when it gets bad. Tap shuffle for a new roast.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .contentMarginsDisabled()
     }
 }

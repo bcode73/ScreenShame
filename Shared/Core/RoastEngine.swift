@@ -51,13 +51,13 @@ enum RoastEngine {
     }
 
     /// A roast short enough for the Lock Screen widget. Prefers today's roast when it fits.
-    static func widgetRoast(minutes: Int, persona: Persona, date: Date = .now) -> String {
-        let full = roast(minutes: minutes, persona: persona, date: date)
+    static func widgetRoast(minutes: Int, persona: Persona, date: Date = .now, variant: Int = 0) -> String {
+        let full = roast(minutes: minutes, persona: persona, date: date, variant: variant)
         if full.count <= widgetMaxLength { return full }
         let fitting = roasts(for: persona, tier: UsageTier(minutes: minutes))
             .map { fill($0, minutes: minutes) }
             .filter { $0.count <= widgetMaxLength }
-        if !fitting.isEmpty { return pick(from: fitting, minutes: minutes, date: date, variant: 0) }
+        if !fitting.isEmpty { return pick(from: fitting, minutes: minutes, date: date, variant: variant) }
         return "\(ShameTime.format(minutes)). \(shortRoast(minutes: minutes, persona: persona, date: date))"
     }
 

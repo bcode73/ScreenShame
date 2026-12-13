@@ -1,4 +1,5 @@
 import DeviceActivity
+import FamilyControls
 import SwiftUI
 
 /// "Live Usage" card: embeds the sandboxed DeviceActivityReport (real data) or a mock in Preview Mode.
@@ -9,6 +10,8 @@ struct UsageCardView: View {
     let onConfess: () -> Void
 
     @Environment(ScreenTimeManager.self) private var screenTime
+    @State private var showTrackingPicker = false
+    @State private var trackingError: String?
 
     /// Today, all devices of this user (individual authorization).
     private var todayFilter: DeviceActivityFilter {
@@ -18,6 +21,8 @@ struct UsageCardView: View {
     }
 
     var body: some View {
+        @Bindable var screenTime = screenTime
+
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 SectionLabel(text: "Live usage · today", accent: true)
@@ -39,7 +44,7 @@ struct UsageCardView: View {
 
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("SHARED WITH WIDGETS")
+                    Text(screenTime.isAutoTracking ? "AUTO-TRACKED TODAY" : "SHARED WITH WIDGETS")
                         .font(Theme.mono(10, .bold))
                         .foregroundStyle(Theme.dim)
                     Text(estimatedMinutes > 0 ? ShameTime.format(estimatedMinutes) : "NONE YET")
@@ -52,12 +57,74 @@ struct UsageCardView: View {
                     .disabled(isDemo)
             }
 
-            Text("Apple keeps exact Screen Time sealed inside the report above. Widgets and Shame Cards use your blocked-app tracking or the total you confess.")
+            if !isDemo && screenTime.isAuthorized {
+                autoTracking
+            }
+
+            Text("Apple keeps exact Screen Time sealed inside the report above. Widgets and Shame Cards use auto-tracking (in 15-minute steps) or the total you confess, whichever is higher.")
                 .font(Theme.mono(10, .medium))
                 .foregroundStyle(Theme.faint)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .brutalCard()
+        .familyActivityPicker(
+            headerText: "Tap “All Apps & Categories” at the top, then Done.",
+            footerText: "This only feeds your widgets and Shame Card. Nothing here gets blocked.",
+            isPresented: $showTrackingPicker,
+            selection: $screenTime.trackingSelection
+        )
+        .onChange(of: showTrackingPicker) { _, isOpen in
+            if !isOpen { applyTrackingSelection() }
+        }
+    }
+
+    @ViewBuilder
+    private var autoTracking: some View {
+        if screenTime.isAutoTracking {
+            HStack(spacing: 8) {
+                Circle().fill(Theme.alarm).frame(width: 7, height: 7)
+                Text("AUTO-TRACKING ON · EVERY 15 MIN")
+                    .font(Theme.mono(10, .heavy))
+                    .foregroundStyle(Theme.bone)
+                Spacer()
+                Button("Edit") { showTrackingPicker = true }
+                    .buttonStyle(.brutalGhost)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                Button {
+                    showTrackingPicker = true
+                } label: {
+                    Label("Auto-track my screen time", systemImage: "dot.radiowaves.left.and.right")
+                }
+                .buttonStyle(.brutal)
+                Text("One tap and your widgets count your real screen time on their own. Pick “All Apps & Categories” on the next screen.")
+                    .font(Theme.mono(11, .medium))
+                    .foregroundStyle(Theme.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        if let trackingError {
+            Text(trackingError)
+                .font(Theme.mono(11, .semibold))
+                .foregroundStyle(Theme.alarm)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func applyTrackingSelection() {
+        if screenTime.trackingSelection.isEmptySelection {
+            if screenTime.isAutoTracking { screenTime.stopAutoTracking() }
+            return
+        }
+        do {
+            try screenTime.startAutoTracking()
+            trackingError = nil
+            Haptics.success()
+        } catch {
+            trackingError = error.localizedDescription
+            Haptics.error()
+        }
     }
 
     private var notAuthorized: some View {

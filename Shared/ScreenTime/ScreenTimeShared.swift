@@ -15,6 +15,8 @@ extension ManagedSettingsStore.Name {
 extension DeviceActivityName {
     /// The repeating all-day schedule.
     static let daily = Self("com.screenshame.daily")
+    /// Auto-tracking for widgets: milestones over everything the user picked, no blocking.
+    static let tracking = Self("com.screenshame.tracking")
 }
 
 extension DeviceActivityEvent.Name {
@@ -52,6 +54,20 @@ enum SelectionStore {
 
     static func save(_ selection: FamilyActivitySelection) {
         SharedStore.selectionData = try? JSONEncoder().encode(selection)
+    }
+}
+
+/// The auto-tracking selection, stored apart from the blocker's.
+enum TrackingSelectionStore {
+    static func load() -> FamilyActivitySelection {
+        guard let data = SharedStore.trackingSelectionData,
+              let selection = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data)
+        else { return FamilyActivitySelection() }
+        return selection
+    }
+
+    static func save(_ selection: FamilyActivitySelection) {
+        SharedStore.trackingSelectionData = try? JSONEncoder().encode(selection)
     }
 }
 

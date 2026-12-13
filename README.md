@@ -13,7 +13,7 @@ Doomroast is a brutalist screen-time accountability app for iOS 17+. It roasts y
 | Target | Type | What it does |
 |---|---|---|
 | `ScreenShame` | App | Onboarding, paywall, dashboard, `StoreManager`, `ScreenTimeManager`, Shame Card generator |
-| `ScreenShameWidgets` | WidgetKit | `accessoryRectangular`, `accessoryInline`, `systemSmall`, `systemMedium` |
+| `ScreenShameWidgets` | WidgetKit | `accessoryRectangular`, `accessoryCircular`, `accessoryInline`, `systemSmall`, `systemMedium`, `systemLarge`, plus a shuffle button (AppIntent) |
 | `ScreenShameMonitor` | DeviceActivityMonitor | Records usage milestones and raises shields when you hit your limit |
 | `ScreenShameShield` | ShieldConfiguration | Black shield screen with a red warning icon and a roast in the chosen style that escalates on every repeat attempt that day |
 | `ScreenShameShieldAction` | ShieldAction | Makes the shield's button close the app, and counts each tap (the count drives the escalation) |
@@ -53,10 +53,11 @@ Nine personas live in `Shared/Core/Persona.swift`, written for US/UK audiences (
 
 Apple keeps real Screen Time data inside the Report extension, and that data can't be read back out. So the widgets and the Shame Card use an estimate:
 
-1. The Monitor extension registers events every 15 minutes (up to 12h) for the apps you pick. Each time one fires, it writes the minutes reached to the App Group and reloads the widgets.
-2. **Confess total** lets you type in today's real total from the report.
+1. **Auto-tracking** (dashboard, "Auto-track my screen time"): the user picks "All Apps & Categories" once. A separate `com.screenshame.tracking` DeviceActivity schedule then fires an event every 15 minutes of total use (up to 12h). The Monitor writes the minutes reached to the App Group (`totalMinutes`) and reloads the widgets. This is kept apart from the blocker, so it never changes the blocker's limit.
+2. The blocker's own events do the same for the apps it watches (`trackedMinutes`).
+3. **Confess total** lets you type in today's real total from the report.
 
-The widgets show whichever of these two numbers is higher.
+The widgets show the highest of these three numbers. With none of them set up, they show a "No number yet" setup state that links to the app.
 
 ## Xcode setup checklist
 

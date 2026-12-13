@@ -45,6 +45,13 @@ final class ScreenTimeManager {
         }
     }
 
+    /// What auto-tracking counts. Normally "All Apps & Categories".
+    var trackingSelection: FamilyActivitySelection {
+        didSet { TrackingSelectionStore.save(trackingSelection) }
+    }
+
+    private(set) var isAutoTracking: Bool
+
     var dailyLimitMinutes: Int {
         didSet {
             SharedStore.dailyLimitMinutes = dailyLimitMinutes
@@ -70,6 +77,8 @@ final class ScreenTimeManager {
         isAdultFilterOn = SharedStore.adultFilterEnabled
         adultFilterOffAt = SharedStore.adultFilterOffAt
         selection = SelectionStore.load()
+        trackingSelection = TrackingSelectionStore.load()
+        isAutoTracking = SharedStore.isAutoTracking
         dailyLimitMinutes = SharedStore.dailyLimitMinutes
         if Self.isSimulator { SharedStore.isDemoMode = true }
 
@@ -174,6 +183,42 @@ final class ScreenTimeManager {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    // MARK: - Auto-tracking (widgets)
+
+    /// Starts counting total screen time for the widgets and Shame Card, in 15-minute steps.
+    /// Uses its own schedule, so it never blocks anything and survives the blocker being disarmed.
+    func startAutoTracking() throws {
+        guard isAuthorized else { throw ScreenTimeError.notAuthorized }
+        guard !trackingSelection.isEmptySelection else { throw ScreenTimeError.emptySelection }
+
+        let schedule = DeviceActivitySchedule(
+            intervalStart: DateComponents(hour: 0, minute: 0),
+            intervalEnd: DateComponents(hour: 23, minute: 59),
+            repeats: true
+        )
+        var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
+        for minutes in MilestonePlan.all {
+            events[.milestone(minutes)] = makeEvent(thresholdMinutes: minutes, for: trackingSelection)
+        }
+        center.stopMonitoring([.tracking])
+        do {
+            try center.startMonitoring(.tracking, during: schedule, events: events)
+        } catch {
+            throw ScreenTimeError.monitoringFailed(Self.describe(error))
+        }
+        isAutoTracking = true
+        SharedStore.isAutoTracking = true
+        lastError = nil
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    func stopAutoTracking() {
+        center.stopMonitoring([.tracking])
+        isAutoTracking = false
+        SharedStore.isAutoTracking = false
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
     // MARK: - Adult-site filter
 
     private static let adultFilterNotificationID = "adultFilter.off"
@@ -243,9 +288,9 @@ final class ScreenTimeManager {
 
         var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
         for minutes in MilestonePlan.all {
-            events[.milestone(minutes)] = makeEvent(thresholdMinutes: minutes)
+            events[.milestone(minutes)] = makeEvent(thresholdMinutes: minutes, for: selection)
         }
-        events[.limitReached] = makeEvent(thresholdMinutes: dailyLimitMinutes)
+        events[.limitReached] = makeEvent(thresholdMinutes: dailyLimitMinutes, for: selection)
 
         center.stopMonitoring([.daily])
         // Restarting the schedule should not leave stale shields from an older, lower limit.
@@ -268,7 +313,7 @@ final class ScreenTimeManager {
         }
     }
 
-    private func makeEvent(thresholdMinutes: Int) -> DeviceActivityEvent {
+    private func makeEvent(thresholdMinutes: Int, for selection: FamilyActivitySelection) -> DeviceActivityEvent {
         let threshold = DateComponents(minute: thresholdMinutes)
         if #available(iOS 17.4, *) {
             return DeviceActivityEvent(

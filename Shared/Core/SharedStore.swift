@@ -75,6 +75,24 @@ enum SharedStore {
         set { defaults.set(newValue?.timeIntervalSince1970 ?? 0, forKey: SharedKeys.adultFilterOffAt) }
     }
 
+    /// Auto-tracking is on: a separate DeviceActivity schedule counts total screen time for the widgets.
+    static var isAutoTracking: Bool {
+        get { defaults.bool(forKey: SharedKeys.autoTracking) }
+        set { defaults.set(newValue, forKey: SharedKeys.autoTracking) }
+    }
+
+    /// JSON-encoded selection for auto-tracking (normally "All Apps & Categories").
+    static var trackingSelectionData: Data? {
+        get { defaults.data(forKey: SharedKeys.trackingSelection) }
+        set { defaults.set(newValue, forKey: SharedKeys.trackingSelection) }
+    }
+
+    /// Bumped by the widget's shuffle button to show a different roast.
+    static var roastVariant: Int {
+        get { defaults.integer(forKey: SharedKeys.roastVariant) }
+        set { defaults.set(newValue, forKey: SharedKeys.roastVariant) }
+    }
+
     /// JSON-encoded `FamilyActivitySelection` (kept as `Data` so this file has no FamilyControls dependency).
     static var selectionData: Data? {
         get { defaults.data(forKey: SharedKeys.selection) }
@@ -111,6 +129,18 @@ enum SharedStore {
         dailyValue(valueKey: SharedKeys.trackedMinutes, dayKey: SharedKeys.trackedDay, on: date)
     }
 
+    /// Called by the monitor as auto-tracking milestones fire: total screen time today, in
+    /// 15-minute steps. Kept apart from `trackedMinutes`, which drives the blocker's limit.
+    static func recordTotalMinutes(_ minutes: Int, at date: Date = .now) {
+        let current = totalMinutes(on: date)
+        defaults.set(dayKey(for: date), forKey: SharedKeys.totalDay)
+        defaults.set(max(current, minutes), forKey: SharedKeys.totalMinutes)
+    }
+
+    static func totalMinutes(on date: Date = .now) -> Int {
+        dailyValue(valueKey: SharedKeys.totalMinutes, dayKey: SharedKeys.totalDay, on: date)
+    }
+
     /// The user's self-reported total (from the real Screen Time report, which is sandboxed
     /// and cannot be read programmatically outside the report extension).
     static func confessedMinutes(on date: Date = .now) -> Int {
@@ -125,7 +155,7 @@ enum SharedStore {
     /// Best available estimate of today's wasted minutes.
     static func minutes(on date: Date = .now) -> Int {
         if isDemoMode { return DemoData.totalMinutes }
-        return max(trackedMinutes(on: date), confessedMinutes(on: date))
+        return max(trackedMinutes(on: date), totalMinutes(on: date), confessedMinutes(on: date))
     }
 
     // MARK: - Shield stats

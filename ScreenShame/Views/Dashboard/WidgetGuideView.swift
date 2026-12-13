@@ -18,13 +18,13 @@ struct WidgetGuideView: View {
             [
                 ("hand.tap.fill", "Long-press the Lock Screen", "Unlock with Face ID, then press and hold anywhere on the Lock Screen."),
                 ("slider.horizontal.3", "Tap “Customize” → Lock Screen", "Tap the widget row under the clock, or the date above it for the inline widget."),
-                ("plus.square.fill", "Add Doomroast", "Find Doomroast in the list and tap the rectangular “Roast” widget. Tap Done."),
+                ("plus.square.fill", "Add Doomroast", "Find Doomroast. Pick the wide “Roast” widget, or the round one: its ring fills up toward your limit. Tap Done."),
             ]
         case .home:
             [
                 ("hand.tap.fill", "Long-press the Home Screen", "Press and hold an empty area until the apps jiggle."),
                 ("plus.circle.fill", "Tap “Edit” → “Add Widget”", "Top-left corner. Search for “Doomroast”."),
-                ("square.grid.2x2.fill", "Pick Small or Medium", "Swipe to choose a size, tap “Add Widget”, and drop it somewhere you can't avoid."),
+                ("square.grid.2x2.fill", "Pick a size", "Small, Medium, or the Large “Shame Poster”. Tap “Add Widget” and drop it somewhere you can't avoid."),
             ]
         }
     }
@@ -81,10 +81,15 @@ struct WidgetGuideView: View {
                 }
             }
 
+            Text("Widgets need a number. Turn on auto-tracking above so they update every 15 minutes. Medium and Large widgets have a shuffle button for a new roast.")
+                .font(Theme.mono(10, .bold))
+                .foregroundStyle(Theme.dim)
+                .fixedSize(horizontal: false, vertical: true)
+
             if !isPremium {
                 Text(surface == .lock
                      ? "FREE: Lock Screen widgets show a locked placeholder. Lifetime makes them live."
-                     : "FREE: one small widget with a static roast and a “Doomroast” watermark.")
+                     : "FREE: one small teaser widget with a “Doomroast” watermark. Lifetime shows your real number.")
                     .font(Theme.mono(10, .bold))
                     .foregroundStyle(Theme.alarm)
                     .fixedSize(horizontal: false, vertical: true)

@@ -11,6 +11,11 @@ final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
 
     override func intervalDidStart(for activity: DeviceActivityName) {
         super.intervalDidStart(for: activity)
+        if activity == .tracking {
+            // New day: the total resets by day key; just redraw the widgets.
+            WidgetCenter.shared.reloadAllTimelines()
+            return
+        }
         guard activity == .daily else { return }
 
         // New day: lift yesterday's shields and reset the estimate.
@@ -33,6 +38,13 @@ final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
 
     override func eventDidReachThreshold(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
         super.eventDidReachThreshold(event, activity: activity)
+        if activity == .tracking {
+            if let minutes = event.milestoneMinutes {
+                SharedStore.recordTotalMinutes(minutes)
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+            return
+        }
         guard activity == .daily else { return }
 
         if event == .limitReached {

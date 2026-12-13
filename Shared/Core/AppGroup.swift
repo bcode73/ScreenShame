@@ -29,6 +29,11 @@ enum SharedKeys {
     static let guessMinutes = "ss.guessMinutes"
     static let adultFilter = "ss.adultFilter"
     static let adultFilterOffAt = "ss.adultFilterOffAt"
+    static let autoTracking = "ss.autoTracking"
+    static let trackingSelection = "ss.trackingSelection"
+    static let totalMinutes = "ss.totalMinutes"
+    static let totalDay = "ss.totalDay"
+    static let roastVariant = "ss.roastVariant"
 }
 
 /// Deep links used by widgets to open specific parts of the app.
