@@ -92,9 +92,15 @@ jobs:
           set -euo pipefail
           for id in $BUNDLE_IDS; do
             echo "── $id"
-            app-store-connect fetch-signing-files "$id" \
-              --type IOS_APP_STORE \
-              --create
+            if ! app-store-connect fetch-signing-files "$id" \
+                --type IOS_APP_STORE \
+                --strict-match-identifier \
+                --create; then
+              echo "Distribution certificates on this account:"
+              app-store-connect list-certificates --type DISTRIBUTION --type IOS_DISTRIBUTION || true
+              echo "::error::No certificate matches CERTIFICATE_PRIVATE_KEY and Apple refused to make a new one. If the log says 'You already have a current Distribution certificate', you're at Apple's limit: revoke an unused distribution certificate at developer.apple.com (Certificates), or put the private key of an existing one in CERTIFICATE_PRIVATE_KEY, then run this again."
+              exit 1
+            fi
           done
           keychain add-certificates
 
