@@ -9,6 +9,7 @@ struct UsageCardView: View {
     let estimatedMinutes: Int
     let isDemo: Bool
     let onConfess: () -> Void
+    let onClearConfession: () -> Void
     let onShare: () -> Void
 
     @Environment(ScreenTimeManager.self) private var screenTime
@@ -71,7 +72,7 @@ struct UsageCardView: View {
         .alert("Why a second number?", isPresented: $showWhy) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Apple keeps your exact Screen Time inside the report above, and no app can read it. Widgets and Shame Cards use auto-tracking, in 15-minute steps, or the total you confess, whichever is higher.")
+            Text("Apple keeps your exact Screen Time inside the report above, and no app can read it. Widgets and Shame Cards use auto-tracking, in 15-minute steps, or the total you confess, whichever is higher. A confession stays until midnight, or until you clear it.")
         }
     }
 
@@ -104,6 +105,12 @@ struct UsageCardView: View {
                 }
             }
             Spacer()
+            if SharedStore.usageSource() == .confessed {
+                // A confession wins over auto-tracking all day, so undoing it is one tap.
+                Button("Clear", action: onClearConfession)
+                    .buttonStyle(BrutalButtonStyle(kind: .secondary, fullWidth: false))
+                    .accessibilityLabel("Clear my confession")
+            }
             Button("Confess", action: onConfess)
                 .buttonStyle(BrutalButtonStyle(kind: .secondary, fullWidth: false))
         }

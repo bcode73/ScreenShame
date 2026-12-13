@@ -49,16 +49,18 @@ final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
 
     override func eventDidReachThreshold(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
         super.eventDidReachThreshold(event, activity: activity)
+        let shownBefore = SharedStore.minutes()
         if activity == .tracking {
             if let minutes = event.milestoneMinutes, isPlausible(minutes) {
                 SharedStore.recordTotalMinutes(minutes)
-                WidgetCenter.shared.reloadAllTimelines()
+                reloadWidgets(ifChangedFrom: shownBefore)
             }
             return
         }
         guard activity == .daily else { return }
         if finishCooldowns() { return }
 
+        let alarmBefore = SharedStore.limitHit()
         if event == .limitReached {
             guard isPlausible(SharedStore.dailyLimitMinutes) else { return }
             SharedStore.recordTrackedMinutes(SharedStore.dailyLimitMinutes)
@@ -71,6 +73,19 @@ final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
             }
         }
 
+        if SharedStore.limitHit() != alarmBefore {
+            WidgetCenter.shared.reloadAllTimelines()
+        } else {
+            reloadWidgets(ifChangedFrom: shownBefore)
+        }
+    }
+
+    /// iOS gives widgets a limited number of refreshes a day. With the blocker and
+    /// auto-tracking both on, milestones arrive twice, so only spend a refresh when the
+    /// number the widgets show has actually moved. Otherwise the budget runs out by the
+    /// afternoon and the widgets freeze on an old number.
+    private func reloadWidgets(ifChangedFrom shownBefore: Int) {
+        guard SharedStore.minutes() != shownBefore else { return }
         WidgetCenter.shared.reloadAllTimelines()
     }
 

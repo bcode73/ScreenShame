@@ -16,8 +16,10 @@ struct ConfessView: View {
         self.persona = persona
         let current = SharedStore.confessedMinutes()
         self.current = current
-        _hours = State(initialValue: current / 60)
-        _minutes = State(initialValue: current % 60)
+        // Start the wheels at today's number, so a small nudge is all it takes.
+        let start = min(current > 0 ? current : SharedStore.minutes(), SharedStore.minutesElapsedToday())
+        _hours = State(initialValue: start / 60)
+        _minutes = State(initialValue: start % 60)
     }
 
     private var total: Int { hours * 60 + minutes }

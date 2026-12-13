@@ -60,8 +60,10 @@ struct ShameEntry: TimelineEntry {
 }
 
 /// Shared provider for all Doomroast widgets.
-/// The DeviceActivity monitor calls `WidgetCenter.reloadAllTimelines()` every 15 minutes
-/// of tracked usage; this timeline also refreshes every 15 minutes and at midnight.
+/// The number only changes when the DeviceActivity monitor records a new milestone (it
+/// reloads the widgets then) or the app is opened, so this timeline only adds an hourly
+/// safety refresh and a midnight entry. Refreshing every 15 minutes on top of the monitor
+/// used up iOS's daily refresh budget and left widgets frozen on an old number.
 struct ShameProvider: TimelineProvider {
     func placeholder(in context: Context) -> ShameEntry { .placeholder }
 
@@ -84,7 +86,7 @@ struct ShameProvider: TimelineProvider {
             entries.append(.current(at: midnight))
         }
 
-        let refresh = calendar.date(byAdding: .minute, value: 15, to: now) ?? now.addingTimeInterval(900)
+        let refresh = calendar.date(byAdding: .hour, value: 1, to: now) ?? now.addingTimeInterval(3600)
         completion(Timeline(entries: entries, policy: .after(refresh)))
     }
 }

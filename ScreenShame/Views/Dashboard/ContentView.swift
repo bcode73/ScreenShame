@@ -1,5 +1,6 @@
 import StoreKit
 import SwiftUI
+import WidgetKit
 
 /// Main dashboard. Today's damage up top, then short rows that open the controls in sheets,
 /// so the screen stays about a screen and a half long.
@@ -53,6 +54,7 @@ struct ContentView: View {
                         estimatedMinutes: todayMinutes,
                         isDemo: screenTime.isDemoMode,
                         onConfess: { showConfess = true },
+                        onClearConfession: clearConfession,
                         onShare: { detail = .share }
                     )
 
@@ -245,6 +247,14 @@ struct ContentView: View {
 
     private func upgradeFromDetail() {
         switchSheet { showPaywall = true }
+    }
+
+    /// Drops today's confession so the widgets go back to auto-tracking.
+    private func clearConfession() {
+        SharedStore.setConfessedMinutes(0)
+        WidgetCenter.shared.reloadAllTimelines()
+        Haptics.success()
+        refreshToken += 1
     }
 
     /// Closes the open detail sheet, then opens something else once it's gone.
