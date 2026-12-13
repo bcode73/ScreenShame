@@ -1,0 +1,42 @@
+name: Website (Cloudflare Pages)
+
+# Deploys website/ to the Cloudflare Pages project "doomroast"
+# (https://doomroast.samsec-studio.com) whenever the site changes.
+on:
+  push:
+    branches: [main, claude/friendly-ramanujan-7gcfi7]
+    paths:
+      - "website/**"
+      - ".github/workflows/website.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 745d7c4f1d69fd5afe3b259de147858b
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check token
+        id: token
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::Add the CLOUDFLARE_API_TOKEN repository secret to deploy the website."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy to Cloudflare Pages (production)
+        if: steps.token.outputs.ok == 'true'
+        run: npx --yes wrangler@4 pages deploy website --project-name doomroast --branch main --commit-dirty=true

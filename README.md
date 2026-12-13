@@ -101,3 +101,17 @@ Each run's build number is `100 + run number`.
 **App Store Connect:**
 - Create the app record for `Com.samsec.ScreenShame`.
 - Create the non-consumable in-app purchase `com.screenshame.lifetime` at $2.99.
+
+## Website
+
+The site lives in `website/`: a landing page plus `privacy`, `terms`, `support` and `404`. It's hosted on the Cloudflare Pages project `doomroast` at **https://doomroast.samsec-studio.com**. The app links to it from the paywall and from Settings (`AppLinks` in `Shared/Core/AppGroup.swift`).
+
+`.github/workflows/website.yml` deploys the site on every push that changes `website/`. It needs one repository secret, `CLOUDFLARE_API_TOKEN`, with the **Cloudflare Pages: Edit** permission.
+
+URLs to enter in App Store Connect:
+
+| Field | URL |
+|---|---|
+| Privacy Policy URL | https://doomroast.samsec-studio.com/privacy |
+| Support URL | https://doomroast.samsec-studio.com/support |
+| Marketing URL | https://doomroast.samsec-studio.com |

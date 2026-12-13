@@ -194,6 +194,8 @@ struct PaywallView: View {
                 .disabled(store.isBusy)
             }
 
+            LegalLinks()
+
             if context == .onboarding && !persona.isFree {
                 Text("Free version uses \(Persona.freeDefault.displayName). \(persona.displayName) requires Lifetime.")
                     .font(Theme.mono(10, .medium))
@@ -201,6 +203,23 @@ struct PaywallView: View {
                     .multilineTextAlignment(.center)
             }
         }
+    }
+}
+
+// MARK: - Legal links
+
+/// Privacy Policy and Terms of Use links shown under every purchase button (App Review requirement).
+struct LegalLinks: View {
+    var body: some View {
+        HStack(spacing: 6) {
+            Link("Privacy Policy", destination: AppLinks.privacy)
+            Text("·")
+            Link("Terms of Use", destination: AppLinks.terms)
+        }
+        .font(Theme.mono(11, .medium))
+        .foregroundStyle(Theme.faint)
+        .tint(Theme.faint)
+        .buttonStyle(.hapticPlain)
     }
 }
 

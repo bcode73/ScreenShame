@@ -32,4 +32,10 @@ enum AppLinks {
     static let scheme = "screenshame"
     static let paywall = URL(string: "screenshame://paywall")!
     static let dashboard = URL(string: "screenshame://dashboard")!
+
+    // Public website (Cloudflare Pages). Also entered in App Store Connect.
+    static let website = URL(string: "https://doomroast.samsec-studio.com")!
+    static let privacy = URL(string: "https://doomroast.samsec-studio.com/privacy")!
+    static let terms = URL(string: "https://doomroast.samsec-studio.com/terms")!
+    static let support = URL(string: "https://doomroast.samsec-studio.com/support")!
 }

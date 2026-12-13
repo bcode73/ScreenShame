@@ -137,12 +137,39 @@ struct SettingsView: View {
                 .font(Theme.mono(11, .medium))
                 .foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 0) {
+                linkRow("Privacy Policy", icon: "hand.raised.fill", url: AppLinks.privacy)
+                linkRow("Terms of Use", icon: "doc.text.fill", url: AppLinks.terms)
+                linkRow("Support & contact", icon: "questionmark.circle.fill", url: AppLinks.support)
+                linkRow("Website", icon: "globe", url: AppLinks.website)
+            }
             row("Roasts in library", value: "\(RoastEngine.totalRoastCount)")
             row("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
             Button("Restart onboarding") { confirmReset = true }
                 .buttonStyle(.brutalGhost)
         }
         .brutalCard()
+    }
+
+    private func linkRow(_ title: String, icon: String, url: URL) -> some View {
+        Link(destination: url) {
+            HStack(spacing: 10) {
+                Image(systemName: icon)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Theme.alarm)
+                    .frame(width: 20)
+                Text(title.uppercased())
+                    .font(Theme.mono(12, .bold))
+                    .foregroundStyle(Theme.bone)
+                Spacer()
+                Image(systemName: "arrow.up.right")
+                    .font(.system(size: 11, weight: .heavy))
+                    .foregroundStyle(Theme.dim)
+            }
+            .padding(.vertical, 12)
+            .overlay(alignment: .bottom) { Hairline() }
+        }
+        .buttonStyle(.hapticPlain)
     }
 
     private func row(_ title: String, value: String) -> some View {
