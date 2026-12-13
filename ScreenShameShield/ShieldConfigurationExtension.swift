@@ -3,8 +3,8 @@ import ManagedSettingsUI
 import UIKit
 
 /// Customizes the system block screen shown over shielded apps and websites:
-/// pitch-black background, red warning icon, persona roast headline,
-/// and a "Close App & Touch Grass" primary button.
+/// pitch-black background, red warning icon, and a persona roast that gets harsher
+/// every time the user comes back to a blocked app on the same day.
 final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 
     override func configuration(shielding application: Application) -> ShieldConfiguration {
@@ -27,13 +27,18 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 
     private func makeConfiguration(targetName: String?) -> ShieldConfiguration {
         let persona = SharedStore.effectivePersona
-        // Vary the headline per app so repeated attempts don't feel canned.
+        // Every "Close App" tap is counted by the ShieldAction extension, so the roast
+        // escalates each time the user comes back to a blocked app on the same day.
+        let attempt = SharedStore.grassTouches() + 1
+        // Vary the lines per app so repeated attempts don't feel canned.
         let salt = abs((targetName ?? "").hashValue % 97)
-        let title = RoastEngine.shieldTitle(persona: persona, salt: salt)
+        let title = RoastEngine.shieldTitle(persona: persona, salt: salt, attempt: attempt)
         let subtitle = RoastEngine.shieldSubtitle(
             persona: persona,
             limitMinutes: SharedStore.dailyLimitMinutes,
-            appName: targetName
+            appName: targetName,
+            attempt: attempt,
+            salt: salt
         )
 
         return ShieldConfiguration(
@@ -41,9 +46,9 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             backgroundBlurStyle: nil,
             backgroundColor: Theme.UIColors.black,
             icon: warningIcon,
-            title: ShieldConfiguration.Label(text: title, color: Theme.UIColors.bone),
-            subtitle: ShieldConfiguration.Label(text: subtitle, color: Theme.UIColors.dim),
-            primaryButtonLabel: ShieldConfiguration.Label(text: "Close App & Touch Grass", color: Theme.UIColors.bone),
+            title: ShieldConfiguration.Label(text: title, color: attempt > 1 ? Theme.UIColors.alarm : Theme.UIColors.bone),
+            subtitle: ShieldConfiguration.Label(text: subtitle, color: Theme.UIColors.bone),
+            primaryButtonLabel: ShieldConfiguration.Label(text: RoastEngine.shieldButton(attempt: attempt), color: Theme.UIColors.bone),
             primaryButtonBackgroundColor: Theme.UIColors.alarm,
             secondaryButtonLabel: nil
         )

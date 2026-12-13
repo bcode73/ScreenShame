@@ -152,11 +152,11 @@ struct HomeScreenWidgetView: View {
     ShameHomeScreenWidget()
 } timeline: {
     ShameEntry.placeholder
-    ShameEntry(date: .now, minutes: 438, persona: .toxicEx, isPremium: false, isDemo: false, isTracking: false)
+    ShameEntry(date: .now, minutes: 438, persona: .realist, isPremium: false, isDemo: false, isTracking: false)
 }
 
 #Preview("Medium", as: .systemMedium) {
     ShameHomeScreenWidget()
 } timeline: {
-    ShameEntry(date: .now, minutes: 438, persona: .disappointedMom, isPremium: true, isDemo: false, isTracking: true)
+    ShameEntry(date: .now, minutes: 438, persona: .boss, isPremium: true, isDemo: false, isTracking: true)
 }

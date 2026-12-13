@@ -15,17 +15,35 @@ Doomroast is a brutalist screen-time accountability app for iOS 17+. It roasts y
 | `ScreenShame` | App | Onboarding, paywall, dashboard, `StoreManager`, `ScreenTimeManager`, Shame Card generator |
 | `ScreenShameWidgets` | WidgetKit | `accessoryRectangular`, `accessoryInline`, `systemSmall`, `systemMedium` |
 | `ScreenShameMonitor` | DeviceActivityMonitor | Records usage milestones and raises shields when you hit your limit |
-| `ScreenShameShield` | ShieldConfiguration | Black shield screen with a red warning icon, the persona's roast and a **Close App & Touch Grass** button |
-| `ScreenShameShieldAction` | ShieldAction | Makes **Close App & Touch Grass** close the app, and counts each tap |
+| `ScreenShameShield` | ShieldConfiguration | Black shield screen with a red warning icon and a roast in the chosen style that escalates on every repeat attempt that day |
+| `ScreenShameShieldAction` | ShieldAction | Makes the shield's button close the app, and counts each tap (the count drives the escalation) |
 | `ScreenShameReport` | DeviceActivityReport | Draws the real Screen Time numbers inside the dashboard. Apple requires this extension for `DeviceActivityReport` |
 
 ### Shared source folders
 
 | Folder | Compiled into |
 |---|---|
-| `Shared/Core` (AppGroup, SharedStore, Persona, RoastEngine with 64 roasts, ShameTime, Theme) | every target |
+| `Shared/Core` (AppGroup, SharedStore, Persona, RoastEngine with 144 roasts, ShameTime, Theme) | every target |
 | `Shared/ScreenTime` (store name, schedule/event names, selection persistence, shields) | App, Monitor |
 | `Shared/Report` (`DeviceActivityReport.Context.totalActivity`) | App, Report |
+
+### Roast styles
+
+Nine personas live in `Shared/Core/Persona.swift`. The Realist is free; the rest need Lifetime.
+
+| Style | Voice |
+|---|---|
+| 🧮 The Realist (free) | Plain math: days per year, share of the waking day |
+| 🩴 African Dad | "Is it phone that will feed you?" |
+| 💔 Toxic Ex | Petty and always right |
+| 🥲 Disappointed Mom | Guilt, sighs, cold dinner |
+| 🫵 Brutal Best Friend | Group-chat energy |
+| 🧠 Gen-Z Brainrot | Slang, no filter |
+| 💼 Passive-Aggressive Boss | Corporate email speak |
+| ⏳ Future You | Regret from ten years ahead |
+| 🛋️ The Therapist | Calm questions that hurt |
+
+`RoastEngine` gives each style 16 roasts (4 per usage tier), short Lock Screen verdicts, 5 nightly nudges, a limit-hit notice and its own block-screen copy. The block screen gets harsher with each "Close" tap that day: first a normal roast, then attempt-numbered lines in red, then `ATTEMPT #6. SERIOUSLY?`, and the button label goes from **Close App & Touch Grass** to **Close It. I'm Weak.** The Lock Screen widget uses `RoastEngine.widgetRoast`, which picks a roast of 64 characters or fewer so the line isn't cut off.
 
 ### Where the widget gets its numbers
 

@@ -41,8 +41,9 @@ struct LockScreenWidgetView: View {
                 }
                 .font(.system(size: 13, weight: .heavy, design: .monospaced))
                 Text("Live roasts are part of Lifetime. Tap to unlock.")
-                    .font(.system(size: 12, weight: .medium, design: .monospaced))
-                    .lineLimit(2)
+                    .font(.system(size: 12, weight: .semibold))
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
@@ -52,12 +53,13 @@ struct LockScreenWidgetView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .widgetAccentable()
-                Text(entry.roast)
-                    .font(.system(size: 12, weight: .medium, design: .monospaced))
-                    .lineLimit(2)
+                // Proportional font and a length-capped roast so the line ends on a full sentence.
+                Text(entry.widgetRoast)
+                    .font(.system(size: 12, weight: .semibold))
+                    .lineLimit(3)
                     .minimumScaleFactor(0.8)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
 }
@@ -66,7 +68,7 @@ struct LockScreenWidgetView: View {
     ShameLockScreenWidget()
 } timeline: {
     ShameEntry.placeholder
-    ShameEntry(date: .now, minutes: 95, persona: .genZ, isPremium: true, isDemo: true, isTracking: true)
+    ShameEntry(date: .now, minutes: 95, persona: .bestFriend, isPremium: true, isDemo: true, isTracking: true)
 }
 
 #Preview("Inline", as: .accessoryInline) {

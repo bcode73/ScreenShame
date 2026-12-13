@@ -1,5 +1,4 @@
 import SwiftUI
-import WidgetKit
 
 struct SettingsView: View {
     let onRequireUpgrade: () -> Void
@@ -7,13 +6,9 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(StoreManager.self) private var store
     @Environment(ScreenTimeManager.self) private var screenTime
-    @Environment(NotificationManager.self) private var notifications
 
-    @AppStorage(SharedKeys.persona, store: AppGroup.defaults) private var personaRaw = Persona.freeDefault.rawValue
     @AppStorage(SharedKeys.hasOnboarded, store: AppGroup.defaults) private var hasOnboarded = true
     @State private var confirmReset = false
-
-    private var selected: Persona { Persona(rawValue: personaRaw) ?? .freeDefault }
 
     var body: some View {
         NavigationStack {
@@ -48,20 +43,8 @@ struct SettingsView: View {
 
     private var personaSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(text: "Roast persona")
-            ForEach(Persona.allCases) { persona in
-                let locked = !persona.isAvailable(isPremium: store.isPremium)
-                PersonaCard(persona: persona, isSelected: persona == selected && !locked, isLocked: locked) {
-                    if locked {
-                        onRequireUpgrade()
-                    } else {
-                        personaRaw = persona.rawValue
-                        WidgetCenter.shared.reloadAllTimelines()
-                        // Re-queue the nightly roasts in the new voice.
-                        Task { await notifications.refresh() }
-                    }
-                }
-            }
+            SectionLabel(text: "Roast style")
+            PersonaSwitcher(onRequireUpgrade: onRequireUpgrade)
         }
     }
 

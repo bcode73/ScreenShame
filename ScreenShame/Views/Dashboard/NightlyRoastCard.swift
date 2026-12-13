@@ -16,8 +16,8 @@ struct NightlyRoastCard: View {
             }
 
             Text(notifications.isActive
-                 ? "\(persona.displayName) checks in every night at 9."
-                 : "Let \(persona.displayName) check on you every night at 9.")
+                 ? "\(persona.callNameCapitalized) checks in every night at 9."
+                 : "Let \(persona.callName) check on you every night at 9.")
                 .font(Theme.display(22))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)

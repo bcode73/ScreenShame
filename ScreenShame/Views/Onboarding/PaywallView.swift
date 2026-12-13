@@ -83,7 +83,7 @@ struct PaywallView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             BrutalTag(text: "Pay once, no subscription", filled: true)
-            Text(context == .onboarding ? "Keep \(persona.shortName.capitalized) on your case." : "Make the shame permanent.")
+            Text(context == .onboarding ? "Keep \(persona.callName) on your case." : "Make the shame permanent.")
                 .font(Theme.display(40))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)
@@ -131,9 +131,10 @@ struct PaywallView: View {
     private var features: some View {
         VStack(alignment: .leading, spacing: 0) {
             featureRow("Live Lock Screen + Home Screen roasts", free: false)
-            featureRow("Doomscroll Shield: hard-block apps at your limit", free: false)
-            featureRow("All 4 roast personas", free: false)
+            featureRow("App blocker with a roast that gets meaner every time you try", free: false)
+            featureRow("All \(Persona.allCases.count) roast styles, from African Dad to Future You", free: false)
             featureRow("No “Doomroast” watermark", free: false)
+            featureRow("The Realist roast style", free: true)
             featureRow("One basic static widget, watermarked", free: true)
         }
         .overlay(Rectangle().strokeBorder(Theme.border, lineWidth: Theme.hairline))
@@ -256,9 +257,9 @@ struct LockScreenPreview: View {
                         .font(.system(size: 15, weight: .heavy, design: .monospaced))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                    Text(RoastEngine.roast(minutes: minutes, persona: persona))
-                        .font(.system(size: 12, weight: .medium, design: .monospaced))
-                        .lineLimit(2)
+                    Text(RoastEngine.widgetRoast(minutes: minutes, persona: persona))
+                        .font(.system(size: 12, weight: .semibold))
+                        .lineLimit(3)
                         .foregroundStyle(Theme.bone.opacity(0.75))
                 }
                 .foregroundStyle(Theme.bone)
@@ -290,11 +291,15 @@ struct ShieldPreview: View {
                 .multilineTextAlignment(.center)
             Text(RoastEngine.shieldSubtitle(persona: persona, limitMinutes: 60, appName: "TikTok"))
                 .font(Theme.mono(12, .medium))
-                .foregroundStyle(Theme.dim)
+                .foregroundStyle(Theme.bone)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
+            Text("Open it again and it gets meaner.")
+                .font(Theme.mono(10, .heavy))
+                .foregroundStyle(Theme.alarm)
+                .textCase(.uppercase)
             Spacer()
-            Text("Close App & Touch Grass")
+            Text(RoastEngine.shieldButton(attempt: 1))
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.bone)
                 .frame(maxWidth: .infinity)

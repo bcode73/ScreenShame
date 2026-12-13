@@ -315,77 +315,38 @@ struct RevealStepView: View {
 struct PersonaStepView: View {
     let onContinue: () -> Void
 
+    @Environment(StoreManager.self) private var store
     @AppStorage(SharedKeys.persona, store: AppGroup.defaults) private var personaRaw = Persona.freeDefault.rawValue
 
     private var selected: Persona { Persona(rawValue: personaRaw) ?? .freeDefault }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Pick your abuser.")
+            Text("Pick your roaster.")
                 .font(Theme.display(40))
                 .foregroundStyle(Theme.bone)
+                .minimumScaleFactor(0.7)
                 .padding(.top, 28)
-            Text("Who should roast you every time you pick up your phone?")
+            Text("\(Persona.allCases.count) styles. Tap one to hear how it talks to you.")
                 .font(Theme.mono(14, .medium))
                 .foregroundStyle(Theme.dim)
                 .padding(.top, 8)
+                .fixedSize(horizontal: false, vertical: true)
 
             ScrollView {
-                VStack(spacing: 12) {
-                    ForEach(Persona.allCases) { persona in
-                        PersonaCard(persona: persona, isSelected: persona == selected) {
-                            personaRaw = persona.rawValue
-                        }
-                    }
+                // Every style can be tried here. The paywall comes next, and the free
+                // version falls back to the Realist.
+                PersonaPicker(active: selected, highlighted: selected, isPremium: store.isPremium) { persona in
+                    personaRaw = persona.rawValue
                 }
                 .padding(.vertical, 20)
             }
             .scrollIndicators(.hidden)
 
-            Button("This one. Roast me.", action: onContinue)
+            Button("\(selected.emoji) This one. Roast me.", action: onContinue)
                 .buttonStyle(.brutal)
         }
         .padding(.horizontal, Theme.padding)
         .padding(.bottom, Theme.padding)
-    }
-}
-
-struct PersonaCard: View {
-    let persona: Persona
-    let isSelected: Bool
-    var isLocked: Bool = false
-    let onSelect: () -> Void
-
-    var body: some View {
-        Button(action: onSelect) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text(persona.emoji).font(.system(size: 22))
-                    Text(persona.displayName.uppercased())
-                        .font(Theme.mono(14, .heavy))
-                        .foregroundStyle(Theme.bone)
-                    Spacer()
-                    if isLocked {
-                        LockBadge()
-                    } else {
-                        Image(systemName: isSelected ? "checkmark.square.fill" : "square")
-                            .font(.system(size: 18, weight: .bold))
-                            .foregroundStyle(isSelected ? Theme.alarm : Theme.border)
-                    }
-                }
-                Text("“\(persona.sampleRoast)”")
-                    .font(Theme.mono(13, .medium))
-                    .foregroundStyle(isSelected ? Theme.bone : Theme.dim)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(persona.tagline)
-                    .font(Theme.mono(10, .bold))
-                    .foregroundStyle(Theme.faint)
-                    .textCase(.uppercase)
-            }
-            .brutalCard(highlighted: isSelected)
-        }
-        .buttonStyle(.hapticPlain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

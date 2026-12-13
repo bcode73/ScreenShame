@@ -123,7 +123,7 @@ struct ShameRevealContent: View {
                 .font(Theme.display(40))
                 .foregroundStyle(Theme.alarm)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Screen Time hasn't recorded anything on this phone yet. Keep it switched on in Settings and \(persona.displayName) will have plenty to say by tonight.")
+            Text("Screen Time hasn't recorded anything on this phone yet. Keep it switched on in Settings and \(persona.callName) will have plenty to say by tonight.")
                 .font(Theme.mono(13, .medium))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)

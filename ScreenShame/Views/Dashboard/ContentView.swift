@@ -13,6 +13,7 @@ struct ContentView: View {
     @State private var showPaywall = false
     @State private var showSettings = false
     @State private var showConfess = false
+    @State private var showPersonas = false
     /// Bumped to re-read App Group values written by extensions.
     @State private var refreshToken = 0
 
@@ -77,6 +78,15 @@ struct ContentView: View {
                 }
             })
         }
+        .sheet(isPresented: $showPersonas) {
+            PersonaSheet(onRequireUpgrade: {
+                showPersonas = false
+                Task {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    showPaywall = true
+                }
+            })
+        }
         .sheet(isPresented: $showConfess, onDismiss: { refreshToken += 1 }) {
             ConfessView(persona: persona)
                 .presentationDetents([.medium])
@@ -114,6 +124,8 @@ struct ContentView: View {
                     .font(Theme.mono(20, .heavy))
                     .tracking(3)
                     .foregroundStyle(Theme.bone)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 Text(Date.now, format: .dateTime.weekday(.wide).month().day())
                     .font(Theme.mono(11, .bold))
                     .textCase(.uppercase)
@@ -122,12 +134,24 @@ struct ContentView: View {
             Spacer()
             HStack(spacing: 6) {
                 if screenTime.isDemoMode { BrutalTag(text: "Preview") }
-                Text("\(persona.emoji) \(persona.shortName)")
+                Button {
+                    showPersonas = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Text("\(persona.emoji) \(persona.shortName)")
+                            .lineLimit(1)
+                            .fixedSize()
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 9, weight: .heavy))
+                    }
                     .font(Theme.mono(11, .heavy))
                     .foregroundStyle(Theme.bone)
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
+                    .frame(height: 40)
                     .overlay(Rectangle().strokeBorder(Theme.border, lineWidth: Theme.hairline))
+                }
+                .buttonStyle(.hapticPlain)
+                .accessibilityLabel("Roast style: \(persona.displayName). Change")
             }
             Button {
                 showSettings = true
@@ -154,7 +178,7 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("FREE VERSION")
                         .font(Theme.mono(10, .heavy))
-                    Text("Unlock live widgets, blocking and every persona for \(store.displayPrice), once.")
+                    Text("Unlock live widgets, the app blocker and all \(Persona.allCases.count) roast styles for \(store.displayPrice), once.")
                         .font(Theme.mono(12, .semibold))
                         .multilineTextAlignment(.leading)
                 }
@@ -177,5 +201,37 @@ struct ContentView: View {
                 .foregroundStyle(Theme.faint)
         }
         .padding(.top, 8)
+    }
+}
+
+/// Quick roast-style switcher opened from the dashboard header.
+struct PersonaSheet: View {
+    let onRequireUpgrade: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Who roasts you today?")
+                        .font(Theme.display(28))
+                        .foregroundStyle(Theme.bone)
+                    PersonaSwitcher(onRequireUpgrade: onRequireUpgrade)
+                }
+                .padding(16)
+            }
+            .background(BrutalBackground())
+            .navigationTitle("ROAST STYLE")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("DONE") { dismiss() }
+                        .font(Theme.mono(13, .heavy))
+                        .foregroundStyle(Theme.alarm)
+                        .buttonStyle(.hapticPlain)
+                }
+            }
+        }
+        .presentationDetents([.large])
     }
 }
