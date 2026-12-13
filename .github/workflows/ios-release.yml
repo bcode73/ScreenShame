@@ -6,6 +6,10 @@ name: iOS release (TestFlight)
 # Signing: App Store distribution certificate + App Store provisioning profiles,
 # created/fetched through the App Store Connect API (codemagic-cli-tools).
 # No registered devices are needed.
+#
+# Certificate, either:
+#   DIST_CERT_P12 (base64 of an existing distribution .p12) + DIST_CERT_P12_PASSWORD
+#   or CERTIFICATE_PRIVATE_KEY (an RSA key; a certificate is created for it if none exists).
 on:
   workflow_dispatch:
 
@@ -43,13 +47,22 @@ jobs:
       - name: Check secrets
         env:
           ASC_PRIVATE_KEY_SET: ${{ secrets.ASC_PRIVATE_KEY != '' }}
+          P12_SET: ${{ secrets.DIST_CERT_P12 != '' }}
+          P12_PASSWORD_SET: ${{ secrets.DIST_CERT_P12_PASSWORD != '' }}
         run: |
           missing=0
-          for name in ASC_KEY_ID ASC_ISSUER_ID CERTIFICATE_PRIVATE_KEY; do
+          for name in ASC_KEY_ID ASC_ISSUER_ID; do
             if [ -z "${!name}" ]; then echo "::error::Missing secret $name"; missing=1; fi
           done
           if [ "$ASC_PRIVATE_KEY_SET" != "true" ]; then
             echo "::error::Missing secret ASC_PRIVATE_KEY"; missing=1
+          fi
+          if [ "$P12_SET" = "true" ]; then
+            if [ "$P12_PASSWORD_SET" != "true" ]; then
+              echo "::error::DIST_CERT_P12 is set but DIST_CERT_P12_PASSWORD is missing"; missing=1
+            fi
+          elif [ -z "$CERTIFICATE_PRIVATE_KEY" ]; then
+            echo "::error::Add either DIST_CERT_P12 + DIST_CERT_P12_PASSWORD, or CERTIFICATE_PRIVATE_KEY"; missing=1
           fi
           exit $missing
 
@@ -84,21 +97,55 @@ jobs:
             echo "APP_STORE_CONNECT_PRIVATE_KEY=@file:$KEY_PATH"
           } >> "$GITHUB_ENV"
 
+      - name: Extract the key from DIST_CERT_P12 (if provided)
+        env:
+          DIST_CERT_P12: ${{ secrets.DIST_CERT_P12 }}
+          DIST_CERT_P12_PASSWORD: ${{ secrets.DIST_CERT_P12_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DIST_CERT_P12" ]; then
+            echo "No DIST_CERT_P12 secret, using CERTIFICATE_PRIVATE_KEY."
+            exit 0
+          fi
+          # Kept in a file under the temp dir (deleted in Clean up). Never written to
+          # GITHUB_ENV: later steps print those values in this public repo's logs.
+          DIR="$RUNNER_TEMP/private_keys"
+          brew list openssl@3 >/dev/null 2>&1 || brew install openssl@3
+          OPENSSL="$(brew --prefix openssl@3)/bin/openssl"
+          printf '%s' "$DIST_CERT_P12" | tr -d '\r\n ' | base64 --decode > "$DIR/dist.p12"
+          # Older .p12 files use legacy encryption that OpenSSL 3 only reads with -legacy.
+          if ! "$OPENSSL" pkcs12 -in "$DIR/dist.p12" -nocerts -nodes -passin env:DIST_CERT_P12_PASSWORD -out "$DIR/dist_raw.pem" 2>/dev/null; then
+            "$OPENSSL" pkcs12 -legacy -in "$DIR/dist.p12" -nocerts -nodes -passin env:DIST_CERT_P12_PASSWORD -out "$DIR/dist_raw.pem" \
+              || { echo "::error::Couldn't open DIST_CERT_P12. Check DIST_CERT_P12_PASSWORD."; exit 1; }
+          fi
+          "$OPENSSL" pkey -in "$DIR/dist_raw.pem" -out "$DIR/dist_key.pem"
+          rm -f "$DIR/dist_raw.pem" "$DIR/dist.p12"
+          chmod 600 "$DIR/dist_key.pem"
+          echo "Distribution key extracted."
+
       - name: Set up keychain
         run: keychain initialize
 
       - name: Fetch or create distribution certificate + App Store profiles (6 bundle IDs)
         run: |
           set -euo pipefail
+          KEY_FILE="$RUNNER_TEMP/private_keys/dist_key.pem"
+          fetch() {
+            if [ -f "$KEY_FILE" ]; then
+              app-store-connect fetch-signing-files "$1" --type IOS_APP_STORE \
+                --strict-match-identifier --create --certificate-key "@file:$KEY_FILE"
+            else
+              # Uses CERTIFICATE_PRIVATE_KEY from the environment.
+              app-store-connect fetch-signing-files "$1" --type IOS_APP_STORE \
+                --strict-match-identifier --create
+            fi
+          }
           for id in $BUNDLE_IDS; do
             echo "── $id"
-            if ! app-store-connect fetch-signing-files "$id" \
-                --type IOS_APP_STORE \
-                --strict-match-identifier \
-                --create; then
+            if ! fetch "$id"; then
               echo "Distribution certificates on this account:"
               app-store-connect list-certificates --type DISTRIBUTION --type IOS_DISTRIBUTION || true
-              echo "::error::No certificate matches CERTIFICATE_PRIVATE_KEY and Apple refused to make a new one. If the log says 'You already have a current Distribution certificate', you're at Apple's limit: revoke an unused distribution certificate at developer.apple.com (Certificates), or put the private key of an existing one in CERTIFICATE_PRIVATE_KEY, then run this again."
+              echo "::error::No certificate matches CERTIFICATE_PRIVATE_KEY and Apple refused to make a new one. If the log says 'You already have a current Distribution certificate', you're at Apple's limit: revoke an unused distribution certificate at developer.apple.com (Certificates), or add an existing one's .p12 as DIST_CERT_P12 + DIST_CERT_P12_PASSWORD, then run this again."
               exit 1
             fi
           done

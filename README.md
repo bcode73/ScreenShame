@@ -69,7 +69,7 @@ Runs on every push and pull request. It builds all 6 targets for the Simulator w
 ### `iOS release (TestFlight)` (`.github/workflows/ios-release.yml`)
 Start it from **Actions → iOS release (TestFlight) → Run workflow**. It signs directly for App Store distribution, so **no registered devices are needed**:
 1. [codemagic-cli-tools](https://github.com/codemagic-ci-cd/cli-tools), installed with `pip`, uses the App Store Connect API to:
-   - create or fetch the Apple Distribution certificate that matches `CERTIFICATE_PRIVATE_KEY`;
+   - create or fetch the Apple Distribution certificate that matches `CERTIFICATE_PRIVATE_KEY` (or the key inside `DIST_CERT_P12`);
    - create or fetch an App Store provisioning profile for each of the 6 bundle IDs.
 2. `xcode-project use-profiles` applies a profile to every target.
 3. `xcode-project build-ipa` archives and exports the app.
@@ -85,6 +85,8 @@ Each run's build number is `100 + run number`.
 | `ASC_ISSUER_ID` | Issuer ID shown on the same page |
 | `ASC_PRIVATE_KEY` | Contents of the `.p8` file, either plain text including the BEGIN/END lines or base64-encoded |
 | `CERTIFICATE_PRIVATE_KEY` | RSA private key in PEM format, made once with `ssh-keygen -t rsa -b 2048 -m PEM -f screenshame_cert_key` (just press Enter at the passphrase prompts; works in Windows PowerShell). Paste the contents of `screenshame_cert_key`, not the `.pub` file. Keep the file safe, because the distribution certificate is tied to it |
+| `DIST_CERT_P12` | Optional, and used instead of `CERTIFICATE_PRIVATE_KEY` when set. Base64 of an existing distribution certificate `.p12` (for example one Codemagic generated). Use it when your account is already at Apple's limit of three Distribution certificates. In PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\path\to\cert.p12")) \| Set-Clipboard` |
+| `DIST_CERT_P12_PASSWORD` | The password for that `.p12` |
 
 **Apple Developer portal** (Team `6Y78R457S4`):
 - App Group: `group.com.samsec.screenshame`.
