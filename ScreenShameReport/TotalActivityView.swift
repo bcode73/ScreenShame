@@ -36,7 +36,8 @@ struct TotalActivityView: View {
             Text("“\(RoastEngine.roast(minutes: summary.totalMinutes, persona: summary.persona))”")
                 .font(Theme.body(17, .semibold))
                 .foregroundStyle(Theme.bone)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(3)
+                .minimumScaleFactor(0.85)
                 .padding(.vertical, 4)
 
             Text("// TOP OFFENDERS")
@@ -51,14 +52,16 @@ struct TotalActivityView: View {
             } else {
                 let maxMinutes = max(summary.topApps.first?.minutes ?? 1, 1)
                 VStack(spacing: 10) {
-                    ForEach(Array(summary.topApps.enumerated()), id: \.element.id) { index, app in
+                    ForEach(Array(summary.topApps.prefix(4).enumerated()), id: \.element.id) { index, app in
                         row(rank: index + 1, app: app, maxMinutes: maxMinutes)
                     }
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 4)
+        // Pinned to the top: the app gives this view a fixed height, and centred content
+        // that runs too long gets its top (the big number) cut off.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Theme.surface)
     }
 

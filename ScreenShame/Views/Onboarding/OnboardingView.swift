@@ -296,7 +296,7 @@ struct RevealStepView: View {
                 } else {
                     // Real Screen Time, rendered by the sandboxed report extension.
                     DeviceActivityReport(.shameReveal, filter: weekFilter)
-                        .frame(minHeight: 560)
+                        .frame(minHeight: 660)
                 }
             }
             .scrollIndicators(.hidden)

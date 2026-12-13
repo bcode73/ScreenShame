@@ -16,5 +16,7 @@ struct ShameRevealView: View {
             todayMinutes: summary.todayMinutes,
             guessMinutes: SharedStore.guessMinutes
         )
+        // Pinned to the top so nothing gets cut off above the number.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }

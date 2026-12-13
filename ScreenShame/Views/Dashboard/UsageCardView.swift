@@ -36,8 +36,10 @@ struct UsageCardView: View {
             if isDemo {
                 MockUsageReport(persona: persona)
             } else if screenTime.isAuthorized {
+                // Fixed height: the report can't size itself. Tall enough for the number,
+                // a 3-line roast and 4 apps.
                 DeviceActivityReport(.totalActivity, filter: todayFilter)
-                    .frame(minHeight: 380)
+                    .frame(height: 440)
                     .background(Theme.surface)
             } else {
                 notAuthorized
