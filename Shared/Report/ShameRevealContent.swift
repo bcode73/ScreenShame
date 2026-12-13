@@ -18,6 +18,8 @@ struct ShameRevealContent: View {
     var todayMinutes: Int = 0
     /// Preview Mode: the numbers are made up, so say so.
     var isSample: Bool = false
+    /// What the user guessed in onboarding (0 = no guess).
+    var guessMinutes: Int = 0
 
     @State private var appeared = false
 
@@ -86,6 +88,10 @@ struct ShameRevealContent: View {
             .font(Theme.mono(11, .heavy))
             .foregroundStyle(Theme.alarm)
 
+        if guessMinutes > 0 {
+            guessVerdict
+        }
+
         VStack(alignment: .leading, spacing: 8) {
             Text("\(persona.emoji) \(persona.displayName.uppercased()) SAYS:")
                 .font(Theme.mono(10, .heavy))
@@ -114,6 +120,49 @@ struct ShameRevealContent: View {
             }
             fact("AT THIS RATE", "\(ShameTime.daysPerYear(minutesPerDay: minutes)) DAYS A YEAR")
         }
+    }
+
+    /// "You guessed 2h. Off by 4h 42m." The screenshot moment.
+    private var guessVerdict: some View {
+        let gap = minutes - guessMinutes
+        return VStack(alignment: .leading, spacing: 4) {
+            Text("YOU GUESSED \(ShameTime.format(guessMinutes).uppercased())")
+                .font(Theme.mono(11, .heavy))
+                .tracking(1)
+                .foregroundStyle(Theme.dim)
+            if gap >= 15 {
+                Text("OFF BY \(ShameTime.format(gap).uppercased())")
+                    .font(Theme.display(34))
+                    .foregroundStyle(Theme.bone)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text("Even your guess is in denial.")
+                    .font(Theme.mono(12, .semibold))
+                    .foregroundStyle(Theme.dim)
+            } else if gap <= -15 {
+                Text("YOU OVERESTIMATED")
+                    .font(Theme.display(30))
+                    .foregroundStyle(Theme.bone)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text("Rare. It's still \(ShameTime.format(minutes)) a day.")
+                    .font(Theme.mono(12, .semibold))
+                    .foregroundStyle(Theme.dim)
+            } else {
+                Text("DEAD ON")
+                    .font(Theme.display(34))
+                    .foregroundStyle(Theme.bone)
+                Text("You knew exactly how bad it was. And kept going.")
+                    .font(Theme.mono(12, .semibold))
+                    .foregroundStyle(Theme.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.alarm.opacity(0.14))
+        .overlay(Rectangle().strokeBorder(Theme.alarm, lineWidth: Theme.hairline))
+        .opacity(appeared ? 1 : 0)
     }
 
     /// Screen Time has no history yet (just switched on, or a brand-new phone).

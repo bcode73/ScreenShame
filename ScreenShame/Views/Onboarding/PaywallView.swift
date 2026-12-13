@@ -5,6 +5,7 @@ struct PaywallView: View {
     enum Context {
         case onboarding  // shows "Continue with Limited Free Version"
         case sheet       // shows a close button
+        case comeback    // a sheet shown once when a free user returns on a later day
     }
 
     let context: Context
@@ -22,7 +23,7 @@ struct PaywallView: View {
             BrutalBackground()
 
             VStack(spacing: 0) {
-                if context == .sheet {
+                if context != .onboarding {
                     HStack {
                         Spacer()
                         Button {
@@ -78,12 +79,20 @@ struct PaywallView: View {
         )
     }
 
+    private var headline: String {
+        switch context {
+        case .onboarding: "Keep \(persona.callName) on your case."
+        case .sheet: "Make the shame permanent."
+        case .comeback: "Still scrolling? Make it stop."
+        }
+    }
+
     // MARK: Sections
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             BrutalTag(text: "Pay once, no subscription", filled: true)
-            Text(context == .onboarding ? "Keep \(persona.callName) on your case." : "Make the shame permanent.")
+            Text(headline)
                 .font(Theme.display(40))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)

@@ -13,7 +13,8 @@ struct ShameRevealView: View {
             pickups: summary.pickups,
             isDailyAverage: summary.isDailyAverage,
             daysAveraged: summary.daysAveraged,
-            todayMinutes: summary.todayMinutes
+            todayMinutes: summary.todayMinutes,
+            guessMinutes: SharedStore.guessMinutes
         )
     }
 }

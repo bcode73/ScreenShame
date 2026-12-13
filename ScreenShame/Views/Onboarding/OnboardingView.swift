@@ -1,10 +1,12 @@
 import DeviceActivity
 import SwiftUI
 
-/// Onboarding: Hook → Permission → Persona → Reveal (real roast) → Paywall.
+/// Onboarding: Hook → Persona → Guess → Permission → Reveal (real roast) → Paywall.
+/// The persona and the guess come before the Screen Time prompt, so by the time iOS asks,
+/// the user already wants to know the answer.
 struct OnboardingView: View {
     enum Step: Int, CaseIterable {
-        case hook, permission, persona, reveal, paywall
+        case hook, persona, guess, permission, reveal, paywall
     }
 
     @State private var step: Step = .hook
@@ -23,10 +25,12 @@ struct OnboardingView: View {
                     switch step {
                     case .hook:
                         HookStepView { advance() }
-                    case .permission:
-                        PermissionStepView { advance() }
                     case .persona:
                         PersonaStepView { advance() }
+                    case .guess:
+                        GuessStepView { advance() }
+                    case .permission:
+                        PermissionStepView { advance() }
                     case .reveal:
                         RevealStepView { advance() }
                     case .paywall:
@@ -132,14 +136,17 @@ struct HookStepView: View {
     }
 }
 
-// MARK: - Step 2: Permission
+// MARK: - Step 4: Permission
 
 struct PermissionStepView: View {
     let onContinue: () -> Void
 
     @Environment(ScreenTimeManager.self) private var screenTime
+    @AppStorage(SharedKeys.persona, store: AppGroup.defaults) private var personaRaw = Persona.freeDefault.rawValue
     @State private var isRequesting = false
     @State private var failed = false
+
+    private var persona: Persona { Persona(rawValue: personaRaw) ?? .freeDefault }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -150,11 +157,12 @@ struct PermissionStepView: View {
                 .foregroundStyle(Theme.alarm)
                 .padding(.bottom, 24)
 
-            Text("Let us watch.")
-                .font(Theme.display(44))
+            Text("Let \(persona.callName) check your phone.")
+                .font(Theme.display(40))
                 .foregroundStyle(Theme.bone)
+                .fixedSize(horizontal: false, vertical: true)
 
-            Text("Doomroast needs Screen Time access to measure the carnage and block your worst apps.")
+            Text("Screen Time access shows your real number and lets Doomroast block your worst apps.")
                 .font(Theme.mono(15, .medium))
                 .foregroundStyle(Theme.dim)
                 .padding(.top, 12)
@@ -182,13 +190,21 @@ struct PermissionStepView: View {
             Spacer()
 
             VStack(spacing: 10) {
+                if !screenTime.isAuthorized && !ScreenTimeManager.isSimulator {
+                    Text("iOS will ask for Face ID or your passcode. That's Apple protecting your data.")
+                        .font(Theme.mono(11, .semibold))
+                        .foregroundStyle(Theme.dim)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Button {
                     Task { await request() }
                 } label: {
                     if isRequesting {
                         ProgressView().tint(Theme.black)
                     } else {
-                        Text(screenTime.isAuthorized ? "Access granted. Continue" : "Grant Screen Time access")
+                        Text(screenTime.isAuthorized ? "Access granted. Continue" : "Check my real number")
                     }
                 }
                 .buttonStyle(.brutal)
@@ -234,7 +250,7 @@ struct PermissionStepView: View {
     }
 }
 
-// MARK: - Step 4: Reveal (the roast lands before the paywall)
+// MARK: - Step 5: Reveal (the roast lands before the paywall)
 
 struct RevealStepView: View {
     let onContinue: () -> Void
@@ -294,6 +310,10 @@ struct RevealStepView: View {
                     .opacity(showButton ? 1 : 0)
             }
 
+            ChallengeLink()
+                .opacity(showButton ? 1 : 0)
+                .disabled(!showButton)
+
             Button("Okay. I need help.", action: onContinue)
                 .buttonStyle(.brutal)
                 .opacity(showButton ? 1 : 0)
@@ -310,7 +330,7 @@ struct RevealStepView: View {
     }
 }
 
-// MARK: - Step 3: Persona
+// MARK: - Step 2: Persona
 
 struct PersonaStepView: View {
     let onContinue: () -> Void
@@ -348,5 +368,113 @@ struct PersonaStepView: View {
         }
         .padding(.horizontal, Theme.padding)
         .padding(.bottom, Theme.padding)
+    }
+}
+
+// MARK: - Step 3: Guess
+
+/// "How much do you think?" Sets up the gap the reveal shows: "You guessed 2h. Off by 4h 42m."
+struct GuessStepView: View {
+    let onContinue: () -> Void
+
+    @AppStorage(SharedKeys.persona, store: AppGroup.defaults) private var personaRaw = Persona.freeDefault.rawValue
+    @State private var guess: Double = 180
+
+    private var persona: Persona { Persona(rawValue: personaRaw) ?? .freeDefault }
+    private var minutes: Int { Int(guess) }
+
+    private var comment: String {
+        switch minutes {
+        case ..<90: "Sure you do."
+        case ..<180: "Bold claim."
+        case ..<300: "Hmm. We'll see."
+        case ..<420: "At least you're honest."
+        default: "Self-awareness. Respect."
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Spacer()
+
+            Text("QUICK QUESTION")
+                .font(Theme.mono(12, .heavy))
+                .tracking(3)
+                .foregroundStyle(Theme.alarm)
+                .padding(.bottom, 16)
+
+            Text("How long are you on your phone a day?")
+                .font(Theme.display(38))
+                .foregroundStyle(Theme.bone)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text("Guess. \(persona.callNameCapitalized) is about to check.")
+                .font(Theme.mono(15, .medium))
+                .foregroundStyle(Theme.dim)
+                .padding(.top, 12)
+
+            Text(ShameTime.format(minutes))
+                .font(Theme.display(72))
+                .foregroundStyle(Theme.alarm)
+                .monospacedDigit()
+                .contentTransition(.numericText())
+                .animation(.snappy(duration: 0.15), value: minutes)
+                .padding(.top, 36)
+
+            Slider(value: $guess, in: 30...720, step: 15)
+                .tint(Theme.alarm)
+                .onChange(of: minutes) { _, _ in Haptics.impact(.light) }
+                .accessibilityLabel("Your guess")
+                .accessibilityValue(ShameTime.format(minutes))
+
+            HStack {
+                Text("30M")
+                Spacer()
+                Text("12H")
+            }
+            .font(Theme.mono(10, .bold))
+            .foregroundStyle(Theme.faint)
+
+            Text(comment)
+                .font(Theme.mono(13, .heavy))
+                .foregroundStyle(Theme.bone)
+                .padding(.top, 16)
+
+            Spacer()
+
+            Button("Lock in my guess") {
+                SharedStore.guessMinutes = minutes
+                onContinue()
+            }
+            .buttonStyle(.brutal)
+        }
+        .padding(Theme.padding)
+    }
+}
+
+// MARK: - Challenge
+
+/// "Dare a friend": shares the App Store link at the moment the roast lands.
+struct ChallengeLink: View {
+    private var message: String {
+        let guess = SharedStore.guessMinutes
+        let opener = guess > 0
+            ? "I guessed \(ShameTime.format(guess)) a day on my phone. Doomroast checked. I was wrong 💀"
+            : "Doomroast just roasted me for my screen time 💀"
+        return "\(opener) Bet yours is worse."
+    }
+
+    var body: some View {
+        ShareLink(item: AppLinks.appStore, message: Text(message)) {
+            HStack(spacing: 6) {
+                Image(systemName: "flame.fill")
+                Text("Dare a friend to check theirs")
+            }
+            .font(Theme.mono(12, .heavy))
+            .foregroundStyle(Theme.alarm)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+        }
+        .buttonStyle(.hapticPlain)
     }
 }

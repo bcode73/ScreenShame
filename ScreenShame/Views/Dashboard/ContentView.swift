@@ -11,6 +11,7 @@ struct ContentView: View {
     @AppStorage(SharedKeys.persona, store: AppGroup.defaults) private var personaRaw = Persona.freeDefault.rawValue
 
     @State private var showPaywall = false
+    @State private var paywallContext: PaywallView.Context = .sheet
     @State private var showSettings = false
     @State private var showConfess = false
     @State private var showPersonas = false
@@ -66,8 +67,8 @@ struct ContentView: View {
             .background(BrutalBackground())
             .toolbar(.hidden, for: .navigationBar)
         }
-        .sheet(isPresented: $showPaywall) {
-            PaywallView(context: .sheet) { showPaywall = false }
+        .sheet(isPresented: $showPaywall, onDismiss: { paywallContext = .sheet }) {
+            PaywallView(context: paywallContext) { showPaywall = false }
         }
         .sheet(isPresented: $showSettings) {
             SettingsView(onRequireUpgrade: {
@@ -99,10 +100,14 @@ struct ContentView: View {
             if phase == .active {
                 refreshToken += 1
                 askForReviewIfDue()
+                offerComebackPaywallIfDue()
             }
         }
         .onChange(of: store.isPremium) { _, _ in askForReviewIfDue() }
-        .task { askForReviewIfDue() }
+        .task {
+            askForReviewIfDue()
+            offerComebackPaywallIfDue()
+        }
     }
 
     /// Right after a purchase, or on the third day someone opens the app.
@@ -112,6 +117,17 @@ struct ContentView: View {
             // Let the paywall finish dismissing first.
             try? await Task.sleep(for: .seconds(1.5))
             requestReview()
+        }
+    }
+
+    /// Free users get the paywall once more when they come back on a later day.
+    private func offerComebackPaywallIfDue() {
+        guard !showPaywall, !showSettings, !showConfess, !showPersonas,
+              PaywallPrompter.shouldOfferComeback(isPremium: store.isPremium) else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1))
+            paywallContext = .comeback
+            showPaywall = true
         }
     }
 

@@ -53,6 +53,13 @@ enum SharedStore {
         set { defaults.set(newValue, forKey: SharedKeys.nightlyRoasts) }
     }
 
+    /// The daily screen time the user guessed during onboarding, in minutes (0 = no guess).
+    /// The reveal compares it with the real number.
+    static var guessMinutes: Int {
+        get { defaults.integer(forKey: SharedKeys.guessMinutes) }
+        set { defaults.set(max(0, newValue), forKey: SharedKeys.guessMinutes) }
+    }
+
     /// JSON-encoded `FamilyActivitySelection` (kept as `Data` so this file has no FamilyControls dependency).
     static var selectionData: Data? {
         get { defaults.data(forKey: SharedKeys.selection) }

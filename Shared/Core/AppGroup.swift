@@ -26,6 +26,7 @@ enum SharedKeys {
     static let grassDay = "ss.grassDay"
     static let limitHitDay = "ss.limitHitDay"
     static let nightlyRoasts = "ss.nightlyRoasts"
+    static let guessMinutes = "ss.guessMinutes"
 }
 
 /// Deep links used by widgets to open specific parts of the app.
@@ -33,6 +34,9 @@ enum AppLinks {
     static let scheme = "screenshame"
     static let paywall = URL(string: "screenshame://paywall")!
     static let dashboard = URL(string: "screenshame://dashboard")!
+
+    /// The App Store page. Share messages link here so friends land one tap from Get.
+    static let appStore = URL(string: "https://apps.apple.com/app/id6846573750")!
 
     // Public website (Cloudflare Pages). Also entered in App Store Connect.
     static let website = URL(string: "https://doomroast.samsec-studio.com")!
