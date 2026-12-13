@@ -166,6 +166,16 @@ jobs:
       - name: Upload to TestFlight
         run: |
           IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          # Catch a build number that didn't make it into the app before Apple rejects it as a duplicate.
+          EXPECTED=$((100 + GITHUB_RUN_NUMBER))
+          unzip -p "$IPA" 'Payload/ScreenShame.app/Info.plist' > "$RUNNER_TEMP/Info.plist"
+          ACTUAL=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$RUNNER_TEMP/Info.plist")
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$RUNNER_TEMP/Info.plist")
+          echo "IPA is version $VERSION ($ACTUAL)"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::The IPA's build number is $ACTUAL, expected $EXPECTED. Check CFBundleVersion in project.yml."
+            exit 1
+          fi
           echo "Uploading $IPA"
           xcrun altool --upload-app \
             --type ios \
