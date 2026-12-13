@@ -23,7 +23,7 @@ Doomroast is a brutalist screen-time accountability app for iOS 17+. It roasts y
 
 | Folder | Compiled into |
 |---|---|
-| `Shared/Core` (AppGroup, SharedStore, Persona, RoastEngine with 144 roasts, ShameTime, Theme) | every target |
+| `Shared/Core` (AppGroup, SharedStore, Persona, RoastEngine with 288 roasts, ShameTime, Theme) | every target |
 | `Shared/ScreenTime` (store name, schedule/event names, selection persistence, shields) | App, Monitor |
 | `Shared/Report` (`DeviceActivityReport.Context.totalActivity`) | App, Report |
 
