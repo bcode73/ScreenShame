@@ -98,7 +98,7 @@ struct ContentView: View {
     /// Right after a purchase, or on the third day someone opens the app.
     private func askForReviewIfDue() {
         guard ReviewPrompter.shouldAskNow() else { return }
-        Task {
+        Task { @MainActor in
             // Let the paywall finish dismissing first.
             try? await Task.sleep(for: .seconds(1.5))
             requestReview()
