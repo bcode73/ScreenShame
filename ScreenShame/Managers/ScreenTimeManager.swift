@@ -33,6 +33,8 @@ final class ScreenTimeManager {
     private(set) var authorizationStatus: AuthorizationStatus
     private(set) var isDemoMode: Bool
     private(set) var isBlockerEnabled: Bool
+    /// End of the 12-hour cooldown after the user asked to disarm the blocker.
+    private(set) var blockerOffAt: Date?
     private(set) var isAdultFilterOn: Bool
     /// End of the 12-hour cooldown after the user asked to switch the adult filter off.
     private(set) var adultFilterOffAt: Date?
@@ -72,7 +74,9 @@ final class ScreenTimeManager {
     init() {
         authorizationStatus = AuthorizationCenter.shared.authorizationStatus
         isDemoMode = SharedStore.isDemoMode || Self.isSimulator
+        BlockerDisarm.finishIfDue()
         isBlockerEnabled = SharedStore.isBlockerEnabled
+        blockerOffAt = SharedStore.blockerOffAt
         AdultFilter.finishTurnOffIfDue()
         isAdultFilterOn = SharedStore.adultFilterEnabled
         adultFilterOffAt = SharedStore.adultFilterOffAt
@@ -126,7 +130,9 @@ final class ScreenTimeManager {
     /// Re-reads flags that can change outside this object: a refund tears the blocker down
     /// through `tearDownBlockingIfNeeded()`, which only touches the App Group.
     func reloadSharedState() {
+        if BlockerDisarm.finishIfDue() { WidgetCenter.shared.reloadAllTimelines() }
         isBlockerEnabled = SharedStore.isBlockerEnabled
+        blockerOffAt = SharedStore.blockerOffAt
         isDemoMode = SharedStore.isDemoMode || Self.isSimulator
         AdultFilter.finishTurnOffIfDue()
         isAdultFilterOn = SharedStore.adultFilterEnabled
@@ -171,16 +177,64 @@ final class ScreenTimeManager {
         }
         isBlockerEnabled = true
         SharedStore.isBlockerEnabled = true
+        SharedStore.blockerOffAt = nil
+        blockerOffAt = nil
         lastError = nil
         WidgetCenter.shared.reloadAllTimelines()
     }
 
-    func disableBlocker() {
-        center.stopMonitoring([.daily])
-        ShieldController.clearShields()
+    private static let disarmNotificationID = "blocker.disarm"
+
+    /// The blocker is armed and really blocking. Without Screen Time access (Preview Mode)
+    /// nothing is blocked, so there is no cooldown and no stricter-only rule.
+    var isEnforcing: Bool { isBlockerEnabled && isAuthorized }
+
+    /// Instant disarm, only for when nothing is really blocked (see `isEnforcing`).
+    func disarmWithoutCooldown() {
+        guard !isEnforcing else { return requestDisarm() }
+        BlockerDisarm.disarmNow()
         isBlockerEnabled = false
-        SharedStore.isBlockerEnabled = false
+        blockerOffAt = nil
         WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// Starts the 12-hour disarm countdown. The blocker stays fully armed until it ends.
+    func requestDisarm() {
+        let offAt = Date.now.addingTimeInterval(BlockerDisarm.cooldown)
+        SharedStore.blockerOffAt = offAt
+        blockerOffAt = offAt
+        if isAuthorized { CooldownWake.schedule(.blockerDisarm, at: offAt) }
+        scheduleCooldownNotice(
+            id: Self.disarmNotificationID,
+            body: "The blocker is off now. You waited 12 hours for this. Worth it?"
+        )
+    }
+
+    func cancelDisarm() {
+        SharedStore.blockerOffAt = nil
+        blockerOffAt = nil
+        CooldownWake.cancel(.blockerDisarm)
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.disarmNotificationID])
+    }
+
+    /// While armed, changes may only make the blocker stricter. Loosening it goes through
+    /// the 12-hour disarm.
+    func allowsLimitChange(to minutes: Int) -> Bool {
+        !isEnforcing || minutes <= dailyLimitMinutes
+    }
+
+    func allowsSelectionChange(to newSelection: FamilyActivitySelection) -> Bool {
+        !isEnforcing || newSelection.covers(selection)
+    }
+
+    /// Tells the user when a 12-hour cooldown ends. Silently does nothing if notifications
+    /// aren't allowed.
+    private func scheduleCooldownNotice(id: String, body: String) {
+        let content = UNMutableNotificationContent()
+        content.title = "12 hours are up"
+        content.body = body
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: BlockerDisarm.cooldown, repeats: false)
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
     }
 
     // MARK: - Auto-tracking (widgets)
@@ -229,6 +283,7 @@ final class ScreenTimeManager {
         AdultFilter.apply()
         SharedStore.adultFilterEnabled = true
         SharedStore.adultFilterOffAt = nil
+        CooldownWake.cancel(.adultFilterOff)
         isAdultFilterOn = true
         adultFilterOffAt = nil
         lastError = nil
@@ -239,21 +294,17 @@ final class ScreenTimeManager {
         let offAt = Date.now.addingTimeInterval(AdultFilter.cooldown)
         SharedStore.adultFilterOffAt = offAt
         adultFilterOffAt = offAt
-
-        // Nudge the user back when the time is up, since the switch-off happens in the app.
-        // Silently does nothing if notifications aren't allowed.
-        let content = UNMutableNotificationContent()
-        content.title = "12 hours are up"
-        content.body = "Open Doomroast to finish switching the adult-site filter off. Or don't."
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: AdultFilter.cooldown, repeats: false)
-        UNUserNotificationCenter.current().add(
-            UNNotificationRequest(identifier: Self.adultFilterNotificationID, content: content, trigger: trigger)
+        if isAuthorized { CooldownWake.schedule(.adultFilterOff, at: offAt) }
+        scheduleCooldownNotice(
+            id: Self.adultFilterNotificationID,
+            body: "The adult-site filter is off now. Changed your mind? Turn it back on in Doomroast."
         )
     }
 
     func cancelAdultFilterOff() {
         SharedStore.adultFilterOffAt = nil
         adultFilterOffAt = nil
+        CooldownWake.cancel(.adultFilterOff)
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.adultFilterNotificationID])
     }
 
@@ -263,11 +314,10 @@ final class ScreenTimeManager {
             AdultFilter.remove()
             SharedStore.adultFilterEnabled = false
             SharedStore.adultFilterOffAt = nil
+            CooldownWake.cancel(.adultFilterOff)
         }
         guard SharedStore.isBlockerEnabled else { return }
-        DeviceActivityCenter().stopMonitoring([.daily])
-        ShieldController.clearShields()
-        SharedStore.isBlockerEnabled = false
+        BlockerDisarm.disarmNow()
     }
 
     private func restartMonitoringSilently() {

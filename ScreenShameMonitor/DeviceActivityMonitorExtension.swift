@@ -11,6 +11,11 @@ final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
 
     override func intervalDidStart(for activity: DeviceActivityName) {
         super.intervalDidStart(for: activity)
+        if activity == .blockerDisarm || activity == .adultFilterOff {
+            // A 12-hour cooldown just ended. The wake can come a moment early, hence the slack.
+            finishCooldowns(now: .now.addingTimeInterval(CooldownWake.slack))
+            return
+        }
         if activity == .tracking {
             // New day: the total resets by day key; just redraw the widgets.
             WidgetCenter.shared.reloadAllTimelines()
@@ -18,18 +23,24 @@ final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
         }
         guard activity == .daily else { return }
 
+        // Finish cooldowns whose 12 hours ran out while the app was closed.
+        if finishCooldowns() { return }
+
         // New day: lift yesterday's shields and reset the estimate.
         // (Also fires when monitoring is (re)started mid-day: keep shields if today's limit was hit.)
         if !SharedStore.limitHit() {
             ShieldController.clearShields()
         }
-        // Finish an adult-filter switch-off whose 12 hours ran out while the app was closed.
-        AdultFilter.finishTurnOffIfDue()
         WidgetCenter.shared.reloadAllTimelines()
     }
 
     override func intervalDidEnd(for activity: DeviceActivityName) {
         super.intervalDidEnd(for: activity)
+        if activity == .blockerDisarm || activity == .adultFilterOff {
+            // Second chance, 30 minutes after the wake.
+            finishCooldowns()
+            return
+        }
         guard activity == .daily else { return }
         // The repeating schedule ends at 23:59 — free the user until the next interval starts.
         ShieldController.clearShields()
@@ -46,6 +57,7 @@ final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
             return
         }
         guard activity == .daily else { return }
+        if finishCooldowns() { return }
 
         if event == .limitReached {
             SharedStore.recordTrackedMinutes(SharedStore.dailyLimitMinutes)
@@ -59,6 +71,16 @@ final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
         }
 
         WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// Finishes a disarm or adult-filter switch-off whose cooldown is over.
+    /// Returns `true` if the blocker was disarmed (the daily schedule is gone).
+    @discardableResult
+    private func finishCooldowns(now: Date = .now) -> Bool {
+        let filterOff = AdultFilter.finishTurnOffIfDue(now: now)
+        let disarmed = BlockerDisarm.finishIfDue(now: now)
+        if filterOff || disarmed { WidgetCenter.shared.reloadAllTimelines() }
+        return disarmed
     }
 
     private func raiseShieldsIfArmed() {

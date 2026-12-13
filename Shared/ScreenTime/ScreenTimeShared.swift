@@ -17,6 +17,10 @@ extension DeviceActivityName {
     static let daily = Self("com.screenshame.daily")
     /// Auto-tracking for widgets: milestones over everything the user picked, no blocking.
     static let tracking = Self("com.screenshame.tracking")
+    /// One-shot wake-ups at the end of a 12-hour cooldown, so the monitor can finish it
+    /// even if the app stays closed.
+    static let blockerDisarm = Self("com.screenshame.blockerDisarm")
+    static let adultFilterOff = Self("com.screenshame.adultFilterOff")
 }
 
 extension DeviceActivityEvent.Name {
@@ -75,6 +79,72 @@ extension FamilyActivitySelection {
     var isEmptySelection: Bool {
         applicationTokens.isEmpty && categoryTokens.isEmpty && webDomainTokens.isEmpty
     }
+
+    /// Blocks at least everything `other` blocks (it may block more).
+    func covers(_ other: FamilyActivitySelection) -> Bool {
+        other.applicationTokens.isSubset(of: applicationTokens)
+            && other.categoryTokens.isSubset(of: categoryTokens)
+            && other.webDomainTokens.isSubset(of: webDomainTokens)
+    }
+
+    func hasSameTargets(as other: FamilyActivitySelection) -> Bool {
+        covers(other) && other.covers(self)
+    }
+}
+
+/// A non-repeating DeviceActivity schedule used as an alarm clock: the monitor's
+/// `intervalDidStart` runs at `date`, even when the app is closed. Best effort: if iOS
+/// refuses the schedule, the app finishes the job the next time it opens.
+enum CooldownWake {
+    /// Extra time allowed when the monitor wakes a little before the exact second.
+    static let slack: TimeInterval = 120
+
+    static func schedule(_ name: DeviceActivityName, at date: Date) {
+        let calendar = Calendar.current
+        // Round up to the next whole minute so the wake is never early.
+        let start = Date(timeIntervalSince1970: (date.timeIntervalSince1970 / 60).rounded(.up) * 60)
+        let end = start.addingTimeInterval(30 * 60)
+        let fields: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute]
+        let schedule = DeviceActivitySchedule(
+            intervalStart: calendar.dateComponents(fields, from: start),
+            intervalEnd: calendar.dateComponents(fields, from: end),
+            repeats: false
+        )
+        let center = DeviceActivityCenter()
+        center.stopMonitoring([name])
+        try? center.startMonitoring(name, during: schedule)
+    }
+
+    static func cancel(_ name: DeviceActivityName) {
+        DeviceActivityCenter().stopMonitoring([name])
+    }
+}
+
+/// Disarming the blocker waits out a 12-hour cooldown, like the adult filter, so the
+/// blocker can't be switched off in the moment it's needed most.
+enum BlockerDisarm {
+    static let cooldown: TimeInterval = 12 * 60 * 60
+
+    /// Disarms once a requested cooldown has run out. Called when the app comes to the
+    /// foreground and by the monitor. Returns `true` if it disarmed.
+    @discardableResult
+    static func finishIfDue(now: Date = .now) -> Bool {
+        guard let offAt = SharedStore.blockerOffAt, offAt <= now else { return false }
+        guard SharedStore.isBlockerEnabled else {
+            SharedStore.blockerOffAt = nil
+            return false
+        }
+        disarmNow()
+        return true
+    }
+
+    /// Takes the blocker down at once. Only for the end of the cooldown and for refunds.
+    static func disarmNow() {
+        DeviceActivityCenter().stopMonitoring([.daily, .blockerDisarm])
+        ShieldController.clearShields()
+        SharedStore.isBlockerEnabled = false
+        SharedStore.blockerOffAt = nil
+    }
 }
 
 /// Always-on adult-site filter, using Apple's built-in adult content filter (the same one as
@@ -92,7 +162,7 @@ enum AdultFilter {
     }
 
     /// Lifts the filter once a requested cooldown has run out. Called when the app comes to
-    /// the foreground and by the monitor at midnight. Returns `true` if it switched off.
+    /// the foreground and by the monitor. Returns `true` if it switched off.
     @discardableResult
     static func finishTurnOffIfDue(now: Date = .now) -> Bool {
         guard SharedStore.adultFilterEnabled,
@@ -101,6 +171,7 @@ enum AdultFilter {
         remove()
         SharedStore.adultFilterEnabled = false
         SharedStore.adultFilterOffAt = nil
+        CooldownWake.cancel(.adultFilterOff)
         return true
     }
 }

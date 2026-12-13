@@ -84,9 +84,10 @@ struct AdultFilterCard: View {
                 .foregroundStyle(Theme.alarm)
                 .monospacedDigit()
 
-            Text("At \(offAt.formatted(date: .omitted, time: .shortened)). Open Doomroast after that to finish.")
+            Text("At \(offAt.formatted(date: .omitted, time: .shortened)). Until then, adult sites stay blocked.")
                 .font(Theme.mono(11, .medium))
                 .foregroundStyle(Theme.dim)
+                .fixedSize(horizontal: false, vertical: true)
 
             Button("Keep it on") {
                 screenTime.cancelAdultFilterOff()

@@ -75,6 +75,15 @@ enum SharedStore {
         set { defaults.set(newValue?.timeIntervalSince1970 ?? 0, forKey: SharedKeys.adultFilterOffAt) }
     }
 
+    /// When a requested disarm takes effect (the end of the blocker's 12-hour cooldown), or `nil`.
+    static var blockerOffAt: Date? {
+        get {
+            let value = defaults.double(forKey: SharedKeys.blockerOffAt)
+            return value > 0 ? Date(timeIntervalSince1970: value) : nil
+        }
+        set { defaults.set(newValue?.timeIntervalSince1970 ?? 0, forKey: SharedKeys.blockerOffAt) }
+    }
+
     /// Auto-tracking is on: a separate DeviceActivity schedule counts total screen time for the widgets.
     static var isAutoTracking: Bool {
         get { defaults.bool(forKey: SharedKeys.autoTracking) }

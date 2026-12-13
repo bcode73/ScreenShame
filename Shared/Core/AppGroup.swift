@@ -29,6 +29,7 @@ enum SharedKeys {
     static let guessMinutes = "ss.guessMinutes"
     static let adultFilter = "ss.adultFilter"
     static let adultFilterOffAt = "ss.adultFilterOffAt"
+    static let blockerOffAt = "ss.blockerOffAt"
     static let autoTracking = "ss.autoTracking"
     static let trackingSelection = "ss.trackingSelection"
     static let totalMinutes = "ss.totalMinutes"
