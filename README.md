@@ -29,16 +29,16 @@ Doomroast is a brutalist screen-time accountability app for iOS 17+. It roasts y
 
 ### Roast styles
 
-Nine personas live in `Shared/Core/Persona.swift`. The Realist is free; the rest need Lifetime.
+Nine personas live in `Shared/Core/Persona.swift`, written for US/UK audiences (the $2.99 Lifetime unlock is priced as an impulse buy there). The Realist is free; the rest need Lifetime.
 
 | Style | Voice |
 |---|---|
 | 🧮 The Realist (free) | Plain math: days per year, share of the waking day |
-| 🩴 African Dad | "Is it phone that will feed you?" |
 | 💔 Toxic Ex | Petty and always right |
-| 🥲 Disappointed Mom | Guilt, sighs, cold dinner |
 | 🫵 Brutal Best Friend | Group-chat energy |
 | 🧠 Gen-Z Brainrot | Slang, no filter |
+| 🥲 Disappointed Mom | Guilt, sighs, cold dinner |
+| 🧔 Unimpressed Dad | Pays the phone bill, has notes |
 | 💼 Passive-Aggressive Boss | Corporate email speak |
 | ⏳ Future You | Regret from ten years ahead |
 | 🛋️ The Therapist | Calm questions that hurt |
@@ -142,7 +142,7 @@ Support email: **support@samsec-studio.com**, forwarded by Cloudflare Email Rout
 
 ## Growth features
 
-- **Onboarding order: Hook → Persona → Guess → Permission → Reveal → Paywall.** Picking a roaster and guessing first means the Screen Time prompt arrives when the user already wants the answer. The permission screen speaks in the persona's name ("Let Dad check your phone.") and warns that iOS will ask for Face ID.
+- **Onboarding order: Hook → Persona → Guess → Permission → Reveal → Paywall.** Picking a roaster and guessing first means the Screen Time prompt arrives when the user already wants the answer. The permission screen speaks in the persona's name ("Let your ex check your phone.") and warns that iOS will ask for Face ID.
 - **Guess vs reality.** The guess is saved in the App Group (`SharedStore.guessMinutes`); the reveal, drawn by the report extension, shows "YOU GUESSED 2H · OFF BY 4H 42M" next to the real number.
 - **Dare a friend.** The reveal has a share link to the App Store page with the user's guess in the message. Shame Card messages also link straight to the App Store (`AppLinks.appStore`).
 - **Comeback paywall.** `PaywallPrompter` shows the paywall once more ("Still scrolling? Make it stop.") the first time a free user opens the app on a later day.

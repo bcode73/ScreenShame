@@ -21,7 +21,7 @@ struct ShameEntry: TimelineEntry {
     static let freeStaticRoast = "Your phone is stealing your life. Put it down."
 
     static let placeholder = ShameEntry(
-        date: .now, minutes: 438, persona: .africanDad,
+        date: .now, minutes: 438, persona: .toxicEx,
         isPremium: true, isDemo: true, isTracking: true
     )
 

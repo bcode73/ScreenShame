@@ -4,11 +4,11 @@ import Foundation
 /// Declaration order is the order shown in the picker.
 enum Persona: String, CaseIterable, Identifiable, Codable {
     case realist
-    case africanDad
     case toxicEx
-    case disappointedMom
     case bestFriend
     case genZ
+    case disappointedMom
+    case dad
     case boss
     case futureYou
     case therapist
@@ -21,7 +21,7 @@ enum Persona: String, CaseIterable, Identifiable, Codable {
     var displayName: String {
         switch self {
         case .realist: "The Realist"
-        case .africanDad: "African Dad"
+        case .dad: "Unimpressed Dad"
         case .toxicEx: "Toxic Ex"
         case .disappointedMom: "Disappointed Mom"
         case .bestFriend: "Brutal Best Friend"
@@ -36,7 +36,7 @@ enum Persona: String, CaseIterable, Identifiable, Codable {
     var shortName: String {
         switch self {
         case .realist: "REALIST"
-        case .africanDad: "DAD"
+        case .dad: "DAD"
         case .toxicEx: "THE EX"
         case .disappointedMom: "MOM"
         case .bestFriend: "BFF"
@@ -51,7 +51,7 @@ enum Persona: String, CaseIterable, Identifiable, Codable {
     var callName: String {
         switch self {
         case .realist: "the Realist"
-        case .africanDad: "Dad"
+        case .dad: "Dad"
         case .toxicEx: "your ex"
         case .disappointedMom: "Mom"
         case .bestFriend: "your best friend"
@@ -68,7 +68,7 @@ enum Persona: String, CaseIterable, Identifiable, Codable {
     var emoji: String {
         switch self {
         case .realist: "🧮"
-        case .africanDad: "🩴"
+        case .dad: "🧔"
         case .toxicEx: "💔"
         case .disappointedMom: "🥲"
         case .bestFriend: "🫵"
@@ -82,9 +82,9 @@ enum Persona: String, CaseIterable, Identifiable, Codable {
     var tagline: String {
         switch self {
         case .realist: "Just the math. It hurts more."
-        case .africanDad: "Paid your school fees for this?"
+        case .dad: "Pays the phone bill. Has notes."
         case .toxicEx: "Petty, and somehow always right."
-        case .disappointedMom: "Sighs loudly and tells your aunties."
+        case .disappointedMom: "Sighs loudly and tells the whole family."
         case .bestFriend: "Loves you. Screenshots everything."
         case .genZ: "Speaks fluent brainrot with no filter."
         case .boss: "Per my last email, put it down."
@@ -96,7 +96,7 @@ enum Persona: String, CaseIterable, Identifiable, Codable {
     var sampleRoast: String {
         switch self {
         case .realist: "6h 42m. That's 102 days a year. Full days, awake."
-        case .africanDad: "6h 42m on phone. Is it phone that will feed you?"
+        case .dad: "6h 42m. I'm paying for that data plan, you know."
         case .toxicEx: "Ignoring my texts just to spend 6h 42m on TikTok? Classic."
         case .disappointedMom: "I'm not mad, just disappointed you spent 6h 42m staring at pixels."
         case .bestFriend: "6h 42m, and you still left me on read. Make it make sense."

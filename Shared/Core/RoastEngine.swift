@@ -127,7 +127,7 @@ enum RoastEngine {
         let limit = ShameTime.formatLimit(limitMinutes)
         switch persona {
         case .realist: return "\(limit) used. Your blocked apps are closed until midnight. That's the deal you made."
-        case .africanDad: return "\(limit) finished. The apps are locked. Go and do something useful with your life."
+        case .dad: return "\(limit) done. The apps are locked. Go find something to fix around the house."
         case .toxicEx: return "\(limit), just like you promised. Funny how you need an app to keep your word."
         case .disappointedMom: return "That's your \(limit) for today, sweetie. Those apps are closed until tomorrow."
         case .bestFriend: return "\(limit) gone. Apps locked. Go text a real human. Me, ideally."
@@ -190,30 +190,30 @@ enum RoastEngine {
                 "{time}. The phone was the main thing you did today. That's the whole report.",
             ],
         ],
-        .africanDad: [
+        .dad: [
             .light: [
-                "{time} on phone. Okay. I hope the rest was spent on your books.",
-                "Only {time}. Good. Now go and greet your uncle.",
-                "{time}. I see you are trying. Try harder.",
-                "{time}. When I was your age we didn't have phone. We had sense.",
+                "{time}. Not bad, kid. Now go mow the lawn.",
+                "Only {time}. See? You can do things when you try.",
+                "{time}. Good. The sun's out and it's free. Use it.",
+                "{time}. I'll allow it. Don't push it.",
             ],
             .moderate: [
-                "{time} on phone. Is it phone that will feed you?",
-                "{time}. Your mates are doing their masters. You are doing scrolling.",
-                "{time}? Continue. When the phone starts paying your bills, let me know.",
-                "I paid school fees for {time} of TikTok? Ehn?",
+                "{time}. I'm paying for that data plan, you know.",
+                "{time} on the phone. When I was your age we had one TV and we shared it.",
+                "{time}. You know what else has a screen? The window. Look out of it.",
+                "{time}. Your mother and I aren't mad. Okay, I'm a little mad.",
             ],
             .heavy: [
-                "{time}! Is it phone that will marry you?",
-                "{time}. Keep pressing it. The day I collect that phone, don't cry.",
-                "{time}. You are always 'busy' when I call. Busy with what? This?",
-                "{time}. I walked 10 kilometers to school so you could do this?",
+                "{time}. I didn't work all these years so you could watch strangers dance.",
+                "{time}. That phone saw more of you today than I did all week.",
+                "{time}. Back in my day we got bored and we liked it.",
+                "{time}. Go outside. If you're not back by dinner, I'm taking the router.",
             ],
             .doomed: [
-                "{time}. Bring that phone. Bring it here right now.",
-                "{time}. Is it phone that will take care of me in my old age?",
-                "{time} on phone. Your mates are building houses. You are building screen time.",
-                "{time}. Since morning you have not stood up from that chair. Is the phone paying your rent?",
+                "{time}. I'm not angry. I'm going to go stand in the yard for a while.",
+                "{time}. I'm cancelling the phone plan. Don't test me.",
+                "{time}. I'd ask what you did today, but I already know.",
+                "{time}. Your grandfather built a house with his hands. You built a For You Page.",
             ],
         ],
         .toxicEx: [
@@ -406,10 +406,10 @@ enum RoastEngine {
         case (.realist, .moderate): ["PART-TIME JOB", "DO THE MATH"]
         case (.realist, .heavy): ["FULL WORKDAY", "NO PAYCHECK"]
         case (.realist, .doomed): ["LIFE, LEAKING", "CHECK THE MATH"]
-        case (.africanDad, .light): ["GO AND READ", "TRY HARDER"]
-        case (.africanDad, .moderate): ["IS IT PHONE?", "WILL IT FEED U?"]
-        case (.africanDad, .heavy): ["DON'T TRY ME", "BRING THAT PHONE"]
-        case (.africanDad, .doomed): ["SLIPPER LOADING", "COME HERE NOW"]
+        case (.dad, .light): ["MOW THE LAWN", "GOOD, KID"]
+        case (.dad, .moderate): ["DATA ISN'T FREE", "USE THE WINDOW"]
+        case (.dad, .heavy): ["GO OUTSIDE", "ROUTER'S GOING"]
+        case (.dad, .doomed): ["PLAN CANCELLED", "I ALREADY KNOW"]
         case (.toxicEx, .light): ["WHO'S THIS FOR?", "STILL STALKING?"]
         case (.toxicEx, .moderate): ["TEXT BACK THO", "TYPING... STOP"]
         case (.toxicEx, .heavy): ["CLASSIC YOU", "RED FLAG"]
@@ -450,12 +450,12 @@ enum RoastEngine {
             "End of day. Time to see what the phone took.",
             "One quick look at today's number before bed.",
         ]
-        case .africanDad: [
-            "Come here. Let me see what you did with that phone today.",
-            "Before you sleep, open this app. Now.",
-            "I heard you were on phone all day. Come and explain yourself.",
-            "Have you read your books today? Let's check.",
-            "Bring that phone. Let me see your screen time.",
+        case .dad: [
+            "Hey kid. Come show me your screen time.",
+            "Before bed, open the app. I want to see the number.",
+            "I'm not paying for that data plan for nothing. Let's see today's damage.",
+            "Did you go outside today? Let's check.",
+            "Your mother says you were on that phone all day. Prove her wrong.",
         ]
         case .toxicEx: [
             "Guess who spent all day on their phone again. I kept receipts.",
@@ -468,7 +468,7 @@ enum RoastEngine {
             "I saw your screen time today. Come here, we need to talk.",
             "Did you eat today, or just scroll? Open up, sweetie.",
             "Sit down, sweetie. Let's look at your numbers together.",
-            "Your aunties keep asking how long you were on your phone. What do I tell them?",
+            "Your aunt keeps asking how long you were on your phone. What do I tell her?",
             "Bedtime soon. Come see what you did with your day first.",
         ]
         case .bestFriend: [
@@ -514,7 +514,7 @@ enum RoastEngine {
     private static func shieldTitles(for persona: Persona) -> [String] {
         switch persona {
         case .realist: ["LIMIT HIT. GO.", "THE MATH SAYS NO.", "YOU SET THIS RULE.", "THAT'S ENOUGH."]
-        case .africanDad: ["PUT THAT PHONE DOWN.", "I SAID NO.", "ARE YOU DEAF?", "DON'T TRY ME TODAY."]
+        case .dad: ["PUT IT DOWN, KID.", "I SAID NO.", "WHAT DID I JUST SAY?", "DON'T TEST ME."]
         case .toxicEx: ["BACK AGAIN? PATHETIC.", "YOU SAID YOU CHANGED.", "WE'RE DONE HERE.", "STILL OBSESSED, HUH?"]
         case .disappointedMom: ["PUT IT DOWN. NOW.", "WE TALKED ABOUT THIS.", "I SAID NO, SWEETIE.", "DON'T MAKE ME COUNT."]
         case .bestFriend: ["NAH. NOT AGAIN.", "BRO. SERIOUSLY?", "I'M TELLING THE GC.", "PUT IT DOWN, CLOWN."]
@@ -533,10 +533,10 @@ enum RoastEngine {
             "{app} is done for today. Nothing in there will matter by tomorrow.",
             "You set {limit}. You hit {limit}. That's the deal you made with yourself.",
         ]
-        case .africanDad: [
-            "You finished your {limit} on {app}. Is it {app} that will pay your school fees?",
-            "{app} is closed for today. If I see you trying again, that phone is mine.",
-            "{limit} on {app} and you want more? Go and read your books.",
+        case .dad: [
+            "You finished your {limit} on {app}. I'm not paying for more.",
+            "{app} is closed for today. Go outside. It's free.",
+            "{limit} on {app} and you want more? Not in this house.",
         ]
         case .toxicEx: [
             "You promised {limit} on {app}. You never keep promises. That's why I left.",
@@ -583,9 +583,9 @@ enum RoastEngine {
             "Attempt {n} today. Each one is a choice. This one too.",
             "{n} tries today. {app} isn't going anywhere. Neither is the habit, unless you go.",
         ]
-        case .africanDad: [
-            "Attempt number {n}. Are you deaf? I said it is closed.",
-            "{n} times today. Keep pressing it. Let me just find my slipper.",
+        case .dad: [
+            "Attempt {n}. What did I just say?",
+            "{n} times today. Keep it up and I'm taking the router.",
         ]
         case .toxicEx: [
             "Attempt {n}. This is the most effort you've put into anything.",
