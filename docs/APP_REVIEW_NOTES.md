@@ -1,0 +1,30 @@
+Doomroast shows the user their own Screen Time and roasts them about it. There is no account, no login and no server. Everything stays on the device.
+
+PLEASE TEST ON A REAL iPHONE
+Screen Time (Family Controls, individual authorization) does not run in the Simulator.
+1. Onboarding: pick a roast style, make a guess, tap "Check my real number". iOS asks for Face ID or the passcode. This is Apple's Screen Time permission for the device owner. It is not parental control.
+2. The reveal screen shows today's Screen Time through Apple's DeviceActivityReport extension. The app can't read or store those numbers.
+If access is denied, tap "Continue in Preview Mode" to see the app with sample data. Preview Mode can also be switched on or off in Settings.
+
+IN-APP PURCHASE
+One non-consumable: com.screenshame.lifetime. It unlocks all 9 roast styles, live widgets, the app blocker and the adult-site filter. Restore Purchases is on the paywall and in Settings. Free users keep the Realist roast style, the Screen Time reveal, share cards and one basic widget.
+
+APP BLOCKER (Lifetime)
+Dashboard > Doomscroll blocker: tap "01 · TARGETS", pick an app or a category, choose 15m, tap "Arm the shield". After 15 minutes of use that day the app shows a custom shield with a roast. Picking a category also blocks matching websites in Safari (Apple's ManagedSettings web domain shield). "Disarm blocker" removes every shield right away.
+
+ADULT-SITE FILTER (Lifetime)
+Dashboard > "Block adult sites" turns on Apple's built-in web content filter (ManagedSettings webContent.blockedByFilter). The app keeps no list of sites and never sees browsing. Turning it off starts a 12-hour countdown on purpose, so users can't switch it off on impulse. "Keep it on" cancels the countdown. The user can still remove it at any time by turning off Doomroast in Settings > Screen Time, or by deleting the app.
+
+WIDGETS
+Dashboard > "Auto-track my screen time" asks the user to pick "All Apps & Categories". A DeviceActivity schedule then records usage in 15-minute steps so the widgets have a number. Auto-tracking never blocks anything. Widgets: Lock Screen (rectangular, circular, inline) and Home Screen (small, medium, large). Live numbers need Lifetime. Interactive "shuffle" button on medium and large widgets shows a new roast.
+
+NOTIFICATIONS
+Optional and off by default. The user can turn on one local roast notification at 9pm. No push server.
+
+PRIVACY
+No data collection, no analytics, no ads, no third-party SDKs. Data is stored in the app's App Group only.
+Privacy policy: https://doomroast.samsec-studio.com/privacy
+Support: https://doomroast.samsec-studio.com/support
+
+CONTENT
+The roasts are light comedy about the user's own phone use, written for adults. No profanity, no slurs, and nothing about anyone other than the user.
