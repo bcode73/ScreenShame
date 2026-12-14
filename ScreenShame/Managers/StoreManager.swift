@@ -26,7 +26,18 @@ final class StoreManager {
 
     /// The App Store's local price ("$3.99", "£3.99", "₦1,500"). `nil` until the product loads,
     /// so nobody sees a dollar price that isn't theirs.
-    var displayPrice: String? { product?.displayPrice }
+    var displayPrice: String? {
+        #if DEBUG
+        if let price = Self.screenshotPrice { return price }
+        #endif
+        return product?.displayPrice
+    }
+
+    #if DEBUG
+    /// Screenshot builds only (Screenshots/): show this price and leave StoreKit alone, since
+    /// the CI Simulator has no App Store account. Never set in the shipping app.
+    static var screenshotPrice: String?
+    #endif
 
     var unlockTitle: String {
         displayPrice.map { "Unlock Lifetime Shame for \($0)" } ?? "Unlock Lifetime Shame"
@@ -38,6 +49,9 @@ final class StoreManager {
 
     init() {
         isPremium = SharedStore.isPremium
+        #if DEBUG
+        if Self.screenshotPrice != nil { return }
+        #endif
         updatesTask = listenForTransactions()
         Task {
             await loadProducts()

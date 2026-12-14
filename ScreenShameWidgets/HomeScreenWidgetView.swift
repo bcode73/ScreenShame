@@ -6,7 +6,10 @@ import WidgetKit
 /// (black text) at 6h+ or once the blocker's limit is gone, so it's impossible to ignore.
 struct HomeScreenWidgetView: View {
     let entry: ShameEntry
-    @Environment(\.widgetFamily) private var family
+    /// Set only by the screenshot host, which draws widgets outside WidgetKit.
+    var familyOverride: WidgetFamily? = nil
+    @Environment(\.widgetFamily) private var environmentFamily
+    private var family: WidgetFamily { familyOverride ?? environmentFamily }
 
     var body: some View {
         content

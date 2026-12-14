@@ -1,0 +1,108 @@
+name: App Store screenshots
+
+# Builds the screenshot host (project-screenshots.yml) for a 6.9-inch iPhone Simulator,
+# opens each screen with sample data and saves a 1320 x 2868 PNG of it. Also fetches Apple's
+# official iPhone bezels so the images can be framed. Nothing here is signed or uploaded to Apple.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "Screenshots/**"
+      - "project-screenshots.yml"
+      - ".github/workflows/screenshots.yml"
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    name: Capture screenshots (Simulator)
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the screenshot project
+        run: xcodegen generate --spec project-screenshots.yml
+
+      - name: Pick a 6.9-inch iPhone
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for name in ["iPhone 17 Pro Max", "iPhone 16 Pro Max"]:
+              for runtime in sorted(devices, reverse=True):
+                  if "iOS" not in runtime:
+                      continue
+                  for device in devices[runtime]:
+                      if device["name"] == name:
+                          print(device["udid"], device["name"], runtime, file=sys.stderr)
+                          print(device["udid"])
+                          sys.exit(0)
+          sys.exit("No 6.9-inch iPhone simulator")
+          ')
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project DoomroastShots.xcodeproj \
+            -scheme DoomroastShots \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" build.log
+
+      - name: Capture
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+          BUNDLE: Com.samsec.ScreenShame.shots
+        run: |
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance dark
+          xcrun simctl status_bar "$UDID" override --time "9:41" \
+            --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 \
+            --batteryState charged --batteryLevel 100
+          xcrun simctl install "$UDID" build/dd/Build/Products/Debug-iphonesimulator/DoomroastShots.app
+          mkdir -p shots
+          for shot in reveal shield home dashboard lock personas share paywall; do
+            xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
+            xcrun simctl launch "$UDID" "$BUNDLE" -shot "$shot"
+            sleep 7
+            xcrun simctl io "$UDID" screenshot --type=png "shots/$shot.png"
+            sips -g pixelWidth -g pixelHeight "shots/$shot.png" | tail -2
+          done
+
+      - name: Fetch Apple's iPhone bezels
+        continue-on-error: true
+        run: |
+          curl -fsSL -o bezel.dmg "https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-17.dmg"
+          mkdir -p /tmp/bezel shots/bezels
+          yes | PAGER=cat hdiutil attach -nobrowse -readonly -noautoopen -mountpoint /tmp/bezel bezel.dmg > /dev/null
+          find /tmp/bezel -iname "*.png" | sed 's|/tmp/bezel/||' | sort > shots/bezels/contents.txt
+          find /tmp/bezel -iname "*Pro Max*" -iname "*.png" -exec cp {} shots/bezels/ \;
+          ls -la shots/bezels
+          hdiutil detach /tmp/bezel || true
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: |
+            shots
+            build.log
+          if-no-files-found: ignore

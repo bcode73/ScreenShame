@@ -3,7 +3,10 @@ import WidgetKit
 
 struct LockScreenWidgetView: View {
     let entry: ShameEntry
-    @Environment(\.widgetFamily) private var family
+    /// Set only by the screenshot host, which draws widgets outside WidgetKit.
+    var familyOverride: WidgetFamily? = nil
+    @Environment(\.widgetFamily) private var environmentFamily
+    private var family: WidgetFamily { familyOverride ?? environmentFamily }
 
     var body: some View {
         Group {
