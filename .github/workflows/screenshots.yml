@@ -81,9 +81,16 @@ jobs:
           for shot in reveal shield home dashboard lock personas share paywall; do
             xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
             xcrun simctl launch "$UDID" "$BUNDLE" -shot "$shot"
-            sleep 7
-            xcrun simctl io "$UDID" screenshot --type=png "shots/$shot.png"
-            sips -g pixelWidth -g pixelHeight "shots/$shot.png" | tail -2
+            sleep 10
+            # A slow runner can still be on the black launch screen (about 85 KB).
+            # Every real screen is bigger, so retake until it is.
+            for try in 1 2 3 4; do
+              xcrun simctl io "$UDID" screenshot --type=png "shots/$shot.png"
+              size=$(stat -f%z "shots/$shot.png")
+              echo "$shot: $size bytes"
+              [ "$size" -gt 110000 ] && break
+              sleep 8
+            done
           done
 
       - name: Fetch Apple's iPhone bezels
