@@ -9,6 +9,9 @@ struct ActivitySummary {
         let name: String
         let token: ApplicationToken?
         let minutes: Int
+        var bundleID: String? = nil
+        /// Listed under Screen Time's Games category.
+        var isGame: Bool = false
     }
 
     let totalMinutes: Int
@@ -21,6 +24,26 @@ struct ActivitySummary {
     var daysAveraged: Int = 0
     /// Today's running total, so the reveal can show it next to the average.
     var todayMinutes: Int = 0
+    /// First time the phone was picked up (today only).
+    var firstPickup: Date? = nil
+    /// Longest single session, in minutes.
+    var longestMinutes: Int = 0
+
+    /// What the roasts get to work with.
+    var facts: UsageFacts {
+        let top = topApps.first
+        return UsageFacts(
+            totalMinutes: totalMinutes,
+            topAppName: top?.name,
+            topAppBundleID: top?.bundleID,
+            topAppMinutes: top?.minutes ?? 0,
+            topAppIsGame: top?.isGame ?? false,
+            pickups: pickups,
+            firstPickup: firstPickup,
+            longestMinutes: longestMinutes,
+            isDailyAverage: isDailyAverage
+        )
+    }
 
     static let empty = ActivitySummary(totalMinutes: 0, pickups: 0, topApps: [], persona: .freeDefault)
 }
@@ -59,10 +82,20 @@ enum ActivityAggregator {
         SharedStore.hasOnboarded ? SharedStore.effectivePersona : SharedStore.persona
     }
 
+    private struct AppTotal {
+        var name: String
+        var token: ApplicationToken?
+        var bundleID: String?
+        var isGame: Bool
+        var seconds: TimeInterval
+    }
+
     private struct Bucket {
         var seconds: TimeInterval = 0
         var pickups = 0
-        var apps: [String: (name: String, token: ApplicationToken?, seconds: TimeInterval)] = [:]
+        var firstPickup: Date?
+        var longestSeconds: TimeInterval = 0
+        var apps: [String: AppTotal] = [:]
         /// Distinct days with any usage (an iPhone and an iPad on the same day count once).
         var days: Set<Date> = []
     }
@@ -94,14 +127,25 @@ enum ActivityAggregator {
         if segment.totalActivityDuration > 0 {
             bucket.days.insert(Calendar.current.startOfDay(for: segment.dateInterval.start))
         }
+        if let first = segment.firstPickup {
+            bucket.firstPickup = min(bucket.firstPickup ?? first, first)
+        }
+        if let longest = segment.longestActivity {
+            bucket.longestSeconds = max(bucket.longestSeconds, longest.duration)
+        }
         for await category in segment.categories {
+            let isGames = (category.category.localizedDisplayName ?? "").localizedCaseInsensitiveContains("game")
             for await app in category.applications {
                 let name = app.application.localizedDisplayName
                     ?? app.application.bundleIdentifier
                     ?? "Unknown app"
                 let key = app.application.bundleIdentifier ?? name
-                let existing = bucket.apps[key]?.seconds ?? 0
-                bucket.apps[key] = (name, app.application.token, existing + app.totalActivityDuration)
+                var total = bucket.apps[key] ?? AppTotal(
+                    name: name, token: app.application.token,
+                    bundleID: app.application.bundleIdentifier, isGame: isGames, seconds: 0
+                )
+                total.seconds += app.totalActivityDuration
+                bucket.apps[key] = total
                 bucket.pickups += app.numberOfPickups
             }
         }
@@ -113,7 +157,8 @@ enum ActivityAggregator {
             .map { key, value in
                 ActivitySummary.AppUsage(
                     id: key, name: value.name, token: value.token,
-                    minutes: Int(value.seconds / days / 60)
+                    minutes: Int(value.seconds / days / 60),
+                    bundleID: value.bundleID, isGame: value.isGame
                 )
             }
             .filter { $0.minutes > 0 }
@@ -127,7 +172,9 @@ enum ActivityAggregator {
             persona: persona,
             isDailyAverage: isAverage,
             daysAveraged: isAverage ? divisor : 0,
-            todayMinutes: todayMinutes
+            todayMinutes: todayMinutes,
+            firstPickup: isAverage ? nil : bucket.firstPickup,
+            longestMinutes: Int(bucket.longestSeconds / 60)
         )
     }
 }

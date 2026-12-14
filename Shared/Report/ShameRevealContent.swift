@@ -11,6 +11,10 @@ struct ShameRevealContent: View {
     let topAppName: String?
     let topAppMinutes: Int
     let pickups: Int
+    var topAppBundleID: String? = nil
+    var topAppIsGame: Bool = false
+    /// Longest single session, in minutes (0 = unknown).
+    var longestMinutes: Int = 0
     /// True when `minutes` is a daily average of earlier days.
     var isDailyAverage: Bool = false
     var daysAveraged: Int = 0
@@ -24,6 +28,20 @@ struct ShameRevealContent: View {
     @State private var appeared = false
 
     private var tier: UsageTier { UsageTier(minutes: minutes) }
+
+    /// Names the worst app when there is one; otherwise the style's own roast.
+    private var roast: String {
+        AppRoast.headline(UsageFacts(
+            totalMinutes: minutes,
+            topAppName: topAppName,
+            topAppBundleID: topAppBundleID,
+            topAppMinutes: topAppMinutes,
+            topAppIsGame: topAppIsGame,
+            pickups: pickups,
+            longestMinutes: longestMinutes,
+            isDailyAverage: isDailyAverage
+        ), persona: persona)
+    }
 
     private var headline: String {
         if isDailyAverage {
@@ -96,7 +114,7 @@ struct ShameRevealContent: View {
             Text("\(persona.emoji) \(persona.displayName.uppercased()) SAYS:")
                 .font(Theme.mono(10, .heavy))
                 .foregroundStyle(Theme.dim)
-            Text("“\(RoastEngine.roast(minutes: minutes, persona: persona))”")
+            Text("“\(roast)”")
                 .font(Theme.display(22))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)

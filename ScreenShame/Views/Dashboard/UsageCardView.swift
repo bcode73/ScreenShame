@@ -202,7 +202,12 @@ struct MockUsageReport: View {
             }
             SeverityMeter(tier: tier)
 
-            Text("“\(RoastEngine.roast(minutes: total, persona: persona))”")
+            Text("“\(AppRoast.headline(UsageFacts(
+                totalMinutes: total,
+                topAppName: DemoData.topApps.first?.name,
+                topAppMinutes: DemoData.topApps.first?.minutes ?? 0,
+                pickups: DemoData.pickups
+            ), persona: persona))”")
                 .font(Theme.body(17, .semibold))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)

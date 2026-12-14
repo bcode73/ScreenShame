@@ -33,7 +33,7 @@ struct TotalActivityView: View {
                 }
             }
 
-            Text("“\(RoastEngine.roast(minutes: summary.totalMinutes, persona: summary.persona))”")
+            Text("“\(AppRoast.headline(summary.facts, persona: summary.persona))”")
                 .font(Theme.body(17, .semibold))
                 .foregroundStyle(Theme.bone)
                 .lineLimit(3)
