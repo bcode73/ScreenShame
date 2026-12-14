@@ -75,7 +75,7 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time "9:41" \
             --dataNetwork wifi --wifiMode active --wifiBars 3 \
             --cellularMode active --cellularBars 4 \
-            --batteryState charged --batteryLevel 100
+            --batteryState discharging --batteryLevel 100
           xcrun simctl install "$UDID" build/dd/Build/Products/Debug-iphonesimulator/DoomroastShots.app
           mkdir -p shots
           for shot in reveal shield home dashboard lock personas share paywall; do
