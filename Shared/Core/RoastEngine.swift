@@ -91,10 +91,21 @@ enum RoastEngine {
     static func comebackTitle(attempt: Int) -> String {
         switch attempt {
         case ...2: "YOU AGAIN? GET OUT."
-        case 3: "BACK ALREADY? NO."
-        case 4: "GET OUT. SERIOUSLY."
-        case 5: "NOPE. OUT. NOW."
-        default: "ATTEMPT #\(attempt). GET OUT."
+        case 3: "BACK ALREADY? WE SAID NO."
+        case 4: "GET OUT. WE MEAN IT."
+        case 5: "STILL HERE? UNBELIEVABLE."
+        default: "ATTEMPT #\(attempt). GO AWAY."
+        }
+    }
+
+    /// What the block screen says when someone keeps coming back. Same for every style.
+    private static func comebackLine(attempt: Int) -> String {
+        switch attempt {
+        case ...2: "Brooo, you were literally just here. {app} is closed for today. Turn around and go do anything else. Anything."
+        case 3: "Back already? {app} said no the first time. And the second time. It's going to keep saying no, so you can stop asking."
+        case 4: "Get out, for real. That's attempt 4. You're begging an app to let you waste more of your own day. Put the phone down and walk away."
+        case 5: "Attempt 5 at {app} and the answer still hasn't changed. The only thing changing is how embarrassing this is getting."
+        default: "Attempt {n}. At this point your phone is using you. Close it, leave it in another room and go live a little."
         }
     }
 
@@ -119,17 +130,17 @@ enum RoastEngine {
     private static let adultShieldTitles = ["BROOOOO. NO.", "NOT THIS SITE.", "NOT TONIGHT, BRO."]
 
     private static let adultShieldLines = [
-        "Brooooo. Not this site. Not tonight. Close it.",
-        "Bro, you set a limit for a reason. This site is the reason.",
-        "Brooo. We both know why you're here. Leave.",
-        "Not this one, bro. Go drink some water and find something else to do.",
+        "Brooooo, not this site. Not tonight. You set a limit because you knew this would happen. Close it and go do literally anything else.",
+        "Bro, we both know why you're here. Your limit's done for today. Close the tab, put the phone down and go drink some water.",
+        "Brooo. You already hit your limit and you still came here. Respect the rule you made. Close it.",
+        "Not this one, bro. Whatever brought you here, it can wait till tomorrow. Close it and go to sleep.",
     ]
 
     private static let adultShieldRepeatLines = [
-        "You again? Bro. Get out. That's attempt {n}.",
-        "Attempt {n}, bro. The site isn't going anywhere. You should.",
-        "Brooooo. {n} times? Close it and put the phone face down.",
-        "Attempt {n}, bro. That's dedication. The wrong kind.",
+        "You again? Brooooo. Get out. That's attempt {n}. The site isn't going anywhere, and neither is your limit. Close it.",
+        "Attempt {n}, bro. We told you to leave and you came straight back. Put the phone face down and walk away from it.",
+        "Brooooo, {n} times? This is getting embarrassing for both of us. Close it and go do something you won't have to delete later.",
+        "Attempt {n}, bro. That's dedication. The wrong kind. Close the tab and go to sleep.",
     ]
 
     static func shieldSubtitle(
@@ -140,8 +151,9 @@ enum RoastEngine {
         date: Date = .now,
         salt: Int = 0
     ) -> String {
-        let pool = attempt > 1 ? shieldRepeatLines(for: persona) : shieldLines(for: persona)
-        let line = pick(from: pool, minutes: 0, date: date, variant: salt &+ attempt)
+        let line = attempt > 1
+            ? comebackLine(attempt: attempt)
+            : pick(from: shieldLines(for: persona), minutes: 0, date: date, variant: salt)
         let app = appName.flatMap { $0.isEmpty ? nil : $0 } ?? "this app"
         return line
             .replacingOccurrences(of: "{app}", with: app)
@@ -762,48 +774,6 @@ enum RoastEngine {
             "You chose {limit} on {app} when you were thinking clearly. Trust that person, not this one.",
             "{app} is closed. Whatever you're running from is still here. Sit with it.",
             "You've had your {limit} of {app}. Opening it again won't fix whatever this is.",
-        ]
-        }
-    }
-
-    /// The shield showing again on the same day. `{n}` is today's attempt number.
-    private static func shieldRepeatLines(for persona: Persona) -> [String] {
-        switch persona {
-        case .realist: [
-            "Attempt {n} today. Each one is a choice. This one too.",
-            "{n} tries today. {app} isn't going anywhere. Neither is the habit, unless you go.",
-        ]
-        case .dad: [
-            "Attempt {n}. What did I just say?",
-            "{n} times today. Keep it up and I'm taking the router.",
-        ]
-        case .toxicEx: [
-            "Attempt {n}. This is the most effort you've put into anything.",
-            "{n} times today. You did this with my texts too. Desperate.",
-        ]
-        case .disappointedMom: [
-            "Attempt {n}. I'm not even surprised anymore. That's the worst part.",
-            "{n} times today. I raised you better than this. I think.",
-        ]
-        case .bestFriend: [
-            "Attempt {n}. I'm not mad. I'm just never letting you forget this.",
-            "{n} tries today. Imagine trying this hard at anything else.",
-        ]
-        case .genZ: [
-            "Attempt {n}. The aura loss is actually insane.",
-            "{n} times today? This is your villain arc and you're losing.",
-        ]
-        case .boss: [
-            "Attempt {n}. This is going in your file.",
-            "{n} requests today. All rejected. Take the hint.",
-        ]
-        case .futureYou: [
-            "Attempt {n}. This is exactly the habit I never broke.",
-            "{n} times today. I hoped you'd be stronger than I was.",
-        ]
-        case .therapist: [
-            "Attempt {n}. I want you to notice that number.",
-            "{n} tries today. That's a reflex now. Reflexes can be unlearned.",
         ]
         }
     }
