@@ -127,11 +127,12 @@ private struct HomeShot: View {
         ZStack {
             Wallpaper()
             VStack(spacing: 26) {
+                Spacer()
                 HomeWidget(family: .systemLarge, size: CGSize(width: 364, height: 382))
                 HomeWidget(family: .systemMedium, size: CGSize(width: 364, height: 170))
                 Spacer()
+                Spacer()
             }
-            .padding(.top, 30)
         }
     }
 }

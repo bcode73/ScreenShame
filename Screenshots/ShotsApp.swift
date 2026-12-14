@@ -80,6 +80,7 @@ enum Shot: String, CaseIterable {
         SharedStore.adultFilterEnabled = true
         SharedStore.adultFilterOffAt = nil
         StoreManager.screenshotPrice = "$3.99"
+        UsageCardView.hidesSampleTag = true
     }
 }
 
@@ -88,14 +89,14 @@ enum Shot: String, CaseIterable {
 enum ShotData {
     static let persona: Persona = .toxicEx
     static let minutes = 438 // 7h 18m
-    static let guessMinutes = 120
+    static let guessMinutes = 150
     static let topApp = "TikTok"
     static let topAppMinutes = 151
 
     static var entry: ShameEntry {
         ShameEntry(
             date: .now, minutes: minutes, persona: persona,
-            isPremium: true, isDemo: true, isTracking: true,
+            isPremium: true, isDemo: false, isTracking: true,
             isAutoTracking: true, limitMinutes: 120
         )
     }

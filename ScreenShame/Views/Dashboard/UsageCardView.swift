@@ -24,6 +24,19 @@ struct UsageCardView: View {
         return DeviceActivityFilter(segment: .daily(during: interval), users: .all, devices: .init([.iPhone, .iPad]))
     }
 
+    private var showsSampleTag: Bool {
+        #if DEBUG
+        return isDemo && !Self.hidesSampleTag
+        #else
+        return isDemo
+        #endif
+    }
+
+    #if DEBUG
+    /// Screenshot builds only (Screenshots/): the sample numbers stand in for a real day there.
+    static var hidesSampleTag = false
+    #endif
+
     var body: some View {
         @Bindable var screenTime = screenTime
 
@@ -31,7 +44,7 @@ struct UsageCardView: View {
             HStack {
                 SectionLabel(text: "Today")
                 Spacer()
-                if isDemo { BrutalTag(text: "Sample data") }
+                if showsSampleTag { BrutalTag(text: "Sample data") }
             }
 
             if isDemo {
