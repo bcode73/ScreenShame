@@ -353,10 +353,12 @@ enum AppRoast {
     /// Lines for time on adult sites. They never name the site: the roast is on screen when
     /// people open the app and in their screenshots.
     static let adultLines = [
-        "{adultTime} on a site you'd never show your mom. The adult filter is one tap away.",
-        "{adultTime} on a site we're not going to name. You know the one. Turn on the adult filter.",
-        "{adultTime} on websites you'd clear from your history. The adult filter can stop the next one.",
-        "{adultTime} on a site you'd lock your phone for if someone walked in. Adult filter. Below. Now.",
+        "Brooooo, it's already {adultTime} on that site. You should leave now. Nobody wants you there.",
+        "Bro. {adultTime} on that site. Close the tab. Close all of them.",
+        "{adultTime} on that site, bro? We saw. We're not saying anything. Just leave.",
+        "Brooo. {adultTime}. On that site. Go drink some water and rethink everything.",
+        "{adultTime} on that site, bro. Even your phone feels weird about it.",
+        "Brooo, {adultTime} on that site. There's a filter for this. Just saying.",
     ]
 
     /// Detection only. Domains matched here are never shown anywhere.
