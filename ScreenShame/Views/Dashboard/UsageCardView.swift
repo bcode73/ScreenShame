@@ -184,6 +184,14 @@ struct MockUsageReport: View {
 
     private var total: Int { DemoData.totalMinutes }
     private var tier: UsageTier { UsageTier(minutes: total) }
+    private var roast: String {
+        AppRoast.headline(UsageFacts(
+            totalMinutes: total,
+            topAppName: DemoData.topApps.first?.name,
+            topAppMinutes: DemoData.topApps.first?.minutes ?? 0,
+            pickups: DemoData.pickups
+        ), persona: persona)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -202,12 +210,7 @@ struct MockUsageReport: View {
             }
             SeverityMeter(tier: tier)
 
-            Text("“\(AppRoast.headline(UsageFacts(
-                totalMinutes: total,
-                topAppName: DemoData.topApps.first?.name,
-                topAppMinutes: DemoData.topApps.first?.minutes ?? 0,
-                pickups: DemoData.pickups
-            ), persona: persona))”")
+            Text("“\(roast)”")
                 .font(Theme.body(17, .semibold))
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)
