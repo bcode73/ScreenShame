@@ -130,7 +130,7 @@ enum AppRoast {
             let id = (bundleID ?? "").lowercased()
             let name = name.lowercased()
             if let match = Kind.allCases.first(where: { kind in
-                kind.bundlePrefixes.contains { !id.isEmpty && id.hasPrefix($0) } || kind.names.contains(name)
+                kind.bundlePrefixes.contains { Kind.matches(id, $0) } || kind.names.contains(name)
             }) {
                 self = match
             } else if isGame {
@@ -138,6 +138,13 @@ enum AppRoast {
             } else {
                 return nil
             }
+        }
+
+        /// An entry ending in "." matches every app under it ("com.netflix."). Any other entry
+        /// matches that exact ID or IDs under it, so YouTube Music and YouTube Kids aren't YouTube.
+        private static func matches(_ id: String, _ entry: String) -> Bool {
+            guard !id.isEmpty else { return false }
+            return entry.hasSuffix(".") ? id.hasPrefix(entry) : (id == entry || id.hasPrefix(entry + "."))
         }
 
         var bundlePrefixes: [String] {
@@ -399,8 +406,9 @@ enum AppRoast {
         if let every = minutesBetweenPickups(facts, date: date), facts.pickups >= 40, every <= 20 {
             pool += pickupLines
         }
+        // An early-morning first pickup. One after midnight is still last night, not morning.
         if !facts.isDailyAverage, let first = facts.firstPickup,
-           Calendar.current.component(.hour, from: first) < 9 {
+           (4..<9).contains(Calendar.current.component(.hour, from: first)) {
             pool += firstPickupLines
         }
         if facts.longestMinutes >= 45 {

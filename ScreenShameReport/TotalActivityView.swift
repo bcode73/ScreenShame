@@ -36,7 +36,7 @@ struct TotalActivityView: View {
             Text("“\(AppRoast.headline(summary.facts, persona: summary.persona))”")
                 .font(Theme.body(17, .semibold))
                 .foregroundStyle(Theme.bone)
-                .lineLimit(3)
+                .lineLimit(4)
                 .minimumScaleFactor(0.85)
                 .padding(.vertical, 4)
 

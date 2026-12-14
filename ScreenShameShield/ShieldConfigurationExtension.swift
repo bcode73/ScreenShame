@@ -16,12 +16,15 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     }
 
     override func configuration(shielding webDomain: WebDomain) -> ShieldConfiguration {
-        makeConfiguration(targetName: webDomain.domain, isAdult: AppRoast.isAdultDomain(webDomain.domain ?? ""))
+        makeConfiguration(
+            targetName: webDomain.domain.map(AppRoast.Kind.displayDomain),
+            isAdult: AppRoast.isAdultDomain(webDomain.domain ?? "")
+        )
     }
 
     override func configuration(shielding webDomain: WebDomain, in category: ActivityCategory) -> ShieldConfiguration {
         makeConfiguration(
-            targetName: webDomain.domain ?? category.localizedDisplayName,
+            targetName: webDomain.domain.map(AppRoast.Kind.displayDomain) ?? category.localizedDisplayName,
             isAdult: AppRoast.isAdultDomain(webDomain.domain ?? "")
         )
     }
