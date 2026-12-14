@@ -31,9 +31,10 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     /// `isAdult`: an adult site. It gets its own casual lines that never name the site.
     private func makeConfiguration(targetName: String?, isAdult: Bool = false) -> ShieldConfiguration {
         let persona = SharedStore.effectivePersona
-        // Every "Close App" tap is counted by the ShieldAction extension, so the roast
-        // escalates each time the user comes back to a blocked app on the same day.
-        let attempt = SharedStore.grassTouches() + 1
+        // The roast escalates each time the user comes back to something blocked on the
+        // same day. Close taps are counted by the ShieldAction extension; every appearance
+        // of this screen is counted here, so swiping home and reopening the app counts too.
+        let attempt = max(SharedStore.grassTouches() + 1, SharedStore.recordShieldView())
         // Vary the lines per app so repeated attempts don't feel canned.
         let salt = abs((targetName ?? "").hashValue % 97)
         let title = isAdult

@@ -212,6 +212,27 @@ enum SharedStore {
         dailyValue(valueKey: SharedKeys.grassTouches, dayKey: SharedKeys.grassDay, on: date)
     }
 
+    /// Counts how many times the block screen has come up today, so swiping home and
+    /// reopening a blocked app escalates the same way tapping Close does. iOS can ask for
+    /// the shield more than once for a single appearance, so calls that land within a few
+    /// seconds of the last counted one are treated as the same appearance.
+    @discardableResult
+    static func recordShieldView(at date: Date = .now) -> Int {
+        let current = shieldViews(on: date)
+        let last = defaults.double(forKey: SharedKeys.lastShieldViewAt)
+        if current > 0, last > 0, date.timeIntervalSince1970 - last < 12 {
+            return current
+        }
+        defaults.set(dayKey(for: date), forKey: SharedKeys.shieldViewsDay)
+        defaults.set(current + 1, forKey: SharedKeys.shieldViews)
+        defaults.set(date.timeIntervalSince1970, forKey: SharedKeys.lastShieldViewAt)
+        return current + 1
+    }
+
+    static func shieldViews(on date: Date = .now) -> Int {
+        dailyValue(valueKey: SharedKeys.shieldViews, dayKey: SharedKeys.shieldViewsDay, on: date)
+    }
+
     static func markLimitHit(at date: Date = .now) {
         defaults.set(dayKey(for: date), forKey: SharedKeys.limitHitDay)
     }
