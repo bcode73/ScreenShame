@@ -67,6 +67,7 @@ enum Shot: String, CaseIterable {
     }
 
     /// Sample state, written before any manager reads it.
+    @MainActor
     func prepare() {
         SharedStore.hasOnboarded = true
         SharedStore.isDemoMode = true
