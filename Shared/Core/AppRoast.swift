@@ -13,11 +13,16 @@ struct UsageFacts {
     var pickups: Int = 0
     var firstPickup: Date? = nil
     var longestMinutes: Int = 0
+    /// Busiest website from the safe list in `AppRoast.Kind` (Safari reports sites to Screen Time).
+    var topSiteDomain: String? = nil
+    var topSiteMinutes: Int = 0
     /// The numbers are a daily average of earlier days (onboarding reveal), not today.
     var isDailyAverage: Bool = false
 }
 
-/// Roasts that name the app that ate the day, plus a few built on pickups and sessions.
+/// Roasts that name the app or website that ate the day, plus a few built on pickups and sessions.
+/// Websites are only named when they're on a fixed list of common sites, so a roast can never
+/// name an adult, medical or gambling site.
 /// The style picked in the app still voices widgets, the block screen and notifications.
 ///
 /// Placeholders: `{app}` app name, `{appTime}` time in it, `{pickups}`, `{every}` minutes
@@ -27,28 +32,91 @@ enum AppRoast {
     /// The report's headline roast. Falls back to the style's roast when no app stands out.
     static func headline(_ facts: UsageFacts, persona: Persona, date: Date = .now, variant: Int = 0) -> String {
         // A missing name comes back as the bundle ID or "Unknown app": never roast with those.
-        guard let name = facts.topAppName?.trimmingCharacters(in: .whitespaces), !name.isEmpty,
-              name != "Unknown app", !(name.contains(".") && !name.contains(" ")),
-              facts.topAppMinutes >= 10 else {
+        let appName = facts.topAppName?.trimmingCharacters(in: .whitespaces) ?? ""
+        let appUsable = !appName.isEmpty && appName != "Unknown app"
+            && !(appName.contains(".") && !appName.contains(" ")) && facts.topAppMinutes >= 10
+        let appKind = appUsable ? Kind(bundleID: facts.topAppBundleID, name: appName, isGame: facts.topAppIsGame) : nil
+
+        let site = facts.topSiteDomain.map(Kind.displayDomain)
+        let siteKind = site.flatMap { Kind(siteDomain: $0) }
+        let siteUsable = siteKind != nil && facts.topSiteMinutes >= 10
+
+        var main: [String] = []
+        var extra = dataLines(facts, date: date).map { fill($0, facts: facts, name: appName, minutes: facts.topAppMinutes, date: date) }
+        let siteLines = siteKind.map { (lines[$0] ?? []).map { fill($0, facts: facts, name: site ?? "", minutes: facts.topSiteMinutes, date: date) } } ?? []
+
+        if siteUsable, !appUsable || appKind == .browser {
+            // The browser was the top "app": roast the site it was actually on.
+            main = siteLines
+        } else if appUsable {
+            main = (appKind.flatMap { lines[$0] } ?? generic)
+                .map { fill($0, facts: facts, name: appName, minutes: facts.topAppMinutes, date: date) }
+            if siteUsable, facts.topSiteMinutes >= 20 { extra += siteLines }
+        }
+        guard !main.isEmpty else {
             return RoastEngine.roast(minutes: facts.totalMinutes, persona: persona, date: date, variant: variant)
         }
-        let kind = Kind(bundleID: facts.topAppBundleID, name: name, isGame: facts.topAppIsGame)
-        let appLines = kind.map { lines[$0] ?? generic } ?? generic
-        let extra = dataLines(facts, date: date)
 
         let day = Calendar.current.ordinality(of: .day, in: .year, for: date) ?? 1
         let seed = abs(day &* 31 &+ (facts.totalMinutes / 30) &* 7 &+ variant)
-        // Mostly about the app; every third pick uses pickups or sessions when they're bad enough.
-        let pool = (!extra.isEmpty && seed % 3 == 2) ? extra : appLines
-        let line = pool[seed % pool.count]
-        return fill(line, facts: facts, appName: name, date: date)
+        // Mostly about the top app; every third pick uses a busy site, pickups or sessions.
+        let pool = (!extra.isEmpty && seed % 3 == 2) ? extra : main
+        return pool[seed % pool.count]
     }
 
     // MARK: - Apps
 
     enum Kind: CaseIterable {
         case tiktok, instagram, youtube, x, snapchat, reddit, streaming, messaging, facebook,
-             threads, pinterest, discord, twitch, dating, games, browser, linkedin, shopping
+             threads, pinterest, discord, twitch, dating, games, browser, linkedin, shopping,
+             wikipedia, news, ai
+
+        /// Matches a website against the safe list. Anything not on it is never named.
+        init?(siteDomain: String) {
+            let domain = Kind.displayDomain(siteDomain)
+            guard let match = Kind.allCases.first(where: { kind in
+                kind.domains.contains { domain == $0 || domain.hasSuffix("." + $0) }
+            }) else { return nil }
+            self = match
+        }
+
+        /// "www.youtube.com" → "youtube.com".
+        static func displayDomain(_ domain: String) -> String {
+            var d = domain.lowercased().trimmingCharacters(in: .whitespaces)
+            for prefix in ["www.", "m.", "mobile."] where d.hasPrefix(prefix) {
+                d.removeFirst(prefix.count)
+            }
+            return d
+        }
+
+        /// Websites on the safe list, by kind.
+        var domains: [String] {
+            switch self {
+            case .tiktok: ["tiktok.com"]
+            case .instagram: ["instagram.com"]
+            case .youtube: ["youtube.com", "youtu.be"]
+            case .x: ["x.com", "twitter.com"]
+            case .snapchat: ["snapchat.com"]
+            case .reddit: ["reddit.com"]
+            case .streaming: ["netflix.com", "disneyplus.com", "primevideo.com", "max.com", "hulu.com"]
+            case .messaging: ["web.whatsapp.com", "messenger.com", "web.telegram.org"]
+            case .facebook: ["facebook.com"]
+            case .threads: ["threads.net", "threads.com"]
+            case .pinterest: ["pinterest.com", "pinterest.co.uk"]
+            case .discord: ["discord.com"]
+            case .twitch: ["twitch.tv"]
+            case .dating: []
+            case .games: []
+            case .browser: []
+            case .linkedin: ["linkedin.com"]
+            case .shopping: ["amazon.com", "amazon.co.uk", "ebay.com", "ebay.co.uk", "etsy.com", "temu.com", "shein.com"]
+            case .wikipedia: ["wikipedia.org"]
+            case .news: ["bbc.co.uk", "bbc.com", "cnn.com", "nytimes.com", "theguardian.com", "dailymail.co.uk",
+                         "foxnews.com", "nbcnews.com", "washingtonpost.com", "news.google.com", "apnews.com",
+                         "news.sky.com", "reuters.com", "buzzfeed.com"]
+            case .ai: ["chatgpt.com", "chat.openai.com", "gemini.google.com", "perplexity.ai", "character.ai"]
+            }
+        }
 
         init?(bundleID: String?, name: String, isGame: Bool) {
             let id = (bundleID ?? "").lowercased()
@@ -84,6 +152,9 @@ enum AppRoast {
             case .browser: ["com.apple.mobilesafari", "com.google.chrome.ios", "org.mozilla.ios.", "com.brave.ios."]
             case .linkedin: ["com.linkedin."]
             case .shopping: ["com.amazon.amazon", "com.einnovation.temu", "zzkko.com.", "com.ebay."]
+            case .wikipedia: ["org.wikimedia."]
+            case .news: ["com.apple.news", "uk.co.bbc.news", "bbc.newsuk", "co.uk.guardian", "com.guardian.", "com.nytimes.", "com.cnn."]
+            case .ai: ["com.openai.chat", "com.google.gemini", "ai.perplexity.", "ai.character."]
             }
         }
 
@@ -107,6 +178,9 @@ enum AppRoast {
             case .browser: ["safari", "chrome", "firefox", "brave"]
             case .linkedin: ["linkedin"]
             case .shopping: ["amazon", "temu", "shein", "ebay"]
+            case .wikipedia: ["wikipedia"]
+            case .news: ["news", "bbc news", "the guardian", "the new york times", "cnn"]
+            case .ai: ["chatgpt", "gemini", "perplexity", "character.ai"]
             }
         }
     }
@@ -246,6 +320,24 @@ enum AppRoast {
             "{appTime} on {app}, comparing 30 versions of the same phone case.",
             "{appTime} on {app}. Your cart has more going on than your calendar.",
         ],
+        .wikipedia: [
+            "{appTime} on Wikipedia. Started at toasters, ended at the fall of Rome. Still no plans.",
+            "{appTime} on Wikipedia, the most educated way to waste a whole day.",
+            "{appTime} on Wikipedia. Expert on a 14th-century war. Clueless about your own deadlines.",
+            "{appTime} on Wikipedia, 60 links deep. None of them were your job.",
+        ],
+        .news: [
+            "{appTime} on {app}. Very informed about a world you never go out in.",
+            "{appTime} on {app}. Refreshing won't change the news. Logging off might change you.",
+            "{appTime} on {app}. Every headline read. Zero articles finished.",
+            "{appTime} on {app}, stressing about things you can't fix and ignoring the ones you can.",
+        ],
+        .ai: [
+            "{appTime} on {app} asking a robot to think for you. It's doing great. You're not.",
+            "{appTime} on {app}. You talk to a chatbot more than you talk to your family.",
+            "{appTime} on {app}. The robot is getting smarter. Guess who isn't.",
+            "{appTime} on {app}. Even the AI would tell you to log off. Go on, ask it.",
+        ],
     ]
 
     // MARK: - Pickups and sessions
@@ -297,10 +389,10 @@ enum AppRoast {
         return max(1, Int((awake / Double(facts.pickups)).rounded()))
     }
 
-    private static func fill(_ line: String, facts: UsageFacts, appName: String, date: Date) -> String {
+    private static func fill(_ line: String, facts: UsageFacts, name: String, minutes: Int, date: Date) -> String {
         var out = line
-            .replacingOccurrences(of: "{app}", with: appName)
-            .replacingOccurrences(of: "{appTime}", with: ShameTime.format(facts.topAppMinutes))
+            .replacingOccurrences(of: "{app}", with: name)
+            .replacingOccurrences(of: "{appTime}", with: ShameTime.format(minutes))
             .replacingOccurrences(of: "{pickups}", with: "\(facts.pickups)")
             .replacingOccurrences(of: "{longest}", with: ShameTime.format(facts.longestMinutes))
         if let every = minutesBetweenPickups(facts, date: date) {

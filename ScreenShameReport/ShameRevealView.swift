@@ -14,6 +14,8 @@ struct ShameRevealView: View {
             topAppBundleID: summary.topApps.first?.bundleID,
             topAppIsGame: summary.topApps.first?.isGame ?? false,
             longestMinutes: summary.longestMinutes,
+            topSiteDomain: summary.topSiteDomain,
+            topSiteMinutes: summary.topSiteMinutes,
             isDailyAverage: summary.isDailyAverage,
             daysAveraged: summary.daysAveraged,
             todayMinutes: summary.todayMinutes,

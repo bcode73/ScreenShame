@@ -15,6 +15,8 @@ struct ShameRevealContent: View {
     var topAppIsGame: Bool = false
     /// Longest single session, in minutes (0 = unknown).
     var longestMinutes: Int = 0
+    var topSiteDomain: String? = nil
+    var topSiteMinutes: Int = 0
     /// True when `minutes` is a daily average of earlier days.
     var isDailyAverage: Bool = false
     var daysAveraged: Int = 0
@@ -39,6 +41,8 @@ struct ShameRevealContent: View {
             topAppIsGame: topAppIsGame,
             pickups: pickups,
             longestMinutes: longestMinutes,
+            topSiteDomain: topSiteDomain,
+            topSiteMinutes: topSiteMinutes,
             isDailyAverage: isDailyAverage
         ), persona: persona)
     }

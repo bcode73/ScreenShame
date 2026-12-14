@@ -28,6 +28,9 @@ struct ActivitySummary {
     var firstPickup: Date? = nil
     /// Longest single session, in minutes.
     var longestMinutes: Int = 0
+    /// Busiest website on the roast safe list (Safari reports sites to Screen Time).
+    var topSiteDomain: String? = nil
+    var topSiteMinutes: Int = 0
 
     /// What the roasts get to work with.
     var facts: UsageFacts {
@@ -41,6 +44,8 @@ struct ActivitySummary {
             pickups: pickups,
             firstPickup: firstPickup,
             longestMinutes: longestMinutes,
+            topSiteDomain: topSiteDomain,
+            topSiteMinutes: topSiteMinutes,
             isDailyAverage: isDailyAverage
         )
     }
@@ -96,6 +101,8 @@ enum ActivityAggregator {
         var firstPickup: Date?
         var longestSeconds: TimeInterval = 0
         var apps: [String: AppTotal] = [:]
+        /// Seconds per website, keyed by domain without "www.".
+        var sites: [String: TimeInterval] = [:]
         /// Distinct days with any usage (an iPhone and an iPad on the same day count once).
         var days: Set<Date> = []
     }
@@ -148,6 +155,10 @@ enum ActivityAggregator {
                 bucket.apps[key] = total
                 bucket.pickups += app.numberOfPickups
             }
+            for await site in category.webDomains {
+                guard let domain = site.webDomain.domain, !domain.isEmpty else { continue }
+                bucket.sites[AppRoast.Kind.displayDomain(domain), default: 0] += site.totalActivityDuration
+            }
         }
     }
 
@@ -165,6 +176,11 @@ enum ActivityAggregator {
             .sorted { $0.minutes > $1.minutes }
             .prefix(5)
 
+        // Only sites on the safe list can be named in a roast.
+        let topSite = bucket.sites
+            .filter { AppRoast.Kind(siteDomain: $0.key) != nil }
+            .max { $0.value < $1.value }
+
         return ActivitySummary(
             totalMinutes: Int(bucket.seconds / days / 60),
             pickups: Int((Double(bucket.pickups) / days).rounded()),
@@ -174,7 +190,9 @@ enum ActivityAggregator {
             daysAveraged: isAverage ? divisor : 0,
             todayMinutes: todayMinutes,
             firstPickup: isAverage ? nil : bucket.firstPickup,
-            longestMinutes: Int(bucket.longestSeconds / 60)
+            longestMinutes: Int(bucket.longestSeconds / 60),
+            topSiteDomain: topSite?.key,
+            topSiteMinutes: Int((topSite?.value ?? 0) / days / 60)
         )
     }
 }
