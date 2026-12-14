@@ -2,18 +2,18 @@ import Foundation
 
 /// Formatting helpers for durations shown across every surface.
 enum ShameTime {
-    /// `402` → `"6h 42m"`, `45` → `"45m"`.
+    /// `402` → `"6h 42m"`, `45` → `"45m"`, `180` → `"3h"` (never "3h 0m").
     static func format(_ minutes: Int) -> String {
         let m = max(0, minutes)
         let hours = m / 60
         let rest = m % 60
-        return hours == 0 ? "\(rest)m" : "\(hours)h \(rest)m"
+        if hours == 0 { return "\(rest)m" }
+        return rest == 0 ? "\(hours)h" : "\(hours)h \(rest)m"
     }
 
-    /// `60` → `"1h"`, `90` → `"1h 30m"`, `30` → `"30m"`.
+    /// `60` → `"1h"`, `90` → `"1h 30m"`, `30` → `"30m"`. Same as `format` now.
     static func formatLimit(_ minutes: Int) -> String {
-        if minutes >= 60, minutes % 60 == 0 { return "\(minutes / 60)h" }
-        return format(minutes)
+        format(minutes)
     }
 
     /// Days per year lost at this daily rate, e.g. 402 min/day → 102 days.
