@@ -82,9 +82,55 @@ enum RoastEngine {
     /// Escalation on the block screen. `attempt` is today's attempt number, starting at 1;
     /// the ShieldAction extension counts every "Close App" tap, so the caller passes taps + 1.
     static func shieldTitle(persona: Persona, date: Date = .now, salt: Int = 0, attempt: Int = 1) -> String {
-        if attempt >= 6 { return "ATTEMPT #\(attempt). SERIOUSLY?" }
+        if attempt >= 2 { return comebackTitle(attempt: attempt) }
         return pick(from: shieldTitles(for: persona), minutes: 0, date: date, variant: salt &+ attempt)
     }
+
+    /// Coming back to something already blocked today: the same words whatever the style,
+    /// getting blunter each time.
+    static func comebackTitle(attempt: Int) -> String {
+        switch attempt {
+        case ...2: "YOU AGAIN? GET OUT."
+        case 3: "BACK ALREADY? NO."
+        case 4: "GET OUT. SERIOUSLY."
+        case 5: "NOPE. OUT. NOW."
+        default: "ATTEMPT #\(attempt). GET OUT."
+        }
+    }
+
+    // MARK: Adult sites on the block screen
+
+    /// Used when the blocked site is an adult site. Never names it: they're already on it.
+    static func adultShieldTitle(attempt: Int, salt: Int = 0, date: Date = .now) -> String {
+        if attempt >= 2 { return comebackTitle(attempt: attempt) }
+        return pick(from: adultShieldTitles, minutes: 0, date: date, variant: salt)
+    }
+
+    static func adultShieldSubtitle(attempt: Int, salt: Int = 0, date: Date = .now) -> String {
+        let pool = attempt > 1 ? adultShieldRepeatLines : adultShieldLines
+        return pick(from: pool, minutes: 0, date: date, variant: salt &+ attempt)
+            .replacingOccurrences(of: "{n}", with: "\(attempt)")
+    }
+
+    static func adultShieldButton(attempt: Int) -> String {
+        attempt <= 1 ? "Close It, Bro" : shieldButton(attempt: attempt)
+    }
+
+    private static let adultShieldTitles = ["BROOOOO. NO.", "NOT THIS SITE.", "NOT TONIGHT, BRO."]
+
+    private static let adultShieldLines = [
+        "Brooooo. Not this site. Not tonight. Close it.",
+        "Bro, you set a limit for a reason. This site is the reason.",
+        "Brooo. We both know why you're here. Leave.",
+        "Not this one, bro. Go drink some water and find something else to do.",
+    ]
+
+    private static let adultShieldRepeatLines = [
+        "You again? Bro. Get out. That's attempt {n}.",
+        "Attempt {n}, bro. The site isn't going anywhere. You should.",
+        "Brooooo. {n} times? Close it and put the phone face down.",
+        "Attempt {n}, bro. That's dedication. The wrong kind.",
+    ]
 
     static func shieldSubtitle(
         persona: Persona,

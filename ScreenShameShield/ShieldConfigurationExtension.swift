@@ -16,30 +16,39 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     }
 
     override func configuration(shielding webDomain: WebDomain) -> ShieldConfiguration {
-        makeConfiguration(targetName: webDomain.domain)
+        makeConfiguration(targetName: webDomain.domain, isAdult: AppRoast.isAdultDomain(webDomain.domain ?? ""))
     }
 
     override func configuration(shielding webDomain: WebDomain, in category: ActivityCategory) -> ShieldConfiguration {
-        makeConfiguration(targetName: webDomain.domain ?? category.localizedDisplayName)
+        makeConfiguration(
+            targetName: webDomain.domain ?? category.localizedDisplayName,
+            isAdult: AppRoast.isAdultDomain(webDomain.domain ?? "")
+        )
     }
 
     // MARK: - Builder
 
-    private func makeConfiguration(targetName: String?) -> ShieldConfiguration {
+    /// `isAdult`: an adult site. It gets its own casual lines that never name the site.
+    private func makeConfiguration(targetName: String?, isAdult: Bool = false) -> ShieldConfiguration {
         let persona = SharedStore.effectivePersona
         // Every "Close App" tap is counted by the ShieldAction extension, so the roast
         // escalates each time the user comes back to a blocked app on the same day.
         let attempt = SharedStore.grassTouches() + 1
         // Vary the lines per app so repeated attempts don't feel canned.
         let salt = abs((targetName ?? "").hashValue % 97)
-        let title = RoastEngine.shieldTitle(persona: persona, salt: salt, attempt: attempt)
-        let subtitle = RoastEngine.shieldSubtitle(
-            persona: persona,
-            limitMinutes: SharedStore.dailyLimitMinutes,
-            appName: targetName,
-            attempt: attempt,
-            salt: salt
-        )
+        let title = isAdult
+            ? RoastEngine.adultShieldTitle(attempt: attempt, salt: salt)
+            : RoastEngine.shieldTitle(persona: persona, salt: salt, attempt: attempt)
+        let subtitle = isAdult
+            ? RoastEngine.adultShieldSubtitle(attempt: attempt, salt: salt)
+            : RoastEngine.shieldSubtitle(
+                persona: persona,
+                limitMinutes: SharedStore.dailyLimitMinutes,
+                appName: targetName,
+                attempt: attempt,
+                salt: salt
+            )
+        let button = isAdult ? RoastEngine.adultShieldButton(attempt: attempt) : RoastEngine.shieldButton(attempt: attempt)
 
         return ShieldConfiguration(
             // No blur: a blur over black renders as grey. The design calls for pure #000000.
@@ -48,7 +57,7 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             icon: warningIcon,
             title: ShieldConfiguration.Label(text: title, color: attempt > 1 ? Theme.UIColors.alarm : Theme.UIColors.bone),
             subtitle: ShieldConfiguration.Label(text: subtitle, color: Theme.UIColors.bone),
-            primaryButtonLabel: ShieldConfiguration.Label(text: RoastEngine.shieldButton(attempt: attempt), color: Theme.UIColors.bone),
+            primaryButtonLabel: ShieldConfiguration.Label(text: button, color: Theme.UIColors.bone),
             primaryButtonBackgroundColor: Theme.UIColors.alarm,
             secondaryButtonLabel: nil
         )
