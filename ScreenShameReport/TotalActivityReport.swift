@@ -31,6 +31,8 @@ struct ActivitySummary {
     /// Busiest website on the roast safe list (Safari reports sites to Screen Time).
     var topSiteDomain: String? = nil
     var topSiteMinutes: Int = 0
+    /// Time on adult sites (never named).
+    var adultMinutes: Int = 0
 
     /// What the roasts get to work with.
     var facts: UsageFacts {
@@ -46,6 +48,8 @@ struct ActivitySummary {
             longestMinutes: longestMinutes,
             topSiteDomain: topSiteDomain,
             topSiteMinutes: topSiteMinutes,
+            // Only worth a roast while the filter is off; with it on, Safari blocks those sites.
+            adultMinutes: SharedStore.adultFilterEnabled ? 0 : adultMinutes,
             isDailyAverage: isDailyAverage
         )
     }
@@ -103,6 +107,7 @@ enum ActivityAggregator {
         var apps: [String: AppTotal] = [:]
         /// Seconds per website, keyed by domain without "www.".
         var sites: [String: TimeInterval] = [:]
+        var adultSeconds: TimeInterval = 0
         /// Distinct days with any usage (an iPhone and an iPad on the same day count once).
         var days: Set<Date> = []
     }
@@ -157,7 +162,11 @@ enum ActivityAggregator {
             }
             for await site in category.webDomains {
                 guard let domain = site.webDomain.domain, !domain.isEmpty else { continue }
-                bucket.sites[AppRoast.Kind.displayDomain(domain), default: 0] += site.totalActivityDuration
+                if AppRoast.isAdultDomain(domain) {
+                    bucket.adultSeconds += site.totalActivityDuration
+                } else {
+                    bucket.sites[AppRoast.Kind.displayDomain(domain), default: 0] += site.totalActivityDuration
+                }
             }
         }
     }
@@ -192,7 +201,8 @@ enum ActivityAggregator {
             firstPickup: isAverage ? nil : bucket.firstPickup,
             longestMinutes: Int(bucket.longestSeconds / 60),
             topSiteDomain: topSite?.key,
-            topSiteMinutes: Int((topSite?.value ?? 0) / days / 60)
+            topSiteMinutes: Int((topSite?.value ?? 0) / days / 60),
+            adultMinutes: Int(bucket.adultSeconds / days / 60)
         )
     }
 }

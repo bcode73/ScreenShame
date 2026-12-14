@@ -16,6 +16,8 @@ struct UsageFacts {
     /// Busiest website from the safe list in `AppRoast.Kind` (Safari reports sites to Screen Time).
     var topSiteDomain: String? = nil
     var topSiteMinutes: Int = 0
+    /// Time on adult sites. Never named; only set on the dashboard while the adult filter is off.
+    var adultMinutes: Int = 0
     /// The numbers are a daily average of earlier days (onboarding reveal), not today.
     var isDailyAverage: Bool = false
 }
@@ -59,7 +61,13 @@ enum AppRoast {
 
         let day = Calendar.current.ordinality(of: .day, in: .year, for: date) ?? 1
         let seed = abs(day &* 31 &+ (facts.totalMinutes / 30) &* 7 &+ variant)
-        // Mostly about the top app; every third pick uses a busy site, pickups or sessions.
+        // Adult-site time gets one pick in three, without naming the site, and points at the
+        // filter. Otherwise mostly the top app, with every third pick on a busy site, pickups
+        // or sessions.
+        if facts.adultMinutes >= 10, seed % 3 == 1 {
+            let line = adultLines[seed % adultLines.count]
+            return line.replacingOccurrences(of: "{adultTime}", with: ShameTime.format(facts.adultMinutes))
+        }
         let pool = (!extra.isEmpty && seed % 3 == 2) ? extra : main
         return pool[seed % pool.count]
     }
@@ -339,6 +347,29 @@ enum AppRoast {
             "{appTime} on {app}. Even the AI would tell you to log off. Go on, ask it.",
         ],
     ]
+
+    // MARK: - Adult sites
+
+    /// Lines for time on adult sites. They never name the site: the roast is on screen when
+    /// people open the app and in their screenshots.
+    static let adultLines = [
+        "{adultTime} on a site you'd never show your mom. The adult filter is one tap away.",
+        "{adultTime} on a site we're not going to name. You know the one. Turn on the adult filter.",
+        "{adultTime} on websites you'd clear from your history. The adult filter can stop the next one.",
+        "{adultTime} on a site you'd lock your phone for if someone walked in. Adult filter. Below. Now.",
+    ]
+
+    /// Detection only. Domains matched here are never shown anywhere.
+    private static let adultMarkers = [
+        "porn", "xxx", "xvideos", "xnxx", "xhamster", "onlyfans", "chaturbate", "stripchat",
+        "spankbang", "redtube", "hentai", "brazzers", "bongacams", "camsoda", "myfreecams",
+        "eporner", "beeg.com", "tube8",
+    ]
+
+    static func isAdultDomain(_ domain: String) -> Bool {
+        let d = Kind.displayDomain(domain)
+        return adultMarkers.contains { d.contains($0) }
+    }
 
     // MARK: - Pickups and sessions
 
