@@ -2,7 +2,7 @@ import ManagedSettings
 import WidgetKit
 
 /// Handles taps on the custom Shield's buttons.
-/// "Close App & Get a Life" closes the shielded app and bumps the daily grass counter.
+/// "Close App & Touch Grass" closes the shielded app and bumps the daily grass counter.
 final class ShieldActionExtension: ShieldActionDelegate {
 
     override func handle(action: ShieldAction, for application: ApplicationToken, completionHandler: @escaping (ShieldActionResponse) -> Void) {

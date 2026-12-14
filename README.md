@@ -23,7 +23,7 @@ Doomroast is a brutalist screen-time accountability app for iOS 17+. It roasts y
 
 | Folder | Compiled into |
 |---|---|
-| `Shared/Core` (AppGroup, SharedStore, Persona, RoastEngine with 216 roasts, ShameTime, Theme) | every target |
+| `Shared/Core` (AppGroup, SharedStore, Persona, RoastEngine with 288 roasts, ShameTime, Theme) | every target |
 | `Shared/ScreenTime` (store name, schedule/event names, selection persistence, shields) | App, Monitor |
 | `Shared/Report` (`DeviceActivityReport.Context.totalActivity`) | App, Report |
 
@@ -43,7 +43,7 @@ Nine personas live in `Shared/Core/Persona.swift`, written for US/UK audiences (
 | ⏳ Future You | Regret from ten years ahead |
 | 🛋️ The Therapist | Calm questions that hurt |
 
-`RoastEngine` gives each style 24 roasts (6 per usage tier), short Lock Screen verdicts, 5 nightly nudges, a limit-hit notice and its own block-screen copy. The block screen gets harsher with each "Close" tap that day: first a normal roast, then attempt-numbered lines in red, then `ATTEMPT #6. SERIOUSLY?`, and the button label goes from **Close App & Get a Life** to **Close It. I'm Weak.** The Lock Screen widget uses `RoastEngine.widgetRoast`, which picks a roast of 64 characters or fewer so the line isn't cut off.
+`RoastEngine` gives each style 16 roasts (4 per usage tier), short Lock Screen verdicts, 5 nightly nudges, a limit-hit notice and its own block-screen copy. The block screen gets harsher with each "Close" tap that day: first a normal roast, then attempt-numbered lines in red, then `ATTEMPT #6. SERIOUSLY?`, and the button label goes from **Close App & Touch Grass** to **Close It. I'm Weak.** The Lock Screen widget uses `RoastEngine.widgetRoast`, which picks a roast of 64 characters or fewer so the line isn't cut off.
 
 ### Adult-site filter
 
