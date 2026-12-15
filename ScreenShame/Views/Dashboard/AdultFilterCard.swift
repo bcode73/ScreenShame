@@ -22,7 +22,7 @@ struct AdultFilterCard: View {
                 .foregroundStyle(Theme.bone)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("Uses Apple's own adult content filter in Safari, all day. Switching it off takes 12 hours, so a late-night urge can't undo it.")
+            Text("Uses Apple's own adult content filter in Safari and other browsers, all day. Switching it off takes 12 hours, so a late-night urge can't undo it.")
                 .font(Theme.body(15))
                 .foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)

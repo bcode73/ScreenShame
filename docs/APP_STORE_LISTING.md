@@ -20,7 +20,7 @@ DOOMSCROLL SHIELD
 Pick the apps, categories and websites that eat your day and set a daily limit from 15 minutes to 3 hours. Hit it and they lock behind a full-screen roast until midnight. Keep coming back and it gets ruder: "YOU AGAIN? GET OUT." Switching the shield off takes 12 hours, so a weak moment can't undo it.
 
 ADULT-SITE FILTER
-One tap turns on Apple's built-in adult content filter for Safari. Turning it off takes 12 hours too.
+One tap turns on Apple's built-in adult content filter. It covers Safari and other browsers, so downloading a new browser won't get you around it. Turning it off takes 12 hours too.
 
 SHAME CARDS
 Turn your daily number into a 9:16 card for your story and the group chat. Your friends should know.

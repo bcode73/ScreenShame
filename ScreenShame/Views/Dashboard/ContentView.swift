@@ -161,7 +161,7 @@ struct ContentView: View {
     }
 
     private var adultFilterStatus: Text {
-        guard store.isPremium else { return Text("Blocks adult sites in Safari") }
+        guard store.isPremium else { return Text("Blocks adult sites in every browser") }
         if screenTime.isAdultFilterOn, let offAt = screenTime.adultFilterOffAt {
             return Text("Off in ") + Text(offAt, style: .timer)
         }
