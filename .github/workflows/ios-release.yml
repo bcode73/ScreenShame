@@ -12,6 +12,13 @@ name: iOS release (TestFlight)
 #   or CERTIFICATE_PRIVATE_KEY (an RSA key; a certificate is created for it if none exists).
 on:
   workflow_dispatch:
+    inputs:
+      fresh_profiles:
+        description: >-
+          Delete this app's App Store profiles first, so the new ones pick up
+          capability changes on the App IDs (like Family Controls Distribution).
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -126,6 +133,30 @@ jobs:
       - name: Set up keychain
         run: keychain initialize
 
+      # A profile keeps the capabilities its App ID had on the day it was made.
+      # Reusing one made before Family Controls (Distribution) was enabled gets the
+      # build rejected by App Review, so by default every release starts fresh.
+      - name: Show App ID capabilities and remove old App Store profiles
+        env:
+          FRESH_PROFILES: ${{ inputs.fresh_profiles != false }}
+        run: |
+          set -euo pipefail
+          for id in $BUNDLE_IDS; do
+            rid=$(app-store-connect bundle-ids list --bundle-id-identifier "$id" \
+              --strict-match-identifier --platform IOS --json \
+              | python3 -c 'import json, sys; d = json.load(sys.stdin); print(d[0]["id"] if d else "")')
+            if [ -z "$rid" ]; then echo "::error::No App ID found for $id"; exit 1; fi
+            echo "── $id ($rid) capabilities:"
+            app-store-connect bundle-ids capabilities "$rid" || true
+            if [ "$FRESH_PROFILES" = "true" ]; then
+              for pid in $(app-store-connect bundle-ids profiles --bundle-ids "$rid" --type IOS_APP_STORE --json \
+                  | python3 -c 'import json, sys; [print(p["id"]) for p in json.load(sys.stdin)]'); do
+                echo "Deleting old App Store profile $pid"
+                app-store-connect profiles delete "$pid" --ignore-not-found
+              done
+            fi
+          done
+
       - name: Fetch or create distribution certificate + App Store profiles (6 bundle IDs)
         run: |
           set -euo pipefail
@@ -162,6 +193,38 @@ jobs:
             --project "$PROJECT" \
             --scheme "$SCHEME" \
             --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
+
+      # App Review rejects a Screen Time app whose parts aren't signed with Family
+      # Controls, so check every bundle in the IPA before uploading.
+      - name: Check Family Controls in the signed app
+        run: |
+          set -euo pipefail
+          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          DIR="$RUNNER_TEMP/ipa_check"
+          rm -rf "$DIR" && mkdir -p "$DIR"
+          unzip -q "$IPA" -d "$DIR"
+          APP="$DIR/Payload/ScreenShame.app"
+          bad=0
+          for b in "$APP" "$APP"/PlugIns/*.appex "$APP"/Extensions/*.appex; do
+            [ -d "$b" ] || continue
+            id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$b/Info.plist")
+            security cms -D -i "$b/embedded.mobileprovision" > "$DIR/profile.plist"
+            name=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$DIR/profile.plist")
+            made=$(/usr/libexec/PlistBuddy -c 'Print :CreationDate' "$DIR/profile.plist")
+            in_profile=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.developer.family-controls' "$DIR/profile.plist" 2>/dev/null || echo "no")
+            codesign -d --entitlements - --xml "$b" > "$DIR/signed.plist" 2>/dev/null || true
+            signed=$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.family-controls' "$DIR/signed.plist" 2>/dev/null || echo "no")
+            echo "$id: profile \"$name\" made $made, Family Controls in profile: $in_profile, signed: $signed"
+            case "$id" in
+              *.widget) ;;
+              *) if [ "$signed" != "true" ]; then echo "::error::$id isn't signed with Family Controls"; bad=1; fi ;;
+            esac
+          done
+          if [ ! -d "$APP/Extensions/ScreenShameReport.appex" ]; then
+            echo "::error::The Screen Time report extension is missing from the app"; bad=1
+          fi
+          rm -rf "$DIR"
+          exit $bad
 
       - name: Upload to TestFlight
         run: |
