@@ -4,7 +4,12 @@ Ideas and planned work after 1.0. Nothing here is built yet unless it says so.
 
 ## 1.0.1
 
-- **Adult filter wording in the app.** The filter card and the locked dashboard row say "Safari and other browsers" instead of "Safari". Done in commit 95a2388 on `claude/friendly-ramanujan-7gcfi7`, not merged yet. The App Store description already says this.
+Submit right after 1.0 (build 113) is approved. Both changes are on `claude/friendly-ramanujan-7gcfi7` and not merged yet.
+
+- **Keep Lifetime when StoreKit stops answering (bug fix, commit b4c30b0).**
+  - The bug: when StoreKit's service on the phone stopped responding, the entitlement check at launch came back empty. 1.0 then treated a paying user as free: it showed the paywall and took the blocker and adult filter down with no cooldown. A TestFlight tester hit this on 2026-12-15, together with a "Couldn't communicate with a helper application" purchase error.
+  - The fix: the app now downgrades only on a refund or revocation, or when StoreKit answers and has no purchase.
+- **Adult filter wording in the app (commit 95a2388).** The filter card and the locked dashboard row say "Safari and other browsers" instead of "Safari". The App Store description already says this.
 
 ## Idea for 1.1: our own block page for adult sites
 
