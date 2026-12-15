@@ -1,0 +1,46 @@
+# Roadmap
+
+Ideas and planned work after 1.0. Nothing here is built yet unless it says so.
+
+## 1.0.1
+
+- **Adult filter wording in the app.** The filter card and the locked dashboard row say "Safari and other browsers" instead of "Safari". Done in commit 95a2388 on `claude/friendly-ramanujan-7gcfi7`, not merged yet. The App Store description already says this.
+
+## Idea for 1.1: our own block page for adult sites
+
+**Status:** idea only. Build it after the 1.0 launch, and only if the adult-filter TikToks do well.
+
+### Why
+
+Today the adult filter is Apple's built-in filter (`ManagedSettings` `webContent.blockedByFilter`). When it blocks a site, the browser shows Apple's own "Restricted" page, and apps can't restyle it. A Doomroast block page (black and red, a roast, the 12-hour message) would make a much better TikTok moment: "I tried a site and my own app hit me with this."
+
+### How it could work (Option 1, recommended)
+
+- Add a **Network Extension content filter** to the app:
+  - `NEFilterDataProvider` checks each new web flow's hostname against a list.
+  - `NEFilterControlProvider` supplies a custom block page (a "remediation" page, styled like the app).
+  - Our blocking would return a remediation verdict for listed hosts.
+- Bundle a large list of known adult domains in the app. Match on the domain and its subdomains.
+- The list must **never** appear anywhere in the UI, and the block page must never name the site. Same rule as the rest of the app.
+- Keep Apple's filter on as well. It catches sites our list misses.
+
+### To verify before building
+
+- That a content filter can run on a personal, unsupervised iPhone with our Family Controls (individual) authorization, and which Network Extension entitlement it needs.
+- That the custom block page shows in Safari, Chrome, Edge and other browsers, and in apps' in-app browsers.
+- Which page wins when Apple's filter and ours both block the same site. Apple's check may run first and show its own page.
+- Battery and speed impact of checking every flow against a large list.
+
+### Catches
+
+- **Privacy:** the filter sees every hostname the phone opens. It all stays on the phone, but these all need updating:
+  - the review notes (`docs/APP_REVIEW_NOTES.md` says the app "never sees browsing");
+  - the listing's privacy section;
+  - the website privacy policy;
+  - possibly the App Privacy answers in App Store Connect.
+- **App Review** may ask questions about a content filter. Add a clear section to the review notes.
+- **Size:** about a week of work plus testing on a real phone.
+
+### Option 2 (smaller, limited)
+
+Reuse the app blocker's shield, which already has our design, for websites through `shield.webDomains`. The catch is that Apple only gives opaque tokens for sites the user picks in `FamilyActivityPicker`. We can't load a ready-made domain list into it. That makes it fine for a user's own few sites, not for "all adult sites".

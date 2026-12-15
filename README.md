@@ -51,6 +51,8 @@ Nine personas live in `Shared/Core/Persona.swift`, written for US/UK audiences (
 
 `AdultFilterCard` (Lifetime) turns on Apple's built-in adult content filter (`webContent.blockedByFilter = .auto()`) in its own named store, `com.screenshame.adultfilter`, so disarming the blocker leaves it alone. Switching it on is instant. Switching it off starts a 12-hour countdown (`SharedStore.adultFilterOffAt`) that can be cancelled. When it ends, a one-shot DeviceActivity schedule (`CooldownWake`, `.adultFilterOff`) wakes the monitor to remove the filter, even with the app closed; the app and the midnight interval also finish it if that wake is missed. A local notification says when the 12 hours are up. A refund removes the filter along with the blocker. It's a speed bump, not a lock: revoking Doomroast's Screen Time access in iOS Settings, or deleting the app, removes it at once.
 
+Blocked sites show Apple's own "Restricted" page, which apps can't restyle. A Doomroast-styled block page is a 1.1 idea in [docs/ROADMAP.md](docs/ROADMAP.md).
+
 ### Blocker disarm cooldown
 
 "Disarm" starts the same 12-hour countdown (`SharedStore.blockerOffAt`, `BlockerDisarm`, `.blockerDisarm` wake) and can be cancelled with "Keep it armed". While the blocker is armed with Screen Time access (`ScreenTimeManager.isEnforcing`), changes may only make it stricter: the limit can go down, not up, and the picker can add targets, not remove them (`FamilyActivitySelection.covers`). In Preview Mode nothing is really blocked, so disarming is instant. A refund disarms at once.
