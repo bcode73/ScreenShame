@@ -105,9 +105,20 @@ final class StoreManager {
                 return false
             }
         } catch {
-            purchaseState = .failed(error.localizedDescription)
+            purchaseState = .failed(Self.describe(error))
             return false
         }
+    }
+
+    /// StoreKit's own wording, except for the cryptic one it gives when its service on the
+    /// phone stops answering ("Couldn't communicate with a helper application.").
+    private static func describe(_ error: Error) -> String {
+        let nsError = error as NSError
+        if nsError.domain == NSCocoaErrorDomain,
+           nsError.code == NSXPCConnectionInterrupted || nsError.code == NSXPCConnectionInvalid {
+            return "The App Store didn't respond. Try again in a minute, or restart your iPhone."
+        }
+        return error.localizedDescription
     }
 
     // MARK: - Restore
@@ -123,7 +134,7 @@ final class StoreManager {
                 ? .idle
                 : .failed("No previous purchase found for this Apple ID.")
         } catch {
-            purchaseState = .failed(error.localizedDescription)
+            purchaseState = .failed(Self.describe(error))
         }
         return isPremium
     }
@@ -142,7 +153,33 @@ final class StoreManager {
                 owned = true
             }
         }
-        setPremium(owned)
+        if owned || !isPremium {
+            setPremium(owned)
+            return
+        }
+        // An owner came back empty-handed. StoreKit does that when its service on the phone
+        // stops answering, and downgrading then would show a paying user the paywall and take
+        // their blocker and filter down with no cooldown. Only downgrade on real evidence.
+        if await lifetimeIsGone() {
+            setPremium(false)
+        }
+    }
+
+    /// True only when the App Store vouches that this Apple ID doesn't own the unlock:
+    /// it was refunded or revoked, or StoreKit is answering and has no purchase at all.
+    private func lifetimeIsGone() async -> Bool {
+        if let latest = await Transaction.latest(for: Self.lifetimeProductID),
+           case .verified(let transaction) = latest {
+            return transaction.revocationDate != nil
+        }
+        // No purchase on record. Believe it only if StoreKit can vouch for this install;
+        // if it can't be reached either, keep the unlock and check again next time.
+        do {
+            _ = try await AppTransaction.shared
+            return true
+        } catch {
+            return false
+        }
     }
 
     private func setPremium(_ value: Bool) {
