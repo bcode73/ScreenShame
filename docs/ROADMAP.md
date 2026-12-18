@@ -11,9 +11,9 @@ Submit right after 1.0 (build 113) is approved. Both changes are on `claude/frie
   - The fix: the app now downgrades only on a refund or revocation, or when StoreKit answers and has no purchase.
 - **Adult filter wording in the app (commit 95a2388).** The filter card and the locked dashboard row say "Safari and other browsers" instead of "Safari". The App Store description already says this.
 
-## Idea for 1.1: our own block page for adult sites
+## 1.1: our own block page for adult sites
 
-**Status:** idea only. Build it after the 1.0 launch, and only if the adult-filter TikToks do well.
+**Status:** planned for 1.1. The full plan is in [ADULT_FILTER_PLAN.md](ADULT_FILTER_PLAN.md), and the blocklist (29,315 domains) is in `data/blocklist/`. The notes below are the original idea.
 
 ### Why
 

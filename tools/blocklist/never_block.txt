@@ -1,0 +1,53 @@
+# Mainstream sites that must never be blocked as a whole, even though some host adult
+# content. Exact matches are dropped from the output. Listed subdomains (one blog, one
+# subreddit host) stay, since they only block that subdomain. The build fails if one of
+# these would be blocked.
+google.com
+youtube.com
+reddit.com
+redd.it
+redditmedia.com
+x.com
+twitter.com
+tumblr.com
+instagram.com
+tiktok.com
+facebook.com
+fbcdn.net
+cdninstagram.com
+discord.com
+telegram.org
+t.me
+imgur.com
+patreon.com
+deviantart.com
+wattpad.com
+archiveofourown.org
+pixiv.net
+twitch.tv
+snapchat.com
+whatsapp.com
+apple.com
+icloud.com
+amazon.com
+wikipedia.org
+bing.com
+yahoo.com
+duckduckgo.com
+cloudflare.com
+akamaihd.net
+googleusercontent.com
+gstatic.com
+medium.com
+substack.com
+fandom.com
+quora.com
+pinterest.com
+linkedin.com
+netflix.com
+spotify.com
+vimeo.com
+dailymotion.com
+bsky.app
+threads.net
+samsec-studio.com
