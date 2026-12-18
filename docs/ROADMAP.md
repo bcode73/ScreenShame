@@ -4,12 +4,13 @@ Ideas and planned work after 1.0. Nothing here is built yet unless it says so.
 
 ## 1.0.1
 
-Submit right after 1.0 (build 113) is approved. Both changes are on `claude/friendly-ramanujan-7gcfi7` and not merged yet.
+Submit right after 1.0 (build 113) is approved. All three changes are on `claude/friendly-ramanujan-7gcfi7` and not merged yet.
 
 - **Keep Lifetime when StoreKit stops answering (bug fix, commit b4c30b0).**
   - The bug: when StoreKit's service on the phone stopped responding, the entitlement check at launch came back empty. 1.0 then treated a paying user as free: it showed the paywall and took the blocker and adult filter down with no cooldown. A TestFlight tester hit this on 2026-12-15, together with a "Couldn't communicate with a helper application" purchase error.
   - The fix: the app now downgrades only on a refund or revocation, or when StoreKit answers and has no purchase.
 - **Adult filter wording in the app (commit 95a2388).** The filter card and the locked dashboard row say "Safari and other browsers" instead of "Safari". The App Store description already says this.
+- **Block screen lines per app.** The app blocker's block screen now talks about the app that's blocked. TikTok, Instagram, YouTube, Snapchat, X, Reddit and Facebook have lines of their own. So do four groups: streaming apps, games, dating apps and shopping apps. Each has 15 lines over three stages: the first block, coming back 2 to 10 times, and 11 tries or more. Every other app gets 45 general lines that escalate with each try that day, up to 50+. The copy is in [BLOCK_SCREEN_COPY.md](BLOCK_SCREEN_COPY.md) and the code in `Shared/Core/ShieldLines.swift`. Adult sites keep their own lines.
 
 ## 1.1: our own block page for adult sites
 
