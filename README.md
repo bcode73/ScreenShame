@@ -120,6 +120,7 @@ Each run's build number is `100 + run number`.
 | `CERTIFICATE_PRIVATE_KEY` | RSA private key in PEM format, made once with `ssh-keygen -t rsa -b 2048 -m PEM -f screenshame_cert_key` (just press Enter at the passphrase prompts; works in Windows PowerShell). Paste the contents of `screenshame_cert_key`, not the `.pub` file. Keep the file safe, because the distribution certificate is tied to it |
 | `DIST_CERT_P12` | Optional, and used instead of `CERTIFICATE_PRIVATE_KEY` when set. Base64 of an existing distribution certificate `.p12` (for example one Codemagic generated). Use it when your account is already at Apple's limit of three Distribution certificates. In PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\path\to\cert.p12")) \| Set-Clipboard` |
 | `DIST_CERT_P12_PASSWORD` | The password for that `.p12` |
+| `LINES_SIGNING_KEY` | Ed25519 private key (PEM) that signs the block screen lines the app downloads. Used by the website workflow. Its public half is `tools/lines/signing_public_key.txt`, built into the app, so replacing the key needs an app update (`python3 tools/lines/lines.py keygen`) |
 
 **Apple Developer portal** (Team `6Y78R457S4`):
 - App Group: `group.com.samsec.screenshame`.
@@ -141,7 +142,9 @@ Each run's build number is `100 + run number`.
 
 The site lives in `website/`: a landing page plus `privacy`, `terms`, `support` and `404`. It's hosted on the Cloudflare Pages project `doomroast` at **https://doomroast.samsec-studio.com**. The app links to it from the paywall and from Settings (`AppLinks` in `Shared/Core/AppGroup.swift`).
 
-`.github/workflows/website.yml` deploys the site on every push that changes `website/`. It needs one repository secret, `CLOUDFLARE_API_TOKEN`, with the **Cloudflare Pages: Edit** permission.
+`.github/workflows/website.yml` deploys the site on every push that changes `website/` or the block screen lines. It needs the repository secret `CLOUDFLARE_API_TOKEN`, with the **Cloudflare Pages: Edit** permission. With `LINES_SIGNING_KEY` set, it also signs and publishes `/lines/v1.json`, the block screen lines the app downloads.
+
+**Block screen lines.** All of them live in `content/block_lines.json`. To change one without an app update: edit the JSON, raise `revision` by 1, run `python3 tools/lines/lines.py build`, commit and push. The website workflow publishes the signed file, and phones on 1.0.1 or later pick it up the next time Doomroast is opened (at most every 6 hours). The app checks the signature and every line, and falls back to its built-in lines. Text only: Apple doesn't allow downloading code. The full list and rules are in [docs/BLOCK_SCREEN_COPY.md](docs/BLOCK_SCREEN_COPY.md).
 
 URLs to enter in App Store Connect:
 
@@ -167,10 +170,11 @@ Support email: **support@samsec-studio.com**, forwarded by Cloudflare Email Rout
 
 ## Privacy
 
-Doomroast has no servers, analytics, ads or tracking, so in App Store Connect the **App Privacy** answer is **"No, we do not collect data from this app"** (the label shows "Data Not Collected"):
+Doomroast has no backend, analytics, ads or tracking, so in App Store Connect the **App Privacy** answer is **"No, we do not collect data from this app"** (the label shows "Data Not Collected"):
 
 - Screen Time data never leaves the phone. Apple keeps it inside the sandboxed report extension, and picked apps arrive as anonymous tokens.
 - Apple processes the in-app purchase. Apple's own purchase handling doesn't count as the developer collecting data.
 - Settings live in the app group's `UserDefaults` on the device. Apple only counts data as "collected" when it's sent off the device.
+- The block screen lines download (`LineUpdates`, from 1.0.1) fetches one static file from our website with no cookies, IDs or user data. Downloading content isn't collecting data, so the answer stays the same. Never add IDs, analytics or user data to that request.
 
 `Shared/Privacy/PrivacyInfo.xcprivacy` is the privacy manifest, bundled into all six targets. It declares no tracking, no collected data, and the `UserDefaults` required-reason codes `1C8F.1` (app group) and `CA92.1` (the `.standard` fallback). If you add an SDK or start sending data anywhere, update both the manifest and the App Privacy answers.

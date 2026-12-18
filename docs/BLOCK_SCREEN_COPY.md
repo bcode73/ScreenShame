@@ -1,17 +1,28 @@
 # Block screen copy
 
+Generated from `content/block_lines.json` (revision 1) by `tools/lines/lines.py`. Don't edit this file: edit the JSON, raise its revision, then run `python3 tools/lines/lines.py build`.
+
 Lines for two screens:
 
-- **App blocker block screen**: shown when a blocked app is over its limit. **Built** (for 1.0.1) in `Shared/Core/ShieldLines.swift`. If you change a line, change it in both places.
+- **App blocker block screen**: shown when a blocked app is over its limit. **Built** (for 1.0.1). The lines are built into the app, and the app also downloads newer ones from the website (see below).
 - **Adult-site block page**: the 1.1 page from [ADULT_FILTER_PLAN.md](ADULT_FILTER_PLAN.md). **Not built yet.**
+
+## Changing lines without an app update
+
+1. Edit `content/block_lines.json` and raise `revision` by 1.
+2. Run `python3 tools/lines/lines.py build`, then commit and push.
+3. The website workflow signs the app blocker lines with the `LINES_SIGNING_KEY` secret and publishes them at `/lines/v1.json`.
+4. Phones on 1.0.1 or later fetch the file when Doomroast is opened (at most every 6 hours). The app checks the signature and every line, then hands the lines to the block screen. Anything that fails is ignored and the built-in lines stay.
+
+Text only. Apple doesn't allow downloading code, so new features and fixes still need an app update. Never use this to show reviewers one thing and users another.
 
 ## Rules
 
-- Each entry is **title / line / button**. Limits: title 25 characters, line 100, button 20. Every line fits, with `{app}` filled in and `{count}` up to 120.
+- Each entry is **title / line / button**. Limits: title 25 characters, line 100, button 20. `check` tests every line with real app names and `{count}` up to 120.
 - `{count}` is today's number of tries at blocked apps. `{app}` is the blocked app's name, uppercase in titles. Counts reset at midnight.
 - Lines never claim a count for one app only, because the count covers every blocked app.
 - The line moves one step with each try, so the same line never shows twice in a row.
-- When a title with `{app}` or `{count}` runs over 25 characters, the short title shows instead.
+- When a title with `{app}` or `{count}` runs over the limit, the short title shows instead.
 - Clean on purpose: no swearing, no insults about looks or identity. We roast the habit, not the person. The age rating stays as it is.
 - Other apps' names only appear on the block screen. Keep them out of the App Store listing, keywords and screenshots. No logos, brand colors or fonts on the page.
 

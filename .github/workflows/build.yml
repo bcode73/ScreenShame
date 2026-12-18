@@ -17,6 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check block screen lines
+        run: python3 tools/lines/lines.py check
+
       - name: Show Xcode version
         run: xcodebuild -version
 

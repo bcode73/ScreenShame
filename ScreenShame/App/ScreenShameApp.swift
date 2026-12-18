@@ -39,6 +39,8 @@ struct ScreenShameApp: App {
                     // Tops up the week of nightly roasts, in the current persona's voice.
                     await notifications.refresh()
                 }
+                // Newer block screen lines from the website, at most every 6 hours.
+                Task { await LineUpdates.refreshIfDue() }
                 WidgetCenter.shared.reloadAllTimelines()
             }
             .onChange(of: store.isPremium) { _, _ in

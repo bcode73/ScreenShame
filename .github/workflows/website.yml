@@ -1,12 +1,15 @@
 name: Website (Cloudflare Pages)
 
 # Deploys website/ to the Cloudflare Pages project "doomroast"
-# (https://doomroast.samsec-studio.com) whenever the site changes.
+# (https://doomroast.samsec-studio.com) whenever the site changes. It also publishes the
+# signed block screen lines the app downloads (/lines/v1.json, see tools/lines/lines.py).
 on:
   push:
     branches: [main, claude/friendly-ramanujan-7gcfi7]
     paths:
       - "website/**"
+      - "content/block_lines.json"
+      - "tools/lines/**"
       - ".github/workflows/website.yml"
   workflow_dispatch:
 
@@ -26,6 +29,23 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: 745d7c4f1d69fd5afe3b259de147858b
     steps:
       - uses: actions/checkout@v4
+
+      # The private key only exists in this step's environment and a temp file that is
+      # deleted when the step ends. Never echo it or write it to GITHUB_ENV.
+      - name: Sign block screen lines
+        env:
+          LINES_SIGNING_KEY: ${{ secrets.LINES_SIGNING_KEY }}
+        run: |
+          python3 tools/lines/lines.py check
+          if [ -z "$LINES_SIGNING_KEY" ]; then
+            echo "::warning::Add the LINES_SIGNING_KEY repository secret to publish block screen lines. The site deploys without them."
+            exit 0
+          fi
+          key="$RUNNER_TEMP/lines_key.pem"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s\n' "$LINES_SIGNING_KEY" > "$key")
+          python3 tools/lines/lines.py ota --key "$key" --out website/lines/v1.json \
+            --compare-url https://doomroast.samsec-studio.com/lines/v1.json
 
       - name: Check token
         id: token

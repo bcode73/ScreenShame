@@ -43,7 +43,7 @@ LIFETIME SHAME (one-time purchase)
 Pay once and it's yours. No subscription, no account.
 
 YOUR DATA STAYS ON YOUR PHONE
-Doomroast has no servers, no accounts, no ads and no analytics. Apple keeps your Screen Time data on your device. App names only appear inside Apple's private Screen Time view on your phone, and Doomroast never receives them.
+Doomroast has no accounts, no ads and no analytics, and your data never leaves your phone. Apple keeps your Screen Time data on your device. App names only appear inside Apple's private Screen Time view on your phone, and Doomroast never receives them.
 
 Doomroast needs iOS 17 or later and Screen Time access. You can turn that access off any time in Settings.
 

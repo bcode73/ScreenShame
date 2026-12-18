@@ -1,0 +1,1498 @@
+{
+  "revision": 1,
+  "general": [
+    {
+      "tries": "1",
+      "lines": [
+        {
+          "title": "TIME'S UP.",
+          "text": "{app} had its turn today. It ate well. The kitchen's closed.",
+          "button": "Kitchen's closed"
+        },
+        {
+          "title": "THAT'S YOUR LIMIT.",
+          "text": "You set the limit. You hit the limit. Now respect the limit.",
+          "button": "Respect"
+        },
+        {
+          "title": "{app} IS CLOSED.",
+          "text": "Come back tomorrow. It'll still be there. It always is.",
+          "button": "See you tomorrow",
+          "short": "IT'S CLOSED."
+        },
+        {
+          "title": "NOT TODAY.",
+          "text": "{app} is shut for the day. Go be a person for a bit.",
+          "button": "Being a person"
+        },
+        {
+          "title": "THAT'S ENOUGH {app}.",
+          "text": "You've seen enough for one day. Your brain asked for a refund.",
+          "button": "Refund approved",
+          "short": "THAT'S ENOUGH."
+        }
+      ]
+    },
+    {
+      "tries": "2",
+      "lines": [
+        {
+          "title": "YOU AGAIN? GET OUT.",
+          "text": "You just left and came straight back. We all saw it.",
+          "button": "Leaving"
+        },
+        {
+          "title": "IT'S STILL CLOSED.",
+          "text": "Nothing's changed since your last try. Except your dignity, slightly.",
+          "button": "Fair"
+        },
+        {
+          "title": "MISSED IT ALREADY?",
+          "text": "You and {app} need some space. This is the space.",
+          "button": "Giving space"
+        },
+        {
+          "title": "BACK SO SOON?",
+          "text": "{app} isn't going anywhere. Neither are you, apparently.",
+          "button": "I'm going"
+        },
+        {
+          "title": "SAME DOOR. STILL LOCKED.",
+          "text": "Still {app}. Still no. Still you, apparently.",
+          "button": "Still no"
+        }
+      ]
+    },
+    {
+      "tries": "3",
+      "lines": [
+        {
+          "title": "THREE TIMES? WOW.",
+          "text": "If you texted your friends this often they'd think something was wrong.",
+          "button": "Texting friends"
+        },
+        {
+          "title": "IT MISSES YOU TOO.",
+          "text": "Kidding. {app} doesn't miss you. It has plenty of other people to distract.",
+          "button": "Ouch"
+        },
+        {
+          "title": "THIS IS A PATTERN.",
+          "text": "Three tries today. Your thumb has a mind of its own.",
+          "button": "Sit, thumb"
+        },
+        {
+          "title": "PUT IT DOWN.",
+          "text": "Phone down. Hands where I can see them.",
+          "button": "Hands up"
+        },
+        {
+          "title": "THE AUDACITY. AGAIN.",
+          "text": "You knew it was locked. You opened it anyway. Iconic, but no.",
+          "button": "Iconic"
+        }
+      ]
+    },
+    {
+      "tries": "4-5",
+      "lines": [
+        {
+          "title": "IT LEFT THE CHAT.",
+          "text": "{app} has left the chat. Leave it on read.",
+          "button": "Left on read"
+        },
+        {
+          "title": "THIS IS EMBARRASSING.",
+          "text": "For you. {app} doesn't even know you're here.",
+          "button": "Painful"
+        },
+        {
+          "title": "I'VE SEEN THIS BEFORE.",
+          "text": "{count} times today. I'm starting to recognize your thumbprint.",
+          "button": "Stop watching me"
+        },
+        {
+          "title": "TOUCH GRASS, PLEASE.",
+          "text": "Your grass misses you more than {app} does.",
+          "button": "Touching grass"
+        },
+        {
+          "title": "THE ANSWER IS STILL NO.",
+          "text": "It's been no since the first try. It'll be no on the fiftieth.",
+          "button": "Got it"
+        }
+      ]
+    },
+    {
+      "tries": "6-10",
+      "lines": [
+        {
+          "title": "PUT IT ON YOUR RESUME.",
+          "text": "Skills: trying a locked app {count} times in one day. Hire me.",
+          "button": "Not on my resume"
+        },
+        {
+          "title": "THIS IS WILD.",
+          "text": "{app} isn't even that good today. Trust me, I checked.",
+          "button": "Trusting you"
+        },
+        {
+          "title": "YOU'RE ON A LEASH.",
+          "text": "{app} has you on a leash and the leash is your thumb.",
+          "button": "Off the leash"
+        },
+        {
+          "title": "GO OUTSIDE. I'LL WAIT.",
+          "text": "The sky is free, has no ads and updates every minute.",
+          "button": "Going outside"
+        },
+        {
+          "title": "YOUR EYES ARE TIRED.",
+          "text": "Your battery's crying. Your eyes are crying. {app} is fine.",
+          "button": "Resting eyes"
+        }
+      ]
+    },
+    {
+      "tries": "11-20",
+      "lines": [
+        {
+          "title": "OPEN NUMBER {count}.",
+          "text": "I'd be impressed if it wasn't so sad. It's a bit sad.",
+          "button": "It's sad"
+        },
+        {
+          "title": "YOU NEED A HOBBY.",
+          "text": "Knitting. Running. Arguing about sports. Anything except opening {app} again.",
+          "button": "Picking a hobby"
+        },
+        {
+          "title": "I'M TELLING YOUR MOM.",
+          "text": "She'll want to know why you tried {count} times today. Prepare an answer.",
+          "button": "Please don't"
+        },
+        {
+          "title": "THIS IS A RELATIONSHIP.",
+          "text": "You and {app}. It's toxic. Everyone can see it except you.",
+          "button": "Breaking up"
+        },
+        {
+          "title": "MISSION FAILED. AGAIN.",
+          "text": "Mission: open a locked app {count} times. Status: failed every single time.",
+          "button": "Abort mission"
+        }
+      ]
+    },
+    {
+      "tries": "21-30",
+      "lines": [
+        {
+          "title": "I'M GENUINELY TIRED.",
+          "text": "I've blocked you {count} times today. I don't even get paid.",
+          "button": "Sorry, blocker"
+        },
+        {
+          "title": "HOSTAGE SITUATION.",
+          "text": "{app} has your thumb. Release the phone slowly and nobody gets hurt.",
+          "button": "Releasing"
+        },
+        {
+          "title": "WORLD RECORD ATTEMPT?",
+          "text": "{count} tries at a locked app. The record people still haven't called back.",
+          "button": "No record"
+        },
+        {
+          "title": "YOUR THUMB IS POSSESSED.",
+          "text": "Someone check on your thumb. It keeps opening {app} on its own.",
+          "button": "Thumb, stop"
+        },
+        {
+          "title": "WE'RE PAST FUNNY NOW.",
+          "text": "This stopped being a joke around try fifteen. Now it's a documentary.",
+          "button": "Cut the camera"
+        }
+      ]
+    },
+    {
+      "tries": "31-49",
+      "lines": [
+        {
+          "title": "I'M FILING A COMPLAINT.",
+          "text": "To who? Doesn't matter. {count} opens. Someone needs to know.",
+          "button": "File it"
+        },
+        {
+          "title": "ARE YOU OKAY? REALLY?",
+          "text": "Real question. {count} tries at a locked app is a lot. Phone down, water up.",
+          "button": "Water up"
+        },
+        {
+          "title": "THIS IS YOUR LIFE NOW?",
+          "text": "Tap. Blocked. Sigh. Repeat. There are better loops, like actual laps.",
+          "button": "Running laps"
+        },
+        {
+          "title": "THE DOCUMENTARY.",
+          "text": "Title: The Person Who Tried {count} Times. Streaming nowhere, thankfully.",
+          "button": "Cancel the show"
+        },
+        {
+          "title": "{app} IS EMBARRASSED.",
+          "text": "Even {app} thinks this is a lot, and it wanted your attention.",
+          "button": "Wow",
+          "short": "IT'S EMBARRASSED."
+        }
+      ]
+    },
+    {
+      "tries": "50+",
+      "lines": [
+        {
+          "title": "FIFTY. FIVE. ZERO.",
+          "text": "Congratulations. You've unlocked absolutely nothing.",
+          "button": "Worth it?"
+        },
+        {
+          "title": "I GIVE UP. KIDDING.",
+          "text": "I never give up. That's the difference between us today.",
+          "button": "Brutal"
+        },
+        {
+          "title": "HALL OF SHAME: YOU.",
+          "text": "{count} tries. You're the first name on the wall. Nobody else came close.",
+          "button": "Take a bow"
+        },
+        {
+          "title": "YOUR PHONE NEEDS A NAP.",
+          "text": "After today, it deserves one. Somewhere quiet, with no {app}.",
+          "button": "Nap time"
+        },
+        {
+          "title": "GO TO SLEEP. PLEASE.",
+          "text": "{app} reopens tomorrow. You'll survive till then. Probably.",
+          "button": "I'll survive"
+        }
+      ]
+    }
+  ],
+  "apps": {
+    "tiktok": {
+      "first": [
+        {
+          "title": "ONE MORE VIDEO, HUH?",
+          "text": "It's always one more video. It's never one more video.",
+          "button": "Fine, no more"
+        },
+        {
+          "title": "THE FYP CAN WAIT.",
+          "text": "Your For You page will still be weird tomorrow. Promise.",
+          "button": "See you tomorrow"
+        },
+        {
+          "title": "SCROLL'S OVER.",
+          "text": "You've seen enough dances, recipes and strangers' breakups for one day.",
+          "button": "Enough strangers"
+        },
+        {
+          "title": "THE ALGORITHM CAN COPE.",
+          "text": "It'll survive one evening without you. You might even enjoy yours.",
+          "button": "Log off"
+        },
+        {
+          "title": "WAIT FOR IT... NO.",
+          "text": "There's nothing to wait for. {app} is closed for today.",
+          "button": "Not waiting"
+        }
+      ],
+      "back": [
+        {
+          "title": "YOU AGAIN? GET OUT.",
+          "text": "You closed {app} and opened it again like the ending would change.",
+          "button": "Getting out"
+        },
+        {
+          "title": "PART 2? NO PART 2.",
+          "text": "This isn't a series. There is no part 2. Follow for nothing.",
+          "button": "No part 2"
+        },
+        {
+          "title": "STOP THE SCROLL.",
+          "text": "Your thumb has scrolled the height of a mountain today. Let it rest.",
+          "button": "Rest, thumb"
+        },
+        {
+          "title": "THIS ISN'T A TREND.",
+          "text": "Opening a blocked app over and over is not a trend. Nobody is duetting this.",
+          "button": "Nobody duets this"
+        },
+        {
+          "title": "BRAIN ROT ALERT.",
+          "text": "Your brain asked me to block this. I'm just following orders.",
+          "button": "Fair"
+        }
+      ],
+      "deep": [
+        {
+          "title": "{count} TRIES TODAY.",
+          "text": "That's not a habit anymore. That's a personality.",
+          "button": "New personality"
+        },
+        {
+          "title": "YOU'RE THE CONTENT NOW.",
+          "text": "{count} tries and counting. Somebody should film this. Actually, don't.",
+          "button": "Don't film me"
+        },
+        {
+          "title": "THE FOR YOU PAGE ISN'T.",
+          "text": "It was never for you. It was for your screen time.",
+          "button": "Point taken"
+        },
+        {
+          "title": "DOOMSCROLL DENIED.",
+          "text": "{count} tries today. The scroll is over. The doom is optional.",
+          "button": "Skip the doom"
+        },
+        {
+          "title": "LOG OFF, MAIN CHARACTER.",
+          "text": "Main characters go outside sometimes. That's how the plot moves.",
+          "button": "Moving the plot"
+        }
+      ]
+    },
+    "instagram": {
+      "first": [
+        {
+          "title": "THEIR STORY CAN WAIT.",
+          "text": "Your ex's story will still be there tomorrow. So will your dignity, if you leave now.",
+          "button": "Keeping dignity"
+        },
+        {
+          "title": "NO MORE REELS.",
+          "text": "You've watched enough strangers' vacations for one day.",
+          "button": "No more reels"
+        },
+        {
+          "title": "EVERYONE'S FINE.",
+          "text": "Their brunch is fine. Their vacation is fine. You'll be fine too, offline.",
+          "button": "Going offline"
+        },
+        {
+          "title": "LET THE FEED STARVE.",
+          "text": "It's eaten enough of your day. Starve it till tomorrow.",
+          "button": "Starving it"
+        },
+        {
+          "title": "STOP COMPARING.",
+          "text": "Those photos took 40 tries and a filter. Your real life doesn't need either.",
+          "button": "Real life it is"
+        }
+      ],
+      "back": [
+        {
+          "title": "SEEN. NOW LEAVE.",
+          "text": "You've seen everyone's stories. Twice. Some of them three times.",
+          "button": "Leaving"
+        },
+        {
+          "title": "THEY WON'T POST AGAIN.",
+          "text": "Not in the next five minutes, anyway. Stop refreshing.",
+          "button": "Stop refreshing"
+        },
+        {
+          "title": "DON'T DOUBLE TAP THIS.",
+          "text": "There's nothing to like here. Just a locked app and a choice.",
+          "button": "Choosing life"
+        },
+        {
+          "title": "CLOSE FRIENDS: CLOSED.",
+          "text": "Even your close friends list is closed. That's how serious this is.",
+          "button": "That's serious"
+        },
+        {
+          "title": "THE EXPLORE PAGE WON.",
+          "text": "You came for one photo and ended up on a stranger's cat. Twice.",
+          "button": "Not the cat"
+        }
+      ],
+      "deep": [
+        {
+          "title": "{count} TRIES. FOR REELS.",
+          "text": "Nobody in those Reels knows you exist. Your bed does. Go there.",
+          "button": "Going to bed"
+        },
+        {
+          "title": "LEFT ON SEEN.",
+          "text": "{app} has left you on seen. Take the hint.",
+          "button": "Hint taken"
+        },
+        {
+          "title": "THIS ISN'T RESEARCH.",
+          "text": "Checking the same profile again doesn't count as research.",
+          "button": "Not research"
+        },
+        {
+          "title": "NO FILTER FIXES THIS.",
+          "text": "{count} tries today. There's no filter for that number.",
+          "button": "No filter"
+        },
+        {
+          "title": "POST THIS. I DARE YOU.",
+          "text": "Screenshot this page and post it. Show everyone what {count} tries looks like.",
+          "button": "Screenshot it"
+        }
+      ]
+    },
+    "youtube": {
+      "first": [
+        {
+          "title": "AUTOPLAY IS OVER.",
+          "text": "You came for one video. That was three hours and a documentary about bridges ago.",
+          "button": "No more bridges"
+        },
+        {
+          "title": "SKIP AD? SKIP APP.",
+          "text": "You can skip this app the same way you skip ads. Fast.",
+          "button": "Skipping it"
+        },
+        {
+          "title": "LIKE AND UNSUBSCRIBE.",
+          "text": "From {app}. Just for today. Subscribe to going outside instead.",
+          "button": "Subscribed"
+        },
+        {
+          "title": "NO MORE SHORTS.",
+          "text": "They're short. You've watched four hundred. That's not short anymore.",
+          "button": "Fair point"
+        },
+        {
+          "title": "WATCH LATER. MUCH LATER.",
+          "text": "Add the rest of today to Watch Later. Then actually go live it.",
+          "button": "Watching later"
+        }
+      ],
+      "back": [
+        {
+          "title": "REWIND? DENIED.",
+          "text": "You can't rewind today. You can only stop wasting the rest of it.",
+          "button": "Stop wasting"
+        },
+        {
+          "title": "THE COMMENTS CAN WAIT.",
+          "text": "Strangers arguing under a cooking video will still be there tomorrow.",
+          "button": "Let them argue"
+        },
+        {
+          "title": "BUFFERING FOREVER.",
+          "text": "{app} is stuck loading. It'll load again tomorrow. Probably.",
+          "button": "See you then"
+        },
+        {
+          "title": "NOT A TUTORIAL.",
+          "text": "There's no tutorial for getting past this. You'd have found it by now.",
+          "button": "Fair enough"
+        },
+        {
+          "title": "RECOMMENDED: SLEEP.",
+          "text": "Based on your watch history, we recommend a nap. And a glass of water.",
+          "button": "Recommended"
+        }
+      ],
+      "deep": [
+        {
+          "title": "TRY {count}. STILL NO.",
+          "text": "You've opened {app} more times today than you've opened a window.",
+          "button": "Opening a window"
+        },
+        {
+          "title": "YOU'VE SEEN ENOUGH.",
+          "text": "{count} tries. Enough videos, enough Shorts, enough of this page.",
+          "button": "Enough"
+        },
+        {
+          "title": "SMASH THAT CLOSE BUTTON.",
+          "text": "Like, subscribe, and smash this button. It's the only one that works today.",
+          "button": "Smashing it"
+        },
+        {
+          "title": "THE ALGORITHM IS TIRED.",
+          "text": "Even it doesn't know what to recommend you anymore. Try a walk.",
+          "button": "Trying a walk"
+        },
+        {
+          "title": "END SCREEN.",
+          "text": "This is the end screen. There's no next video. The credits rolled hours ago.",
+          "button": "Roll credits"
+        }
+      ]
+    },
+    "snapchat": {
+      "first": [
+        {
+          "title": "YOUR STREAK WILL LIVE.",
+          "text": "Probably. And if it doesn't, it was never a real friendship.",
+          "button": "Risking it"
+        },
+        {
+          "title": "SNAP BACK TO REALITY.",
+          "text": "Reality is the place with no filters and real faces. Try it.",
+          "button": "Snapping back"
+        },
+        {
+          "title": "THE MAP CAN WAIT.",
+          "text": "Everyone's exactly where they were five minutes ago. You checked.",
+          "button": "Stop checking"
+        },
+        {
+          "title": "DISAPPEARING ACT.",
+          "text": "Your messages disappear. So can you. Right now. From {app}.",
+          "button": "Disappearing"
+        },
+        {
+          "title": "NO NEW SNAPS.",
+          "text": "Okay, maybe some. They'll still be there tomorrow, unlike your free time.",
+          "button": "Fair"
+        }
+      ],
+      "back": [
+        {
+          "title": "STREAK ANXIETY? RELAX.",
+          "text": "It's a number next to a fire emoji. Your sleep is a real number.",
+          "button": "Sleeping"
+        },
+        {
+          "title": "OPENED. CLOSED.",
+          "text": "You opened {app}. I closed it. We can do this all day.",
+          "button": "Please don't"
+        },
+        {
+          "title": "SCREENSHOTTED.",
+          "text": "Just kidding. But imagine if I told everyone you tried again.",
+          "button": "Don't tell"
+        },
+        {
+          "title": "THIS SNAP EXPIRED.",
+          "text": "So did your limit. Both of them, gone for today.",
+          "button": "Gone for today"
+        },
+        {
+          "title": "NOBODY SNAPPED BACK.",
+          "text": "Not in the last two minutes, anyway. Put the phone down.",
+          "button": "Phone down"
+        }
+      ],
+      "deep": [
+        {
+          "title": "{count} TRIES TODAY.",
+          "text": "Your number one best friend on {app} is this page now.",
+          "button": "Unfriend this page"
+        },
+        {
+          "title": "STREAK: {count} TRIES.",
+          "text": "Wrong streak, champ. This is the one you should end.",
+          "button": "Ending it"
+        },
+        {
+          "title": "GHOST MODE: ON.",
+          "text": "Go ghost. Not on {app}. In real life, away from the phone.",
+          "button": "Going ghost"
+        },
+        {
+          "title": "CHAT IS DEAD. LEAVE.",
+          "text": "Every chat is quiet. The only one still trying is you.",
+          "button": "Leaving"
+        },
+        {
+          "title": "SNAP OUT OF IT.",
+          "text": "{count} tries. Snap out of it. That's the only snap left today.",
+          "button": "Snapping out"
+        }
+      ]
+    },
+    "x": {
+      "first": [
+        {
+          "title": "THE TIMELINE IS ON FIRE.",
+          "text": "It always is. It doesn't need you to put it out.",
+          "button": "Let it burn"
+        },
+        {
+          "title": "NOBODY WON THAT ARGUMENT.",
+          "text": "Not you, not them. Nobody ever wins on {app}. Log off.",
+          "button": "Logging off"
+        },
+        {
+          "title": "TRENDING: GOING OUTSIDE.",
+          "text": "It's the only trend nobody's posting about. Be early.",
+          "button": "Be early"
+        },
+        {
+          "title": "YOUR TAKE CAN WAIT.",
+          "text": "The world survived without your hot take for centuries. It'll manage one night.",
+          "button": "It'll manage"
+        },
+        {
+          "title": "DON'T READ THE REPLIES.",
+          "text": "You know what's in there. Nothing good has ever come from the replies.",
+          "button": "Not reading"
+        }
+      ],
+      "back": [
+        {
+          "title": "STILL ARGUING?",
+          "text": "The stranger you're arguing with logged off an hour ago. Join them.",
+          "button": "Joining them"
+        },
+        {
+          "title": "RATIO'D BY A FILTER.",
+          "text": "A block screen just got more engagement than your last post.",
+          "button": "Ouch"
+        },
+        {
+          "title": "NOT YOUR CIRCUS.",
+          "text": "Whatever's happening on {app} right now, it's not your circus.",
+          "button": "Not my monkeys"
+        },
+        {
+          "title": "THE DISCOURSE CAN WAIT.",
+          "text": "It'll be the same discourse tomorrow, with different names.",
+          "button": "It can wait"
+        },
+        {
+          "title": "REFRESH ALL YOU WANT.",
+          "text": "The feed changes. The answer doesn't.",
+          "button": "Stop refreshing"
+        }
+      ],
+      "deep": [
+        {
+          "title": "ENGAGEMENT FARMING?",
+          "text": "{count} tries today. Even the bots log off eventually.",
+          "button": "Logging off"
+        },
+        {
+          "title": "THIS IS YOUR VILLAIN ARC.",
+          "text": "{count} tries at a locked app is how every villain arc starts.",
+          "button": "No villain arc"
+        },
+        {
+          "title": "TOUCH GRASS, NOT POSTS.",
+          "text": "The grass has no replies, no ratio and no bots.",
+          "button": "Touching grass"
+        },
+        {
+          "title": "PLEASE LOG OFF.",
+          "text": "{count} tries. The timeline will burn without you. It always does.",
+          "button": "Letting it burn"
+        },
+        {
+          "title": "COMMUNITY NOTE:",
+          "text": "This person has tried {count} times today. Readers added context.",
+          "button": "Context added"
+        }
+      ]
+    },
+    "reddit": {
+      "first": [
+        {
+          "title": "THE THREAD WILL LIVE.",
+          "text": "You don't need 400 more comments from strangers named after snacks.",
+          "button": "Fair"
+        },
+        {
+          "title": "TL;DR: GO OUTSIDE.",
+          "text": "Too long, didn't read: {app} is closed. Go outside.",
+          "button": "Going outside"
+        },
+        {
+          "title": "NO MORE RABBIT HOLES.",
+          "text": "You started on a recipe and ended up reading about shipwrecks. Enough.",
+          "button": "Enough holes"
+        },
+        {
+          "title": "UPVOTE FOR SLEEP.",
+          "text": "This page has one upvote: from your future self. Go to bed.",
+          "button": "Upvoted"
+        },
+        {
+          "title": "EDIT: STILL CLOSED.",
+          "text": "Edit: thanks for the gold, kind stranger. {app} is still closed.",
+          "button": "Kind stranger"
+        }
+      ],
+      "back": [
+        {
+          "title": "DOWNVOTED.",
+          "text": "Your attempt to open {app} has been downvoted to oblivion.",
+          "button": "Oblivion"
+        },
+        {
+          "title": "THIS IS A REPOST.",
+          "text": "You've tried this already today. Mods, remove this.",
+          "button": "Removed"
+        },
+        {
+          "title": "AM I WRONG FOR THIS?",
+          "text": "For blocking you again? No. You asked me to. Verdict: not wrong.",
+          "button": "Not wrong"
+        },
+        {
+          "title": "SEARCHED IT. NOTHING.",
+          "text": "No subreddit will help you get past this page. Believe me.",
+          "button": "Believing you"
+        },
+        {
+          "title": "LOCKED THREAD.",
+          "text": "This app has been locked by the mods. The mods are me.",
+          "button": "Respect the mods"
+        }
+      ],
+      "deep": [
+        {
+          "title": "{count} TRIES. KARMA: ZERO.",
+          "text": "You don't get karma for this. Not even the internet kind.",
+          "button": "No karma",
+          "short": "KARMA: ZERO."
+        },
+        {
+          "title": "THIS IS A RABBIT HOLE.",
+          "text": "You're {count} tries deep and the bottom is this page.",
+          "button": "Climbing out"
+        },
+        {
+          "title": "BANNED UNTIL MIDNIGHT.",
+          "text": "You've been temporarily banned from {app}. Reason: {count} tries.",
+          "button": "Accept the ban"
+        },
+        {
+          "title": "ASK ME ANYTHING.",
+          "text": "Q: Can I open {app}? A: No. Q: What about now? A: Still no.",
+          "button": "Thanks, OP"
+        },
+        {
+          "title": "UPDATE: STILL NO.",
+          "text": "Update for everyone following: it's {count} tries now. Still no.",
+          "button": "Update noted"
+        }
+      ]
+    },
+    "facebook": {
+      "first": [
+        {
+          "title": "NOT THE COMMENTS AGAIN.",
+          "text": "Your aunt is arguing with a stranger about soup. You don't need to watch.",
+          "button": "Leave the aunt"
+        },
+        {
+          "title": "MARKETPLACE IS CLOSED.",
+          "text": "That couch will still be pending tomorrow. They always are.",
+          "button": "Still pending"
+        },
+        {
+          "title": "NO NEW MEMORIES TODAY.",
+          "text": "Make some in real life. {app} can remind you in a year.",
+          "button": "Making memories"
+        },
+        {
+          "title": "YOU'RE NOT MISSING OUT.",
+          "text": "It's a birthday you forgot and a recipe you'll never cook.",
+          "button": "Not missing out"
+        },
+        {
+          "title": "POKE? NO.",
+          "text": "Nobody's poked anyone since 2012. Put the phone down.",
+          "button": "Phone down"
+        }
+      ],
+      "back": [
+        {
+          "title": "IT'S COMPLICATED.",
+          "text": "Your relationship status with {app} today: it's complicated. Mostly closed.",
+          "button": "It's complicated"
+        },
+        {
+          "title": "THE GROUP CAN WAIT.",
+          "text": "The neighborhood group will still be arguing about parking tomorrow.",
+          "button": "Parking can wait"
+        },
+        {
+          "title": "YOU'VE BEEN UNFRIENDED.",
+          "text": "By {app}. Just for today. Don't take it personally.",
+          "button": "Not personal"
+        },
+        {
+          "title": "SEE MORE? SEE LESS.",
+          "text": "You tapped See more on every post today. Now see less.",
+          "button": "Seeing less"
+        },
+        {
+          "title": "UNCLE'S POST CAN WAIT.",
+          "text": "Whatever he shared, it was a scam, a fake quote or both.",
+          "button": "Probably both"
+        }
+      ],
+      "deep": [
+        {
+          "title": "EVEN GRANDMA LOGGED OFF.",
+          "text": "{count} tries today. Grandma logged off hours ago. Be like grandma.",
+          "button": "Be like grandma"
+        },
+        {
+          "title": "STATUS: STILL BLOCKED.",
+          "text": "Feeling: determined. Location: the same locked app. Again.",
+          "button": "Update status"
+        },
+        {
+          "title": "THIS ISN'T 2009.",
+          "text": "Nobody's farming on here anymore. Go plant something real.",
+          "button": "Planting"
+        },
+        {
+          "title": "THE FEED HAS NO END.",
+          "text": "It goes forever. Your evening doesn't. {count} tries is plenty.",
+          "button": "Plenty"
+        },
+        {
+          "title": "MEMORY UNLOCKED.",
+          "text": "A year from now, {app} will remind you of this. Make it a better memory.",
+          "button": "Better memory"
+        }
+      ]
+    },
+    "streaming": {
+      "first": [
+        {
+          "title": "ARE YOU STILL WATCHING?",
+          "text": "Yes, we noticed. That's the problem.",
+          "button": "Caught"
+        },
+        {
+          "title": "NEXT EPISODE: TOMORROW.",
+          "text": "The cliffhanger will survive the night. So will you.",
+          "button": "I'll survive"
+        },
+        {
+          "title": "THE SEASON CAN WAIT.",
+          "text": "You don't need to finish it tonight. It's not going anywhere.",
+          "button": "It can wait"
+        },
+        {
+          "title": "JUST ONE EPISODE? NO.",
+          "text": "It's never just one episode. We've seen your history.",
+          "button": "Busted"
+        },
+        {
+          "title": "SPOILER: YOU'RE DONE.",
+          "text": "The plot twist is that {app} is closed until tomorrow.",
+          "button": "Plot twist"
+        }
+      ],
+      "back": [
+        {
+          "title": "SKIP INTRO? SKIP APP.",
+          "text": "You skip intros to save time. Save some more. Close it.",
+          "button": "Saving time"
+        },
+        {
+          "title": "BINGE DENIED.",
+          "text": "You've watched enough for one day. The characters need rest too.",
+          "button": "They need rest"
+        },
+        {
+          "title": "THIS ISN'T A CLIFFHANGER.",
+          "text": "It's a block screen. The ending is you going to bed.",
+          "button": "Going to bed"
+        },
+        {
+          "title": "STILL SCROLLING THE MENU?",
+          "text": "You spent 20 minutes choosing and watched nothing. Now do it for free.",
+          "button": "Watching nothing"
+        },
+        {
+          "title": "THE COUCH WANTS A BREAK.",
+          "text": "It's been holding you up all day. Give it the night off.",
+          "button": "Couch's night off"
+        }
+      ],
+      "deep": [
+        {
+          "title": "{count} TRIES. SEASON FINALE.",
+          "text": "This is the finale. There is no next season. Go to sleep.",
+          "button": "Sleeping",
+          "short": "SEASON FINALE."
+        },
+        {
+          "title": "YOU'RE THE SHOW NOW.",
+          "text": "Someone trying {count} times to get back in. It's a reality show. It's bad.",
+          "button": "Cancel it"
+        },
+        {
+          "title": "WATCH YOUR LIFE INSTEAD.",
+          "text": "It's live, it's not scripted, and you're the lead.",
+          "button": "Starring me"
+        },
+        {
+          "title": "TOO MANY EPISODES.",
+          "text": "{count} tries to get back in. Even the show is worried about you.",
+          "button": "Fine, I'm done"
+        },
+        {
+          "title": "STREAMING: UNAVAILABLE.",
+          "text": "In your region. Your region is this couch, until tomorrow.",
+          "button": "Region locked"
+        }
+      ]
+    },
+    "games": {
+      "first": [
+        {
+          "title": "GAME OVER.",
+          "text": "No extra lives. No continues. Your thumb is benched for today.",
+          "button": "Benched"
+        },
+        {
+          "title": "NO MORE LIVES.",
+          "text": "You're out of lives. These ones refill at midnight.",
+          "button": "Out of lives"
+        },
+        {
+          "title": "LEVEL COMPLETE: LIMIT.",
+          "text": "You beat today's limit. Reward: nothing. Go outside.",
+          "button": "Claim nothing"
+        },
+        {
+          "title": "PAUSED. FOR TODAY.",
+          "text": "{app} is paused till tomorrow. Real life doesn't have a pause button.",
+          "button": "Unpausing life"
+        },
+        {
+          "title": "ONE MORE LEVEL? NO.",
+          "text": "It's always one more level. Then it's 2am.",
+          "button": "No more levels"
+        }
+      ],
+      "back": [
+        {
+          "title": "RESPAWN DENIED.",
+          "text": "You can't respawn here. Not today.",
+          "button": "Accept defeat"
+        },
+        {
+          "title": "RAGE QUIT? GOOD.",
+          "text": "Quit {app} for today. That's the only move that wins.",
+          "button": "Winning move"
+        },
+        {
+          "title": "THIS BOSS IS UNBEATABLE.",
+          "text": "The boss is me. I have infinite health and no weak spots.",
+          "button": "I give up"
+        },
+        {
+          "title": "NO CHEAT CODES.",
+          "text": "There's no code that gets you past this page. Believe me.",
+          "button": "No cheats then"
+        },
+        {
+          "title": "YOUR ENERGY IS EMPTY.",
+          "text": "Not in the game. In real life. Recharge with sleep, not gems.",
+          "button": "Recharging"
+        }
+      ],
+      "deep": [
+        {
+          "title": "{count} TRIES. HIGH SCORE.",
+          "text": "A high score in trying to open a game you can't open. Legendary. Sad.",
+          "button": "Legendary",
+          "short": "NEW HIGH SCORE."
+        },
+        {
+          "title": "HARD MODE: YOUR LIFE.",
+          "text": "Real life is the hardest game there is. Go play that for a bit.",
+          "button": "Playing life"
+        },
+        {
+          "title": "SPEEDRUN FAILED.",
+          "text": "Speedrun of getting back into a locked game: {count} tries, zero wins.",
+          "button": "Zero wins"
+        },
+        {
+          "title": "SAVE AND QUIT.",
+          "text": "Your progress is saved. Your day isn't, unless you quit now.",
+          "button": "Saving my day"
+        },
+        {
+          "title": "THE GAME WON.",
+          "text": "It played you {count} times today. Time to log out and level up.",
+          "button": "Leveling up"
+        }
+      ]
+    },
+    "dating": {
+      "first": [
+        {
+          "title": "STOP SWIPING.",
+          "text": "Your soulmate isn't on card 400. Go outside, they might be there.",
+          "button": "Going outside"
+        },
+        {
+          "title": "NO NEW MATCHES.",
+          "text": "Okay, there might be. They'll still be there tomorrow.",
+          "button": "Tomorrow then"
+        },
+        {
+          "title": "SWIPE LEFT ON THIS.",
+          "text": "On {app}, for today. You've swiped enough to power a small city.",
+          "button": "Swiped left"
+        },
+        {
+          "title": "THEY'LL TEXT BACK.",
+          "text": "Or they won't. Either way, staring at {app} doesn't change it.",
+          "button": "Stop staring"
+        },
+        {
+          "title": "IT'S A MATCH: NO.",
+          "text": "You and {app} are not a match tonight. It's not you. It's the limit.",
+          "button": "It's the limit"
+        }
+      ],
+      "back": [
+        {
+          "title": "PLAYING HARD TO GET.",
+          "text": "Be the one who's hard to reach tonight. It's attractive.",
+          "button": "Hard to get"
+        },
+        {
+          "title": "UNMATCHED.",
+          "text": "{app} has unmatched you for the day. It happens to the best of us.",
+          "button": "It happens"
+        },
+        {
+          "title": "BIO SAYS ADVENTUROUS.",
+          "text": "Prove it. Go somewhere that isn't {app}.",
+          "button": "Proving it"
+        },
+        {
+          "title": "THE NEXT ONE ISN'T IT.",
+          "text": "Neither is the one after that. Put the phone down.",
+          "button": "Phone down"
+        },
+        {
+          "title": "LOVE CAN WAIT.",
+          "text": "Till tomorrow, at least. Love is patient. Be like love.",
+          "button": "Being patient"
+        }
+      ],
+      "deep": [
+        {
+          "title": "{count} TRIES. ROMANTIC.",
+          "text": "Not really. But it is committed. Shame it's to an app.",
+          "button": "Committed"
+        },
+        {
+          "title": "RED FLAG: YOU.",
+          "text": "Trying {count} times in one day is a red flag. Sorry.",
+          "button": "Red flag noted"
+        },
+        {
+          "title": "YOU'RE GIVING DESPERATE.",
+          "text": "{count} tries. Nobody's ever been charmed by this. Close it.",
+          "button": "Not desperate"
+        },
+        {
+          "title": "THE SPARK IS GONE.",
+          "text": "Between you and {app}, at least for today. Time to move on.",
+          "button": "Moving on"
+        },
+        {
+          "title": "TRY MEETING PEOPLE.",
+          "text": "In person. With faces. It's how your parents did it.",
+          "button": "Old school"
+        }
+      ]
+    },
+    "shopping": {
+      "first": [
+        {
+          "title": "PUT THE CART DOWN.",
+          "text": "You don't need it. Your bank account agrees.",
+          "button": "Cart down"
+        },
+        {
+          "title": "YOU DON'T NEED IT.",
+          "text": "Whatever it is, you lived without it until five minutes ago.",
+          "button": "Lived without it"
+        },
+        {
+          "title": "CHECKOUT IS CLOSED.",
+          "text": "Your wallet asked for a day off. I said yes.",
+          "button": "Day off, wallet"
+        },
+        {
+          "title": "ADDED TO CART: NOTHING.",
+          "text": "That's the best deal you'll get all day.",
+          "button": "Best deal"
+        },
+        {
+          "title": "FREE SHIPPING ISN'T FREE.",
+          "text": "It costs your time, your money and your hallway space.",
+          "button": "Fair point"
+        }
+      ],
+      "back": [
+        {
+          "title": "THE SALE ISN'T ENDING.",
+          "text": "It says it ends today. It said that yesterday too.",
+          "button": "Classic"
+        },
+        {
+          "title": "STOP BROWSING.",
+          "text": "Looking without buying still costs you an evening.",
+          "button": "Done browsing"
+        },
+        {
+          "title": "NO MORE GADGETS.",
+          "text": "The last one is still in the box. Use that first.",
+          "button": "Opening the box"
+        },
+        {
+          "title": "WISHLIST, NOT CART.",
+          "text": "Put it on the wishlist and wait a week. You won't want it.",
+          "button": "Wishlisting it"
+        },
+        {
+          "title": "DELIVERY: NEVER.",
+          "text": "Nothing new is arriving today because nothing new is being bought.",
+          "button": "Fair"
+        }
+      ],
+      "deep": [
+        {
+          "title": "{count} TRIES. FOR STUFF.",
+          "text": "You've tried harder to shop today than to save. Interesting.",
+          "button": "Saving instead"
+        },
+        {
+          "title": "YOUR BANK SAYS THANKS.",
+          "text": "It doesn't usually get a day off. Let it enjoy this.",
+          "button": "You're welcome"
+        },
+        {
+          "title": "ADD TO CART: SLEEP.",
+          "text": "It's free, there's no shipping and you'll love it.",
+          "button": "Adding sleep"
+        },
+        {
+          "title": "RETAIL THERAPY: NO.",
+          "text": "Try actual therapy, or a walk. Both have better returns.",
+          "button": "Better returns"
+        },
+        {
+          "title": "BUYER'S REMORSE: SKIPPED.",
+          "text": "You're welcome. This page just saved you money. Again.",
+          "button": "Thank you"
+        }
+      ]
+    }
+  },
+  "adultPage": [
+    {
+      "tries": "1",
+      "lines": [
+        {
+          "title": "BROOOOO. NO.",
+          "text": "Of all the tabs you could open, you picked this one. Bold. Wrong, but bold.",
+          "button": "Fair enough"
+        },
+        {
+          "title": "CAUGHT IN 4K.",
+          "text": "Your phone saw that. I saw that. We're both a little disappointed.",
+          "button": "I'll leave"
+        },
+        {
+          "title": "NOT TODAY, CHAMP.",
+          "text": "You set this filter yourself. Past you saw this coming and said absolutely not.",
+          "button": "Thanks, past me"
+        },
+        {
+          "title": "PUT THE PHONE DOWN.",
+          "text": "Drink some water. Text your mom. Do literally anything else.",
+          "button": "Fine"
+        },
+        {
+          "title": "NICE TRY, DETECTIVE.",
+          "text": "You found the website. Unfortunately, I found you first.",
+          "button": "Busted"
+        }
+      ]
+    },
+    {
+      "tries": "2",
+      "lines": [
+        {
+          "title": "AGAIN? SERIOUSLY?",
+          "text": "Twice in one day. The filter didn't change its mind in the last five minutes.",
+          "button": "Okay, okay"
+        },
+        {
+          "title": "SEQUEL NOBODY ASKED FOR.",
+          "text": "Same page. Same ending. Worse reviews.",
+          "button": "Roll credits"
+        },
+        {
+          "title": "WE JUST DID THIS.",
+          "text": "This isn't déjà vu. It's just you, at the same locked door, again.",
+          "button": "My bad"
+        },
+        {
+          "title": "STILL NO.",
+          "text": "Refreshing won't help. Incognito won't help. Nothing will help.",
+          "button": "Understood"
+        },
+        {
+          "title": "ROUND TWO, SAME LOSS.",
+          "text": "You lost round one. You're losing round two. I'm undefeated.",
+          "button": "No rematch"
+        }
+      ]
+    },
+    {
+      "tries": "3",
+      "lines": [
+        {
+          "title": "THIRD TIME? REALLY?",
+          "text": "Third time lucky is a saying. It's not a strategy.",
+          "button": "Back to life"
+        },
+        {
+          "title": "THREE STRIKES.",
+          "text": "In baseball you'd be out. Here you're just embarrassing yourself.",
+          "button": "I'm out"
+        },
+        {
+          "title": "OKAY, I'M WORRIED.",
+          "text": "Three tries. You good? Blink twice if your thumb is acting on its own.",
+          "button": "Blink blink"
+        },
+        {
+          "title": "THE AUDACITY.",
+          "text": "Third attempt and you still walked in expecting a different answer.",
+          "button": "Leaving now"
+        },
+        {
+          "title": "WHO HURT YOU?",
+          "text": "Genuinely asking. Three tries is a lot for one day.",
+          "button": "Nobody. Bye."
+        }
+      ]
+    },
+    {
+      "tries": "4-5",
+      "lines": [
+        {
+          "title": "YOU AGAIN? GET OUT.",
+          "text": "I've seen your thumb more times today than your mom has seen your face.",
+          "button": "Getting out"
+        },
+        {
+          "title": "THIS IS A WALL.",
+          "text": "You keep walking into it like it's going to turn into a door. It won't.",
+          "button": "Turn around"
+        },
+        {
+          "title": "THE COMMITMENT IS WILD.",
+          "text": "If you put this energy into the gym you'd have abs by now.",
+          "button": "Gym it is"
+        },
+        {
+          "title": "TELLING THE GROUP CHAT.",
+          "text": "Relax, I'm joking. But picture their faces. Now close the tab.",
+          "button": "Please don't"
+        },
+        {
+          "title": "SAME ANSWER, CHIEF.",
+          "text": "{count} tries. The answer has been no every single time. Spot the pattern.",
+          "button": "Pattern spotted"
+        }
+      ]
+    },
+    {
+      "tries": "6-10",
+      "lines": [
+        {
+          "title": "THIS IS A HABIT NOW.",
+          "text": "You're closer to ten tries than to zero. Sit with that for a second.",
+          "button": "Sitting with it"
+        },
+        {
+          "title": "THIS IS A CRY FOR HELP.",
+          "text": "The help is for me. I'm a filter and I'm exhausted.",
+          "button": "Sorry, filter"
+        },
+        {
+          "title": "GO TOUCH GRASS. NOW.",
+          "text": "Real grass. Outside. The green stuff that doesn't need Wi-Fi.",
+          "button": "Finding grass"
+        },
+        {
+          "title": "LOCKED. STILL LOCKED.",
+          "text": "I'm not a vending machine. Tapping harder won't make anything drop.",
+          "button": "Stop tapping"
+        },
+        {
+          "title": "YOUR THUMB NEEDS REHAB.",
+          "text": "It keeps typing that on its own. Someone should check on it.",
+          "button": "Bye, thumb"
+        }
+      ]
+    },
+    {
+      "tries": "11-20",
+      "lines": [
+        {
+          "title": "ATTEMPT NUMBER {count}.",
+          "text": "I'm not even mad. I'm impressed. Concerned, but impressed.",
+          "button": "Thanks?"
+        },
+        {
+          "title": "THIS IS A FULL-TIME JOB.",
+          "text": "You've put more hours into this locked door than into your actual job.",
+          "button": "Clocking out"
+        },
+        {
+          "title": "I'M CALLING YOUR MOM.",
+          "text": "I don't have her number. But I will find it.",
+          "button": "Not my mom"
+        },
+        {
+          "title": "SPEEDRUNNING REGRET.",
+          "text": "You're making great time. Wrong direction, but great time.",
+          "button": "Pause the run"
+        },
+        {
+          "title": "THE FILTER WON'T BLINK.",
+          "text": "{count} tries today. I'm a list of websites. I have nowhere else to be.",
+          "button": "You win"
+        }
+      ]
+    },
+    {
+      "tries": "21-30",
+      "lines": [
+        {
+          "title": "I'M BEGGING YOU.",
+          "text": "{count} tries. Read a book. Call a friend. Stare at a wall. Anything.",
+          "button": "Staring at wall"
+        },
+        {
+          "title": "THIS IS NOT A GAME.",
+          "text": "But if it was, you'd be losing badly. Game over. Insert dignity.",
+          "button": "Insert dignity"
+        },
+        {
+          "title": "OKAY THIS IS SAD NOW.",
+          "text": "Funny at five. Concerning at ten. At {count} I'm just sad for both of us.",
+          "button": "Me too"
+        },
+        {
+          "title": "YOUR PHONE NEEDS A BREAK.",
+          "text": "It's been through a lot today. Put it face down and let it heal.",
+          "button": "Face down"
+        },
+        {
+          "title": "NO. NO. NO. NO. NO.",
+          "text": "I'd say no {count} times but I'm saving my breath for tomorrow.",
+          "button": "Save your breath"
+        }
+      ]
+    },
+    {
+      "tries": "31-49",
+      "lines": [
+        {
+          "title": "I'M QUITTING THIS JOB.",
+          "text": "Resignation filed. Effective immediately. Still blocking you though.",
+          "button": "Respect"
+        },
+        {
+          "title": "THIS DOOR DOESN'T OPEN.",
+          "text": "You've knocked {count} times. It's not opening. It was never opening.",
+          "button": "Never opening"
+        },
+        {
+          "title": "DOCUMENTARY MATERIAL.",
+          "text": "Somewhere a film crew just started following you. Episode {count}.",
+          "button": "No comment"
+        },
+        {
+          "title": "GENUINELY, GO TO BED.",
+          "text": "Or go outside. Or go anywhere. The internet will survive without you.",
+          "button": "Going"
+        },
+        {
+          "title": "{count}. FROM ONE PHONE.",
+          "text": "Scientists would like a word. So would your screen time.",
+          "button": "No more"
+        }
+      ]
+    },
+    {
+      "tries": "50+",
+      "lines": [
+        {
+          "title": "FIFTY. FIVE. ZERO.",
+          "text": "You've unlocked a secret ending. It's this page. Forever.",
+          "button": "Accept fate"
+        },
+        {
+          "title": "I'VE SEEN EVERYTHING.",
+          "text": "I'm a blocklist. I've seen a lot. Today you outdid all of it.",
+          "button": "Okay, legend"
+        },
+        {
+          "title": "LEGEND STATUS: TRAGIC.",
+          "text": "{count} tries. If this was a sport you'd be in the Hall of Fame. Of Shame.",
+          "button": "Hall of Shame"
+        },
+        {
+          "title": "I'M JUST A LIST.",
+          "text": "I'm a list of websites and even I need a break from you.",
+          "button": "Fair"
+        },
+        {
+          "title": "THE PHONE IS FINE. YOU?",
+          "text": "Seriously, check on yourself. Then close this. Then maybe sleep.",
+          "button": "Checking in"
+        }
+      ]
+    },
+    {
+      "tries": "After midnight",
+      "lines": [
+        {
+          "title": "IT'S PAST MIDNIGHT.",
+          "text": "Nothing good happens on a phone after midnight. You're the proof.",
+          "button": "Going to sleep"
+        },
+        {
+          "title": "GO TO SLEEP.",
+          "text": "Future you has a 9am and they're begging you right now.",
+          "button": "Sleeping now"
+        },
+        {
+          "title": "THE MOON IS JUDGING YOU.",
+          "text": "Everyone's asleep. Your mom's asleep. The filter's awake. The filter's always awake.",
+          "button": "Goodnight"
+        },
+        {
+          "title": "NIGHT SHIFT? DENIED.",
+          "text": "Midnight you makes terrible decisions. Morning you will thank me.",
+          "button": "Lights out"
+        },
+        {
+          "title": "CLOSE YOUR EYES.",
+          "text": "Phone down, eyes shut, see you at breakfast.",
+          "button": "Goodnight"
+        }
+      ]
+    }
+  ]
+}

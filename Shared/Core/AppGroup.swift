@@ -28,6 +28,10 @@ enum SharedKeys {
     static let shieldViews = "ss.shieldViews"
     static let shieldViewsDay = "ss.shieldViewsDay"
     static let lastShieldViewAt = "ss.lastShieldViewAt"
+    /// Block screen lines downloaded from the website (see `LineUpdates`).
+    static let linesPayload = "ss.linesPayload"
+    static let linesRevision = "ss.linesRevision"
+    static let linesCheckedAt = "ss.linesCheckedAt"
     static let nightlyRoasts = "ss.nightlyRoasts"
     static let guessMinutes = "ss.guessMinutes"
     static let adultFilter = "ss.adultFilter"
