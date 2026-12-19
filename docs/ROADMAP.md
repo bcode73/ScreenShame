@@ -25,9 +25,9 @@ Decided 2026-12-19: pull build 113 from review and submit a new 1.0 build (114 o
 
 ## Update right after approval: a free taste of the shield, and a "tries today" card
 
-**Status:** planned 2026-12-19, not built. Both aim at the TikTok launch: the first gets free users to feel the block screen (sales), the second turns every user's tries into something to post (shares). Roughly a day and a half of work plus a device test.
+**Status:** planned 2026-12-19, not built. The "tries today" card is next. The trial is on hold: on 2026-12-19 the user decided against a trial for now. If it comes back, launch without it first and get 1 to 2 weeks of Lifetime sales per download from App Store Connect, so there's something to compare against.
 
-### 1. Three free days of the shield
+### 1. Three free days of the shield (on hold)
 
 **Why.** The block screen is the best thing in the app, and today only Lifetime users ever see it. A free user who sees "YOU AGAIN? GET OUT." on their own phone is far easier to sell to than one looking at screenshots.
 
