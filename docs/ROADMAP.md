@@ -2,9 +2,9 @@
 
 Ideas and planned work after 1.0. Nothing here is built yet unless it says so.
 
-## 1.0.1
+## Next build: resubmit 1.0 with these changes
 
-Submit right after 1.0 (build 113) is approved. All four changes are on `claude/friendly-ramanujan-7gcfi7` and not merged yet.
+Decided 2026-12-19: pull build 113 from review and submit a new 1.0 build (114 or later) that has all four changes, so App Review checks everything at once. The changes are on `claude/friendly-ramanujan-7gcfi7` and not merged yet. If 113 gets approved before the new build is ready, hold its release and send these as 1.0.1 instead.
 
 - **Keep Lifetime when StoreKit stops answering (bug fix, commit b4c30b0).**
   - The bug: when StoreKit's service on the phone stopped responding, the entitlement check at launch came back empty. 1.0 then treated a paying user as free: it showed the paywall and took the blocker and adult filter down with no cooldown. A TestFlight tester hit this on 2026-12-15, together with a "Couldn't communicate with a helper application" purchase error.
@@ -16,9 +16,12 @@ Submit right after 1.0 (build 113) is approved. All four changes are on `claude/
   - All lines live in `content/block_lines.json`. `tools/lines/lines.py` checks them and generates the built-in Swift, the copy doc and the signed file. The build check runs `lines.py check`.
   - The request sends no IDs, cookies or user data, so the App Privacy answer stays "Data Not Collected".
 
-**Before submitting 1.0.1:**
-1. The `LINES_SIGNING_KEY` secret is set and the website workflow has published `/lines/v1.json` and the new privacy policy.
-2. Paste the new review notes ([APP_REVIEW_NOTES.md](APP_REVIEW_NOTES.md), 3,977 characters) and the new description line from [APP_STORE_LISTING.md](APP_STORE_LISTING.md) ("no accounts, no ads and no analytics, and your data never leaves your phone") into App Store Connect.
+**Order of steps.** Don't pull 113 until the new build is uploaded and tested, or it loses its place in the queue for nothing.
+1. GitHub billing unlocked, so Actions can run.
+2. Merge the branch to main. The build check passes, and the TestFlight workflow uploads the new build.
+3. The website workflow publishes the new privacy policy and `/lines/v1.json`. This also confirms the `LINES_SIGNING_KEY` secret matches the app's public key.
+4. Test the build on a real iPhone: Lifetime survives closing and reopening the app, the block screen shows TikTok's own lines, and lines arrive over the air (publish a test revision, see it, then publish the real lines again before review).
+5. In App Store Connect: Remove from Review on 1.0, choose the new build, check Lifetime Shame is still attached under In-App Purchases, paste the new review notes ([APP_REVIEW_NOTES.md](APP_REVIEW_NOTES.md), 3,977 characters) and the new description line from [APP_STORE_LISTING.md](APP_STORE_LISTING.md) ("no accounts, no ads and no analytics, and your data never leaves your phone"), then submit.
 
 ## 1.1: our own block page for adult sites
 

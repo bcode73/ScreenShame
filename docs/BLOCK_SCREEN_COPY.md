@@ -4,7 +4,7 @@ Generated from `content/block_lines.json` (revision 1) by `tools/lines/lines.py`
 
 Lines for two screens:
 
-- **App blocker block screen**: shown when a blocked app is over its limit. **Built** (for 1.0.1). The lines are built into the app, and the app also downloads newer ones from the website (see below).
+- **App blocker block screen**: shown when a blocked app is over its limit. **Built** (from build 114). The lines are built into the app, and the app also downloads newer ones from the website (see below).
 - **Adult-site block page**: the 1.1 page from [ADULT_FILTER_PLAN.md](ADULT_FILTER_PLAN.md). **Not built yet.**
 
 ## Changing lines without an app update
@@ -12,7 +12,7 @@ Lines for two screens:
 1. Edit `content/block_lines.json` and raise `revision` by 1.
 2. Run `python3 tools/lines/lines.py build`, then commit and push.
 3. The website workflow signs the app blocker lines with the `LINES_SIGNING_KEY` secret and publishes them at `/lines/v1.json`.
-4. Phones on 1.0.1 or later fetch the file when Doomroast is opened (at most every 6 hours). The app checks the signature and every line, then hands the lines to the block screen. Anything that fails is ignored and the built-in lines stay.
+4. Phones with build 114 or later fetch the file when Doomroast is opened (at most every 6 hours). The app checks the signature and every line, then hands the lines to the block screen. Anything that fails is ignored and the built-in lines stay.
 
 Text only. Apple doesn't allow downloading code, so new features and fixes still need an app update. Never use this to show reviewers one thing and users another.
 

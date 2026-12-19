@@ -144,7 +144,7 @@ The site lives in `website/`: a landing page plus `privacy`, `terms`, `support` 
 
 `.github/workflows/website.yml` deploys the site on every push that changes `website/` or the block screen lines. It needs the repository secret `CLOUDFLARE_API_TOKEN`, with the **Cloudflare Pages: Edit** permission. With `LINES_SIGNING_KEY` set, it also signs and publishes `/lines/v1.json`, the block screen lines the app downloads.
 
-**Block screen lines.** All of them live in `content/block_lines.json`. To change one without an app update: edit the JSON, raise `revision` by 1, run `python3 tools/lines/lines.py build`, commit and push. The website workflow publishes the signed file, and phones on 1.0.1 or later pick it up the next time Doomroast is opened (at most every 6 hours). The app checks the signature and every line, and falls back to its built-in lines. Text only: Apple doesn't allow downloading code. The full list and rules are in [docs/BLOCK_SCREEN_COPY.md](docs/BLOCK_SCREEN_COPY.md).
+**Block screen lines.** All of them live in `content/block_lines.json`. To change one without an app update: edit the JSON, raise `revision` by 1, run `python3 tools/lines/lines.py build`, commit and push. The website workflow publishes the signed file, and phones with build 114 or later pick it up the next time Doomroast is opened (at most every 6 hours). The app checks the signature and every line, and falls back to its built-in lines. Text only: Apple doesn't allow downloading code. The full list and rules are in [docs/BLOCK_SCREEN_COPY.md](docs/BLOCK_SCREEN_COPY.md).
 
 URLs to enter in App Store Connect:
 
@@ -175,6 +175,6 @@ Doomroast has no backend, analytics, ads or tracking, so in App Store Connect th
 - Screen Time data never leaves the phone. Apple keeps it inside the sandboxed report extension, and picked apps arrive as anonymous tokens.
 - Apple processes the in-app purchase. Apple's own purchase handling doesn't count as the developer collecting data.
 - Settings live in the app group's `UserDefaults` on the device. Apple only counts data as "collected" when it's sent off the device.
-- The block screen lines download (`LineUpdates`, from 1.0.1) fetches one static file from our website with no cookies, IDs or user data. Downloading content isn't collecting data, so the answer stays the same. Never add IDs, analytics or user data to that request.
+- The block screen lines download (`LineUpdates`, from build 114) fetches one static file from our website with no cookies, IDs or user data. Downloading content isn't collecting data, so the answer stays the same. Never add IDs, analytics or user data to that request.
 
 `Shared/Privacy/PrivacyInfo.xcprivacy` is the privacy manifest, bundled into all six targets. It declares no tracking, no collected data, and the `UserDefaults` required-reason codes `1C8F.1` (app group) and `CA92.1` (the `.standard` fallback). If you add an SDK or start sending data anywhere, update both the manifest and the App Privacy answers.
