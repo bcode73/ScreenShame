@@ -248,7 +248,7 @@ def render_doc(data):
     w("- The line moves one step with each try, so the same line never shows twice in a row.")
     w("- When a title with `{app}` or `{count}` runs over the limit, the short title shows instead.")
     w("- Clean on purpose: no swearing, no insults about looks or identity. We roast the habit, not the person. The age rating stays as it is.")
-    w("- Other apps' names only appear on the block screen. Keep them out of the App Store listing, keywords and screenshots. No logos, brand colors or fonts on the page.\n")
+    w("- Keep other apps' names out of the App Store listing text and keywords. Screenshots may show them the way the app does, as on the block screen and in Top Offenders (decided 2026-12-19). No logos, brand colors or fonts on the block screen.\n")
     w("## App blocker: how a line is picked\n")
     w("1. **Popular apps** (the 11 sets below) use their own lines. From 11 tries on, every other screen uses the general count lines instead, so \"OPEN NUMBER 23.\" still shows up.")
     w("2. **Any other app**, first block today: the user's picked style speaks about half the time (the older style lines), the general 1st-open lines the rest.")

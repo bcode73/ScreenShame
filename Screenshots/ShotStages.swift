@@ -77,10 +77,16 @@ private struct RevealShot: View {
 
 // MARK: - Block screen
 
-/// The block screen (ShieldConfigurationExtension) on someone's second try at TikTok:
-/// the same icon, colors and lines, laid out like iOS lays out a shield.
+/// The block screen (ShieldConfigurationExtension) on the first block of the day at TikTok:
+/// the same icon, colors and lines, laid out like iOS lays out a shield. The line is
+/// TikTok's first one ("ONE MORE VIDEO, HUH?"), picked directly so the shot doesn't change
+/// with the date. Downloaded lines are ignored.
 private struct ShieldShot: View {
-    private let attempt = 2
+    private let screen = ShieldLines.fill(
+        ShieldLines.lines(for: .tiktok, stage: .first)[0],
+        name: ShotData.topApp,
+        count: 1
+    )
 
     var body: some View {
         VStack(spacing: 0) {
@@ -89,24 +95,19 @@ private struct ShieldShot: View {
                 .font(.system(size: 64, weight: .heavy))
                 .foregroundStyle(Theme.alarm)
                 .padding(.bottom, 26)
-            Text(RoastEngine.shieldTitle(persona: ShotData.persona, attempt: attempt))
+            Text(screen.title)
                 .font(.system(size: 28, weight: .bold))
                 .foregroundStyle(Theme.alarm)
                 .multilineTextAlignment(.center)
                 .padding(.bottom, 14)
-            Text(RoastEngine.shieldSubtitle(
-                persona: ShotData.persona,
-                limitMinutes: 60,
-                appName: ShotData.topApp,
-                attempt: attempt
-            ))
-            .font(.system(size: 18))
-            .foregroundStyle(Theme.bone)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
+            Text(screen.subtitle)
+                .font(.system(size: 18))
+                .foregroundStyle(Theme.bone)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer()
             Spacer()
-            Text(RoastEngine.shieldButton(attempt: attempt))
+            Text(screen.button)
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(Theme.bone)
                 .frame(maxWidth: .infinity)

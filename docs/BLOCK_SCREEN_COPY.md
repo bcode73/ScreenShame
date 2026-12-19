@@ -24,7 +24,7 @@ Text only. Apple doesn't allow downloading code, so new features and fixes still
 - The line moves one step with each try, so the same line never shows twice in a row.
 - When a title with `{app}` or `{count}` runs over the limit, the short title shows instead.
 - Clean on purpose: no swearing, no insults about looks or identity. We roast the habit, not the person. The age rating stays as it is.
-- Other apps' names only appear on the block screen. Keep them out of the App Store listing, keywords and screenshots. No logos, brand colors or fonts on the page.
+- Keep other apps' names out of the App Store listing text and keywords. Screenshots may show them the way the app does, as on the block screen and in Top Offenders (decided 2026-12-19). No logos, brand colors or fonts on the block screen.
 
 ## App blocker: how a line is picked
 
