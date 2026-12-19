@@ -21,7 +21,11 @@ Decided 2026-12-19: pull build 113 from review and submit a new 1.0 build (114 o
 2. Merge the branch to main. The build check passes, and the TestFlight workflow uploads the new build.
 3. The website workflow publishes the new privacy policy and `/lines/v1.json`. This also confirms the `LINES_SIGNING_KEY` secret matches the app's public key.
 4. Test the build on a real iPhone: Lifetime survives closing and reopening the app, the block screen shows TikTok's own lines, and lines arrive over the air (publish a test revision, see it, then publish the real lines again before review).
-5. In App Store Connect: Remove from Review on 1.0, choose the new build, check Lifetime Shame is still attached under In-App Purchases, paste the new review notes ([APP_REVIEW_NOTES.md](APP_REVIEW_NOTES.md), 3,977 characters) and the new description line from [APP_STORE_LISTING.md](APP_STORE_LISTING.md) ("no accounts, no ads and no analytics, and your data never leaves your phone"), then submit.
+5. Refresh the block screen screenshot (screenshot 2). It still shows the old line ("YOU AGAIN? GET OUT." / "Brooo, you were literally just here. TikTok is closed for today..." / "Fine. Close It.").
+   - In `Screenshots/ShotStages.swift`, switch `ShieldShot` from `RoastEngine` to `ShieldLines`. Use a line that names no app, for example "ONE MORE VIDEO, HUH?" / "It's always one more video. It's never one more video." / "Fine, no more".
+   - Run the "App Store screenshots" workflow, frame the result with `Screenshots/frame.py`, and upload it in step 6.
+   - Our copy rule keeps other apps' names out of screenshots ([BLOCK_SCREEN_COPY.md](BLOCK_SCREEN_COPY.md)). The current set breaks it in three places: the block screen ("TikTok is closed for today"), the roast style screen ("...on TikTok? Classic.") and the dashboard's Top Offenders (TikTok, Instagram, YouTube, X, Reddit, from the Preview Mode data in `DemoData`). Many screen time apps show app names, so the risk is low, but decide whether to change the other two at the same time. Change them through screenshot-only data, not `DemoData`, so the app build doesn't change.
+6. In App Store Connect: Remove from Review on 1.0, choose the new build, check Lifetime Shame is still attached under In-App Purchases, upload the new block screen screenshot, paste the new review notes ([APP_REVIEW_NOTES.md](APP_REVIEW_NOTES.md), 3,977 characters) and the new description line from [APP_STORE_LISTING.md](APP_STORE_LISTING.md) ("no accounts, no ads and no analytics, and your data never leaves your phone"), then submit.
 
 ## Update right after approval: a free taste of the shield, and a "tries today" card
 
@@ -57,6 +61,41 @@ Decided 2026-12-19: pull build 113 from review and submit a new 1.0 build (114 o
 - **Dashboard:** while the shield is armed (Lifetime or trial), a "TRIES TODAY 23" row under Protection. Tapping it opens the share sheet with the card.
 - **The card:** a new `ShareCardView` style. A big number, a title from the general lines for that count (for example "I'M BEGGING YOU."), "tries to open my blocked apps today", and the usual Doomroast badge and App Store link. Free and trial users get the watermark, which is free marketing. The card never names apps: the main app only gets anonymous tokens from Screen Time.
 - **Prompt:** from 10 tries in a day, opening the app shows a banner once that day: "23 tries today. Post it?"
+
+## UI polish: ship with the "tries today" card
+
+**Status:** planned 2026-12-19 from a review of the App Store screenshots, not built. Ship in the same update as the "tries today" card. Every change keeps to the design rules: a short dashboard, sentences in the normal iPhone font, monospace only for numbers and labels, and red only for today's number, primary buttons and armed or alarm states.
+
+### Paywall (`PaywallView.swift`)
+
+- **Shorter preview.** The preview box is 340 points tall, and its bottom half is empty. Make it shorter so the "LIFETIME GETS YOU" list starts above the buy button. Today the button covers everything after the first item.
+- **Lead with the block screen.** Open the preview on the APP BLOCKER tab instead of LOCK SCREEN. `ShieldPreview` still shows the older style lines. Show a line from the new block screen pool there.
+- **Center "Restore Purchases".** It shares a row with "Continue with Limited Free Version", which only shows during onboarding. In the sheet and comeback paywalls, Restore sits alone at the right edge. Center it when it's alone.
+
+### Block screen icon
+
+- Replace the warning triangle (`exclamationmark.triangle.fill`) with the Doomroast skull from the app icon, in red, as an image in the shield extension. People screenshot and post the block screen, and the skull tells viewers which app it is. Apple lets us change the icon, not the layout.
+- Change the same icon in `ShieldShot` (screenshots) and in the paywall's `ShieldPreview`.
+
+### Share card footer (`ShareCardView.swift`, `ShameRevealContent.swift`)
+
+- "HOW BAD IS YOURS?" is the line that pulls viewers in, but it's 9-point text in `Theme.faint`. Make it bigger and use `Theme.dim` or `Theme.bone`.
+- Add "ON THE APP STORE" next to "DOOMROAST", so someone who sees the card in a story knows where to find it. The share text has the website link, but a story only shows the image.
+
+### Dashboard: "vs yesterday"
+
+- Under today's big number in the report (`TotalActivityView`), one mono line: "+1H 12M VS YESTERDAY" or "-40M VS YESTERDAY". Use bone or dim, not red. It gives people a reason to open the app every day.
+- How: widen the report's filter in `UsageCardView` to cover yesterday and today, and split the totals per day in `TotalActivityReport`. To verify: that `.daily(during:)` over two days gives one segment per day. Also check the line fits: the app gives the report a fixed height, and content that runs too long is cut off at the bottom.
+- Real phones already show app icons in Top Offenders (`Label(token)`). Preview Mode and the screenshots can't, because sample data has no app tokens.
+
+### Roast style screen
+
+- The bottom 40% of the screen is empty. Under the selected style's card, show one more example from that style: its full block screen line, title and text.
+
+### Readability
+
+- `Theme.faint` (30% white) is about 2.4:1 contrast on black. Readable text needs 4.5:1. It's used in 18 places, including the share card footer and the rank numbers in Top Offenders. Keep `faint` for decoration such as dividers and the watermark, and move text to `Theme.dim` (about 5.8:1).
+- `Theme.body` uses fixed sizes, so sentences don't grow with the phone's text size setting. Let body text scale, and check the dashboard and paywall at larger sizes.
 
 ## 1.1: our own block page for adult sites
 
